@@ -48,18 +48,23 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 
 <div class="wrap">
   <h1>Simple pricing</h1>
-  <p class="lead">Try every calculator free on this site. Buy the offline single-file version once, use it forever — no subscription, no account, no telemetry.</p>
+  <p class="lead">6 calculators are free on this site, plus basic Modbus read frames and the PID simulator. CalcKit Pro unlocks everything else in a complete offline package — buy once, use forever, no subscription, no account, no telemetry.</p>
 
   <div class="plans">
     <div class="plan">
       <h2>Free (web)</h2>
       <div class="price">$0</div>
       <ul>
-        <li>All calculators: timer, baud, ADC, divider, LED, RC, Modbus, PID, PCB trace, STM32 clock tree, baud error, ADC sampling, timer PSC/ARR solver, I2C pull-ups, crystal load caps, DC-DC, op-amp, PWM/servo, battery divider</li>
-        <li>Ready-to-paste C code snippets</li>
+        <li>6 free calculators: timer, baud rate, ADC, voltage divider, LED resistor, RC filter</li>
+        <li>Ready-to-paste C code snippets for the free calculators</li>
         <li>STM32 and 8051 variants</li>
-        <li class="no">Offline single-file version</li>
-        <li>Saved presets in your browser</li>
+        <li>Modbus RTU read-frame builder (01/03/04) with CRC16 &amp; timing</li>
+        <li>PID step-response simulator (overshoot / settling)</li>
+        <li class="no">10 advanced engineering calculators</li>
+        <li class="no">Modbus write frames, parser &amp; C code export</li>
+        <li class="no">PID Ziegler–Nichols tuner &amp; C code export</li>
+        <li class="no">Saved presets &amp; project profiles</li>
+        <li class="no">Offline package</li>
         <li class="no">Priority support</li>
       </ul>
       <a class="btn ghost" href="index.html#calculators">Use the calculators</a>
@@ -68,14 +73,15 @@ footer nav{margin-left:auto;display:flex;gap:20px}
       <h2>CalcKit Pro</h2>
       <div class="price">$12 <small>one-time</small></div>
       <ul>
-        <li>Everything in Free</li>
-        <li>Offline single-file HTML — works in the lab, no network</li>
+        <li>Everything in Free, unlocked offline</li>
+        <li>10 advanced calculators: PCB trace (IPC-2221), STM32 clock tree / PLL, baud error &amp; oversampling, ADC sampling &amp; divider, timer PSC/ARR solver, I2C pull-up + crystal load + LED, DC-DC inductor &amp; filter cap, op-amp gain &amp; Sallen-Key, PWM/servo, battery divider</li>
+        <li>Full Modbus: write frames (05/06/16), frame parser/verifier, exception decoding, CRC16 + transmit C code</li>
+        <li>Full PID: Ziegler–Nichols tuner, one-click gain apply, anti-windup C code export</li>
         <li>Saved presets &amp; project profiles (stored locally)</li>
-        <li>All engineering calculators included offline: PWM/servo, I2C pull-ups, crystal load caps, battery divider, PCB, clock tree, DC-DC, op-amp, Modbus, PID</li>
+        <li>Complete offline HTML package — works in the lab, no network</li>
         <li>Lifetime updates included</li>
         <li>Priority email support</li>
       </ul>
-      <!-- TODO before launch: replace # with the Waffo Pancake checkout link -->
       <a class="btn" href="https://pancake.waffo.ai/store/mcu-calckit-voh5g236/product/PROD_3yGkxfE8F1ZZsbEefdR7dC?type=onetime&currency=USD" id="buy">Get CalcKit — $12 one-time</a>
     </div>
   </div>
@@ -85,7 +91,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <h3>Is this a subscription?</h3>
     <p>No. $12 once, yours forever, including future updates to the calculators.</p>
     <h3>How do I receive it?</h3>
-    <p>Immediately after checkout you get a download link for the single-file HTML version.</p>
+    <p>Immediately after checkout you get a download link for the complete offline HTML package with every calculator unlocked.</p>
     <h3>Which chips does it cover?</h3>
     <p>STM32 (F1/F4/G0 style timers, USART, ADC) and classic 8051 / STC89C52 (Timer0/Timer1, UART). The analog calculators (divider, LED, RC) are chip-independent.</p>
     <h3>Can I use the generated code in commercial products?</h3>

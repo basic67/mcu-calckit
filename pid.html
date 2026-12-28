@@ -38,13 +38,13 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;colo
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a class="logo" href="../index.html">MCU <span>CalcKit</span></a></div></header>
+<header><div class="wrap nav"><a class="logo" href="index.html">MCU <span>CalcKit</span></a></div></header>
 <div class="wrap">
 <h1>PID Tuner &amp; Simulator</h1>
-<p class="sub">Enter gains (or derive them from a Ziegler–Nichols ultimate-gain test), watch the simulated step response of a first-order plant, and copy production-shaped C code with anti-windup and derivative filtering.</p>
+<p class="sub">Free: simulate the closed-loop step response of a first-order plant and check overshoot / settling. <b>CalcKit Pro</b> adds Ziegler–Nichols gain derivation and production-shaped C code with anti-windup and derivative filtering.</p>
 
 <section class="card">
-<h2>Gains &amp; plant</h2>
+<h2>Gains &amp; plant <span style="color:#3fb68b">(free simulator)</span></h2>
 <div class="grid">
 <div>
 <div class="field"><label>Kp</label><input id="pid-kp" type="number" value="2.0" step="any"></div>
@@ -63,34 +63,27 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;colo
 </div>
 </div>
 <canvas id="pid-chart" width="1000" height="260"></canvas>
-<button class="copy" data-copy="pid-code">Copy C code</button>
-<pre id="pid-code"></pre>
 <p class="note">Simulation: discrete PID (derivative on measurement, first-order derivative filter N=10, conditional-integration anti-windup) driving dy/dt = (K·u − y)/τ. It is a tuning aid, not a guarantee — always validate on hardware with output limits set conservatively first.</p>
 </section>
 
 <section class="card">
-<h2>Ziegler–Nichols from ultimate gain</h2>
-<p class="sub">Raise Kp (Ki=Kd=0) until the loop oscillates steadily: that gain is Ku, the oscillation period is Tu. Enter both to get classic Z-N gains, then detune to ~60–70% for a calmer loop.</p>
-<div class="grid">
-<div>
-<div class="field"><label>Ultimate gain Ku</label><input id="zn-ku" type="number" value="4" step="any"></div>
-<div class="field"><label>Ultimate period Tu (s)</label><input id="zn-tu" type="number" value="2" step="any"></div>
-<button class="btn" id="zn-apply">Apply Z-N PID gains above</button>
-</div>
-<div><div class="results"><table id="zn-out"></table></div></div>
-</div>
+<h2>🔒 Pro: Ziegler–Nichols tuner &amp; C code export</h2>
+<p class="sub">Included in the CalcKit Pro offline package:</p>
+<ul>
+<li>Ziegler–Nichols gains from an ultimate-gain test (Ku / Tu): P, PI, classic PID and 65% detuned PID</li>
+<li>One-click apply of Z-N gains into the simulator</li>
+<li>Copy-ready discrete PID C code: derivative on measurement, derivative filter (N=10), conditional-integration anti-windup, output clamping</li>
+</ul>
+<p><a href="https://pancake.waffo.ai/store/mcu-calckit-voh5g236/product/PROD_3yGkxfE8F1ZZsbEefdR7dC?type=onetime&currency=USD" style="display:inline-block;background:#3fb68b;color:#06281c;font-weight:700;padding:12px 22px;border-radius:8px">Unlock PID Pro — $12 one-time</a></p>
 </section>
 </div>
-<footer><div class="wrap">© 2026 MCU CalcKit · PID tool (draft)</div></footer>
+<footer><div class="wrap">© 2026 MCU CalcKit · <a href="pricing.html">Pricing</a> · <a href="index.html#calculators">Free calculators</a></div></footer>
 
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const num=id=>parseFloat($(id).value);
 function rows(id,pairs){$(id).innerHTML=pairs.map(p=>"<tr><td>"+p[0]+"</td><td>"+p[1]+"</td></tr>").join("")}
-document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{
-  navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy C code",1500)});
-}));
 
 function simulate(kp,ki,kd,ts,pk,tau,sp,len,umin,umax){
   const n=Math.max(10,Math.round(len/ts));
@@ -157,58 +150,10 @@ function calc(){
     ["Loop verdict",stable?'<span class="ok">stable in simulation</span>':'<span class="warn">check gains / lengthen sim</span>']
   ]);
   draw(sim.ys,sp,len);
-  $("pid-code").textContent=
-`/* Discrete PID, Ts = ${(ts*1000).toFixed(0)} ms. Derivative on measurement,
-   filtered (N=10), conditional-integration anti-windup. */
-typedef struct {
-    float kp, ki, kd;      /* ki per second, kd in seconds */
-    float ts;              /* sample period, seconds */
-    float integ, prev_y, d_filt;
-    float umin, umax;
-} pid_t;
-
-static pid_t pid = { ${kp}f, ${ki}f, ${kd}f, ${ts}f, 0, 0, 0, ${umin}f, ${umax}f };
-
-float pid_update(pid_t *p, float setpoint, float y)
-{
-    float e = setpoint - y;
-    float d_raw = -(y - p->prev_y) / p->ts;
-    float alpha = (p->kd > 0) ? (p->kd / 10.0f) / (p->kd / 10.0f + p->ts) : 0.0f;
-    p->d_filt += (1.0f - alpha) * (d_raw - p->d_filt);
-    p->prev_y = y;
-
-    float u = p->kp * e + p->ki * p->integ + p->kd * p->d_filt;
-    if ((u > p->umin && u < p->umax) || (e > 0) != (u > 0))
-        p->integ += e * p->ts;               /* anti-windup */
-    u = p->kp * e + p->ki * p->integ + p->kd * p->d_filt;
-
-    if (u > p->umax) u = p->umax;
-    if (u < p->umin) u = p->umin;
-    return u;
-}
-/* Call every ${(ts*1000).toFixed(0)} ms from a timer ISR / task:
-   pwm = (uint16_t)pid_update(&pid, setpoint, measured); */`;
 }
 
-function zn(){
-  const ku=num("zn-ku"),tu=num("zn-tu");
-  if(!(ku>0&&tu>0))return;
-  rows("zn-out",[
-    ["P only","Kp = "+(0.5*ku).toFixed(3)],
-    ["PI","Kp = "+(0.45*ku).toFixed(3)+", Ki = "+(0.54*ku/tu).toFixed(3)],
-    ["PID (classic)","Kp = "+(0.6*ku).toFixed(3)+", Ki = "+(1.2*ku/tu).toFixed(3)+", Kd = "+(3*ku*tu/40).toFixed(3)],
-    ["PID detuned 65%","Kp = "+(0.39*ku).toFixed(3)+", Ki = "+(0.78*ku/tu).toFixed(3)+", Kd = "+(3*ku*tu/40*0.65).toFixed(3)]
-  ]);
-}
-$("zn-apply").addEventListener("click",()=>{
-  const ku=num("zn-ku"),tu=num("zn-tu");
-  $("pid-kp").value=(0.6*ku).toFixed(3);
-  $("pid-ki").value=(1.2*ku/tu).toFixed(3);
-  $("pid-kd").value=(3*ku*tu/40).toFixed(3);
-  calc();
-});
-document.querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{calc();zn()}));
-calc();zn();
+document.querySelectorAll("input").forEach(el=>el.addEventListener("input",calc));
+calc();
 </script>
 </body>
 </html>

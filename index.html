@@ -60,18 +60,18 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 <body>
 <header><div class="wrap nav">
   <a class="logo" href="index.html">MCU <span>CalcKit</span></a>
-  <nav><a href="#calculators">Calculators</a><a href="tools.html">Engineering Tools</a><a href="modbus.html">Modbus</a><a href="pid.html">PID</a><a href="pricing.html">Pricing</a><a href="tos.html">Terms</a><a href="privacy.html">Privacy</a></nav>
+  <nav><a href="#calculators">Free Calculators</a><a href="tools.html">Engineering Tools 🔒 Pro</a><a href="modbus.html">Modbus</a><a href="pid.html">PID</a><a href="pricing.html">Pricing</a><a href="tos.html">Terms</a><a href="privacy.html">Privacy</a></nav>
 </div></header>
 
 <div class="wrap">
   <section class="hero">
     <h1>STM32 &amp; 8051 calculators<br>that write the C code for you</h1>
-    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — type your numbers, copy the ready-to-paste C snippet into your project. No datasheet digging, no spreadsheet.</p>
+    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 6 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 advanced engineering calculators, full Modbus &amp; PID tools, and saved presets in one offline package.</p>
     <a class="btn" href="pricing.html">Get CalcKit — $12 one-time</a>
     <a class="btn ghost" href="#calculators">Try the calculators</a>
     <div class="badges">
       <span class="badge">STM32F1 / F4 / G0</span><span class="badge">STC89C52 / 8051</span>
-      <span class="badge">HAL + register code</span><span class="badge">Works offline</span><span class="badge">No account needed</span>
+      <span class="badge">HAL + register code</span><span class="badge">6 free calculators</span><span class="badge">Pro works offline</span><span class="badge">No account needed</span>
     </div>
   </section>
 
@@ -216,10 +216,16 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <p class="note">fc = 1 / (2πRC), τ = RC. Digital: y += α(x − y) with α = dt / (τ + dt).</p>
   </section>
 
+  <section class="features" style="margin-top:10px">
+    <div class="feature"><h3>🔒 Pro: 10 engineering calculators</h3><p>PCB trace width (IPC-2221), STM32 clock tree / PLL search, baud error &amp; oversampling, ADC sampling, timer PSC/ARR solver, I2C pull-ups, crystal load caps, DC-DC inductor, op-amp / Sallen-Key, PWM/servo, battery divider. <a href="tools.html">Preview →</a></p></div>
+    <div class="feature"><h3>🔒 Pro: full Modbus &amp; PID</h3><p>Modbus write frames, frame parser/verifier and C code export; PID Ziegler–Nichols tuner and anti-windup C code. Basic Modbus read frames and the PID simulator stay free. <a href="modbus.html">Modbus →</a> · <a href="pid.html">PID →</a></p></div>
+    <div class="feature"><h3>🔒 Pro: presets, offline forever</h3><p>Saved presets &amp; project profiles, delivered as a complete offline HTML package. $12 once, lifetime updates, no account. <a href="https://pancake.waffo.ai/store/mcu-calckit-voh5g236/product/PROD_3yGkxfE8F1ZZsbEefdR7dC?type=onetime&currency=USD">Get CalcKit Pro →</a></p></div>
+  </section>
+
   <section class="features">
     <div class="feature"><h3>Code, not just numbers</h3><p>Every calculator emits a commented C snippet — HAL, register-level, or 8051 style — ready to paste into Keil, STM32CubeIDE, or PlatformIO.</p></div>
     <div class="feature"><h3>Error-checked</h3><p>Baud error, reload overflow, and resistor power are checked live, so you catch the 3% baud mismatch before it eats your weekend.</p></div>
-    <div class="feature"><h3>One file, offline</h3><p>The full version is a single HTML file. Keep it on your laptop, use it in the lab with no network, forever. No subscription.</p></div>
+    <div class="feature"><h3>Offline Pro package</h3><p>CalcKit Pro is delivered as a complete offline HTML package. Keep it on your laptop, use it in the lab with no network, forever. No subscription.</p></div>
   </section>
 </div>
 
