@@ -3,6 +3,7 @@
 STM32 & 8051 calculators that write the C code for you.
 
 **Live site:** https://basic67.github.io/mcu-calckit/
+**Pro (Waffo):** https://pancake.waffo.ai/store/mcu-calckit-voh5g236/product/PROD_3yGkxfE8F1ZZsbEefdR7dC?type=onetime&currency=USD&success_url=https://43-108-111-67.sslip.io/claim
 **Version:** 1.2.0 (see [CHANGELOG.md](CHANGELOG.md))
 
 Timer prescalers, baud-rate registers, ADC scaling, voltage dividers, LED
