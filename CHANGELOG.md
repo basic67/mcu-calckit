@@ -17,6 +17,12 @@ versioning follows [Semantic Versioning](https://semver.org/).
   (`dt/(τ+dt)`) digital coefficients; the snippet uses the exact value.
 
 ### Fixed
+- Pro preview examples: timer solver example corrected to PSC 71 / ARR 999
+  for 72 MHz → 1 kHz (was PSC 7199 / ARR 9999 = 1 Hz); ADC sampling
+  example corrected to 166.7 kSPS with the cycle count spelled out.
+- Pro copy for baud, ADC and battery divider now states what it adds over
+  the free calculators (8× oversampling, sampling-time design, pack-voltage
+  scaling).
 - Voltage divider with R2 = 0 no longer emits C code dividing by zero.
 - RC filter with zero/negative R or C no longer emits `Infinity` results or
   invalid C (`Infinityf`).
