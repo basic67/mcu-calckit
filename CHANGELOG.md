@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1 — unreleased
+
+### Fixed
+- Site-wide version unification: every page footer now shows the same
+  version (subpages and earlier landing pages had kept older numbers).
+
 ## 1.8.0 — unreleased (submit after 1.7.0)
 
 ### Added
