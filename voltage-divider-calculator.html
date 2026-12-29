@@ -101,10 +101,25 @@ footer nav{margin-left:auto;display:flex;gap:20px}
       </div>
     </div>
     <p class="note">Vout = Vin × R2 / (R1 + R2). Keep divider current well above ADC input leakage, and check Vout never exceeds the ADC pin maximum.</p>
+    <h3 style="margin:22px 0 6px">E24 reverse solver</h3>
+    <p class="sub">Pick a target Vout and total resistance; the solver searches standard-value pairs (100 Ω – 9.1 MΩ) for the closest output.</p>
+    <div class="grid">
+      <div>
+        <div class="field"><label>Target Vout (V)</label><input id="dv-target" type="number" value="3.3" step="any"></div>
+        <div class="field"><label>Desired total R1+R2 (kΩ)</label><input id="dv-total" type="number" value="40" step="any"></div>
+        <div class="field"><label>Series</label>
+          <select id="dv-series"><option value="E12">E12 (±10%)</option><option value="E24" selected>E24 (±5%)</option><option value="E96">E96 (±1%)</option></select></div>
+        <button class="share" id="dv-apply" style="float:none;margin:6px 0 0">Use best pair above</button>
+      </div>
+      <div>
+        <div class="results"><table id="dv-solve-out"></table></div>
+        <div class="validation" id="dv-solve-msg" role="alert"></div>
+      </div>
+    </div>
   </section>
 <div class="prose"><h2>Formula</h2><p><code>Vout = Vin × R2 / (R1 + R2)</code>, current <code>I = Vin / (R1 + R2)</code>, and each resistor dissipates <code>I²R</code>. Keep divider current well above ADC input leakage, or sampling charge will pull the tap voltage down.</p>
 <h2>Worked example</h2><p>12 V in with R1 30 kΩ and R2 10 kΩ gives 3.0 V out at 0.3 mA, dissipating 2.7 mW in R1 and 0.9 mW in R2; with a 3.3 V ADC the input reaches full scale at 13.2 V — that is a no-headroom limit, not a design target: with ±1% resistors, 13.2 V in can already produce about 3.35 V out. Design for 12 V or below, or lower the ratio. Note the tap's Thévenin resistance here is 30 kΩ ∥ 10 kΩ = 7.5 kΩ, so use a long ADC sampling time or a buffer, or readings will sit low.</p>
-<h2>FAQ</h2><h3>What if Vout exceeds the ADC reference?</h3><p>The ADC saturates and the pin may be over-voltaged. The calculator warns when Vout passes Vref so you can raise R1 before building it.</p><h3>Designing for a battery pack?</h3><p>The <a href="tools.html">Pro battery divider tool</a> designs from pack maximum voltage with quiescent drain.</p></div>
+<h2>FAQ</h2><h3>What if Vout exceeds the ADC reference?</h3><p>The ADC saturates and the pin may be over-voltaged. The calculator warns when Vout passes Vref so you can raise R1 before building it.</p><h3>How do I pick standard resistor values?</h3><p>Use the E24 reverse solver on this page: enter target Vout and total resistance and it searches standard pairs. Example: 12 V in, 3.3 V target, about 40 kΩ total gives R1 24 kΩ / R2 9.1 kΩ for 3.299 V (0.03% error). E12 and E96 series are selectable too.</p><h3>Designing for a battery pack?</h3><p>The <a href="tools.html">Pro battery divider tool</a> designs from pack maximum voltage with quiescent drain.</p></div>
 <section class="features" style="margin-top:36px">
 <div class="feature"><h3>🔒 CalcKit Pro</h3><p>10 Pro tool categories, full Modbus &amp; PID, saved presets — one offline package, $12 once. <a href="pricing.html">See pricing →</a></p></div>
 <div class="feature"><h3>More free tools</h3><p><a href="modbus.html">Modbus RTU frame builder</a> and <a href="pid.html">PID simulator</a> are free too.</p></div>
@@ -112,7 +127,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 <p class="related">All calculators: <a href="stm32-timer-calculator.html">STM32 Timer Calculator</a> · <a href="uart-baud-rate-calculator.html">UART Baud Rate Calculator</a> · <a href="adc-calculator.html">ADC Calculator</a> · <a href="led-resistor-calculator.html">LED Resistor Calculator</a> · <a href="rc-filter-calculator.html">RC Filter Calculator</a> · <a href="index.html#calculators">All 6 on one page</a></p>
 </div>
 <footer><div class="wrap">
-  <span>© 2026 MCU CalcKit · v1.3.0</span>
+  <span>© 2026 MCU CalcKit · v1.4.0</span>
   <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
 </div></footer>
 <script src="share.js"></script>
@@ -168,9 +183,65 @@ uint32_t divider_input_mv(uint32_t adc_mv)
     return adc_mv * DIVIDER_NUM / DIVIDER_DEN;
 }`;
 }
+
+/* DIVIDER E24 SOLVER */
+const E_SERIES={
+  E12:[1.0,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2],
+  E24:[1.0,1.1,1.2,1.3,1.5,1.6,1.8,2.0,2.2,2.4,2.7,3.0,3.3,3.6,3.9,4.3,4.7,5.1,5.6,6.2,6.8,7.5,8.2,9.1],
+  E96:[1.00,1.02,1.05,1.07,1.10,1.13,1.15,1.18,1.21,1.24,1.27,1.30,1.33,1.37,1.40,1.43,1.47,1.50,1.54,1.58,1.62,1.65,1.69,1.74,1.78,1.82,1.87,1.91,1.96,2.00,2.05,2.10,2.15,2.21,2.26,2.32,2.37,2.43,2.49,2.55,2.61,2.67,2.74,2.80,2.87,2.94,3.01,3.09,3.16,3.24,3.32,3.40,3.48,3.57,3.65,3.74,3.83,3.92,4.02,4.12,4.22,4.32,4.42,4.53,4.64,4.75,4.87,4.99,5.11,5.23,5.36,5.49,5.62,5.76,5.90,6.04,6.19,6.34,6.49,6.65,6.81,6.98,7.15,7.32,7.50,7.68,7.87,8.06,8.25,8.45,8.66,8.87,9.09,9.31,9.53,9.76]
+};
+function fmtR(ohm){
+  if(ohm>=1e6)return fmt(ohm/1e6)+" MΩ";
+  if(ohm>=1e3)return fmt(ohm/1e3)+" kΩ";
+  return fmt(ohm)+" Ω";
+}
+let dvBest=null;
+function solveDivider(){
+  const vin=num("dv-vin"),target=num("dv-target"),totalK=num("dv-total");
+  const series=$("dv-series").value;
+  const msg=$("dv-solve-msg");
+  const errors=[];
+  if(!(vin>0))errors.push("Vin must be > 0 V.");
+  if(!(target>0&&target<vin))errors.push("Target Vout must be between 0 and Vin.");
+  if(!(totalK>0))errors.push("Desired total resistance must be > 0 kΩ.");
+  if(errors.length){
+    msg.className="validation error";msg.textContent="⛔ "+errors.join("  ");
+    rows("dv-solve-out",[["Best pair","—"]]);dvBest=null;return;
+  }
+  const values=[];
+  for(let decade=2;decade<=6;decade++)
+    E_SERIES[series].forEach(v=>values.push(v*Math.pow(10,decade)));
+  const targetTotal=totalK*1e3,candidates=[];
+  for(const r1 of values)for(const r2 of values){
+    const vout=vin*r2/(r1+r2);
+    const err=Math.abs(vout-target)/target*100;
+    const totalScore=Math.abs(Math.log10((r1+r2)/targetTotal));
+    candidates.push({r1,r2,vout,err,totalScore});
+  }
+  candidates.sort((a,b)=>(a.err-b.err)||(a.totalScore-b.totalScore));
+  const top=candidates.slice(0,5);
+  dvBest=top[0];
+  msg.className="validation"+(top[0].err>2?" warn":"");
+  msg.textContent=top[0].err>2
+    ?"⚠ Best "+series+" pair is still "+fmt(top[0].err)+"% off — try E96 or adjust Vin/target."
+    :"";
+  rows("dv-solve-out",top.map((c,i)=>{
+    const current=vin/(c.r1+c.r2);
+    return [(i===0?"★ ":"")+"R1 "+fmtR(c.r1)+" / R2 "+fmtR(c.r2),
+      fmt(c.vout)+" V ("+(c.vout>=target?"+":"−")+fmt(c.err)+"%) · "+fmt(current*1000)+" mA · Rth "+fmtR(c.r1*c.r2/(c.r1+c.r2))];
+  }));
+}
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calcDivider));
 if(window.CalcKitShare){CalcKitShare.applyUrlParams();CalcKitShare.wireShareButtons();}
+const applyBtn=document.getElementById("dv-apply");
+if(applyBtn)applyBtn.addEventListener("click",()=>{
+  if(typeof dvBest==="undefined"||!dvBest)return;
+  document.getElementById("dv-r1").value=dvBest.r1/1e3;
+  document.getElementById("dv-r2").value=dvBest.r2/1e3;
+  calcDivider();solveDivider();
+});
 calcDivider();
+if(typeof solveDivider==="function")solveDivider();
 </script>
 </body>
 </html>

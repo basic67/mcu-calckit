@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 — unreleased (submit after 1.3.0)
+
+### Added
+- Voltage divider E24 reverse solver (homepage card + divider landing
+  page): target Vout + desired total resistance searches E12/E24/E96
+  standard pairs (100 Ω – 9.1 MΩ), shows the top 5 with error, current
+  and Thevenin resistance, and can apply the best pair to the calculator.
+
 ## 1.3.0 — unreleased (submit after 1.2.0)
 
 ### Added
