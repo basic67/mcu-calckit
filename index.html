@@ -73,12 +73,12 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 <div class="wrap">
   <section class="hero">
     <h1>STM32 &amp; 8051 calculators<br>that write the C code for you</h1>
-    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 9 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and unlimited saved presets in one offline package. Free version includes shareable links and 1 preset slot.</p>
+    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 10 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and unlimited saved presets in one offline package. Free version includes shareable links and 1 preset slot.</p>
     <a class="btn" href="pricing.html">Get CalcKit — $12 one-time</a>
     <a class="btn ghost" href="#calculators">Try the calculators</a>
     <div class="badges">
       <span class="badge">STM32F1 / F4 / G0</span><span class="badge">STC89C52 / 8051</span>
-      <span class="badge">HAL + register code</span><span class="badge">9 free calculators</span><span class="badge">Pro works offline</span><span class="badge">No account needed</span>
+      <span class="badge">HAL + register code</span><span class="badge">10 free calculators</span><span class="badge">Pro works offline</span><span class="badge">No account needed</span>
     </div>
   </section>
 
@@ -92,6 +92,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <button class="tab" data-t="ntc">NTC Thermistor</button>
     <button class="tab" data-t="battery">Battery Life</button>
     <button class="tab" data-t="crc">CRC</button>
+    <button class="tab" data-t="can">CAN Bit Timing</button>
   </div>
 
   <div class="presetbar">
@@ -342,13 +343,34 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <p class="note">Check values for ASCII "123456789": CRC-8 0xF4, CRC-8/MAXIM 0xA1, MODBUS 0x4B37, CCITT-FALSE 0x29B1, XMODEM 0x31C3, X25 0x906E, CRC-32 0xCBF43926, CRC-32C 0xE3069283. Modbus transmits the CRC low byte first.</p>
   </section>
 
+  <!-- CAN -->
+  <section class="card" id="card-can">
+    <h2>CAN Bit Timing Calculator</h2>
+    <p class="sub">Search BRP / BS1 / BS2 for a target baud rate and sample point (classic bxCAN ranges: BRP 1–1024, BS1 1–16, BS2 1–8).</p>
+    <div class="grid">
+      <div>
+        <div class="field"><label>CAN clock (MHz)</label><input id="can-clk" type="number" value="42" step="any"></div>
+        <div class="field"><label>Target baud rate (kbit/s)</label><input id="can-baud" type="number" value="500" step="any"></div>
+        <div class="field"><label>Desired sample point (%)</label><input id="can-sample" type="number" value="87.5" step="any"></div>
+      </div>
+      <div>
+        <div class="results"><table id="can-out"></table></div>
+        <button class="copy" data-copy="can-code">Copy C code</button><button class="share" data-tool="can">Copy share link</button>
+        <pre id="can-code"></pre>
+        <div class="validation" id="can-msg" role="alert"></div>
+      </div>
+    </div>
+    <p class="note">Bit time = 1 + BS1 + BS2 time quanta; baud = CAN clock / (BRP × total tq); sample point = (1 + BS1) / total tq. CiA recommends about 87.5% sample point up to 500 kbit/s and 75–80% at 1 Mbit/s. All nodes on a bus must use the same baud rate; sample points should match closely. FDCAN peripherals allow wider ranges — check your reference manual.</p>
+  </section>
+
 <p style="text-align:center;color:var(--muted);margin:0 0 28px">Individual calculator pages:
 <a href="stm32-timer-calculator.html">STM32 Timer</a> · <a href="uart-baud-rate-calculator.html">UART Baud Rate</a> ·
 <a href="adc-calculator.html">ADC</a> · <a href="voltage-divider-calculator.html">Voltage Divider</a> ·
 <a href="led-resistor-calculator.html">LED Resistor</a> · <a href="rc-filter-calculator.html">RC Filter</a> ·
 <a href="ntc-thermistor-calculator.html">NTC Thermistor</a> ·
 <a href="battery-life-calculator.html">Battery Life</a> ·
-<a href="crc-calculator.html">CRC</a></p>
+<a href="crc-calculator.html">CRC</a> ·
+<a href="can-bit-timing-calculator.html">CAN Bit Timing</a></p>
 <section class="features">
     <div class="feature"><h3>Code, not just numbers</h3><p>Every calculator emits a commented C snippet — HAL, register-level, or 8051 style — ready to paste into Keil, STM32CubeIDE, or PlatformIO.</p></div>
     <div class="feature"><h3>Input-checked</h3><p>Out-of-range values are flagged live and code generation pauses until they are fixed — baud error, reload overflow, divider over-voltage and resistor power included.</p></div>
@@ -357,7 +379,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 </div>
 
 <footer><div class="wrap">
-  <span>© 2026 MCU CalcKit · v1.7.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
+  <span>© 2026 MCU CalcKit · v1.8.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
   <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
 </div></footer>
 
@@ -856,7 +878,70 @@ uint${algo.width}_t crc_${$("crc-algo").value}(const uint8_t *data, size_t len)
 }`;
 }
 
-const recalcs=[calcTimer,calcBaud,calcAdc,calcDivider,solveDivider,calcLed,calcRc,calcNtc,calcBattery,calcCrc];
+/* CAN */
+function calcCan(){
+  const clkMHz=num("can-clk"),baudK=num("can-baud"),sample=num("can-sample");
+  const errors=[],warnings=[];
+  if(!(clkMHz>0))errors.push("CAN clock must be > 0 MHz.");
+  if(!(baudK>0))errors.push("Target baud rate must be > 0 kbit/s.");
+  if(!(sample>=50&&sample<=95))errors.push("Sample point must be 50–95%.");
+  if(baudK>1000)warnings.push("Above 1 Mbit/s is CAN FD territory — classic CAN tops out at 1 Mbit/s.");
+  if(!setMsg("can",errors,warnings)){
+    rows("can-out",[["Prescaler BRP","—"],["Actual baud","—"]]);
+    invalidCode("can",errors);return;
+  }
+  const target=baudK*1e3;
+  let best=null;
+  for(let brp=1;brp<=1024;brp++){
+    for(let bs1=1;bs1<=16;bs1++){
+      for(let bs2=1;bs2<=8;bs2++){
+        const tq=1+bs1+bs2;
+        const actual=clkMHz*1e6/(brp*tq);
+        const err=Math.abs(actual-target)/target*100;
+        if(err>2)continue;
+        const sp=(1+bs1)/tq*100;
+        const score=[Math.round(err*1e6),Math.abs(sp-sample)+(bs2<2?5:0),-tq];
+        if(!best||score[0]<best.score[0]||
+           (score[0]===best.score[0]&&(score[1]<best.score[1]||
+           (score[1]===best.score[1]&&score[2]<best.score[2])))){
+          best={brp,bs1,bs2,tq,actual,err,sp,score};
+        }
+      }
+    }
+  }
+  if(!best){
+    const msg=["No BRP/BS1/BS2 combination within 2% baud error — try another CAN clock."];
+    setMsg("can",msg,warnings);
+    rows("can-out",[["Prescaler BRP","—"],["Actual baud","—"]]);
+    invalidCode("can",msg);return;
+  }
+  const sjw=Math.min(4,best.bs2);
+  const btr=((sjw-1)<<24)|((best.bs2-1)<<20)|((best.bs1-1)<<16)|(best.brp-1);
+  if(best.err>0.5)warnings.push("Baud error above 0.5% — all nodes must still agree; consider a clock that divides exactly.");
+  if(Math.abs(best.sp-sample)>5)warnings.push("Closest sample point is "+fmt(best.sp)+"% vs desired "+fmt(sample)+"%.");
+  setMsg("can",errors,warnings);
+  rows("can-out",[
+    ["Prescaler BRP",String(best.brp)],
+    ["BS1 / BS2 (tq)",best.bs1+" / "+best.bs2],
+    ["SJW (tq)",String(sjw)],
+    ["Total bit time",best.tq+" tq ("+fmt(1e6/best.actual)+" µs)"],
+    ["Time quantum",fmt(1e9/(clkMHz*1e6/best.brp))+" ns"],
+    ["Actual baud",fmt(best.actual/1e3)+" kbit/s"],
+    ["Baud error",fmt(best.err)+"%"],
+    ["Sample point",fmt(best.sp)+"%"],
+    ["BTR register","0x"+(btr>>>0).toString(16).toUpperCase().padStart(8,"0")]
+  ]);
+  $("can-code").textContent=
+`/* CAN bit timing: ${fmt(clkMHz)} MHz clock -> ${fmt(best.actual/1e3)} kbit/s,
+   sample point ${fmt(best.sp)}%, baud error ${fmt(best.err)}%. */
+hcan.Init.Prescaler = ${best.brp};
+hcan.Init.SyncJumpWidth = CAN_SJW_${sjw}TQ;
+hcan.Init.TimeSeg1 = CAN_BS1_${best.bs1}TQ;
+hcan.Init.TimeSeg2 = CAN_BS2_${best.bs2}TQ;
+/* bxCAN BTR = 0x${(btr>>>0).toString(16).toUpperCase().padStart(8,"0")} */`;
+}
+
+const recalcs=[calcTimer,calcBaud,calcAdc,calcDivider,solveDivider,calcLed,calcRc,calcNtc,calcBattery,calcCrc,calcCan];
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>recalcs.forEach(f=>f())));
 function activateTool(tool){
   const tab=document.querySelector('.tab[data-t="'+tool+'"]');

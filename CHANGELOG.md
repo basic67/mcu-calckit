@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 — unreleased (submit after 1.7.0)
+
+### Added
+- CAN bit timing calculator (10th free calculator + landing page):
+  BRP/BS1/BS2/SJW search for target baud rate and sample point,
+  BTR register value and HAL code (classic bxCAN ranges).
+
 ## 1.7.0 — unreleased (submit after 1.6.0)
 
 ### Added
