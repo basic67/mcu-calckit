@@ -56,6 +56,9 @@ input:focus,select:focus{outline:2px solid var(--accent2);border-color:transpare
 .validation.warn{display:block;background:rgba(227,179,65,.12);border:1px solid var(--warn);color:#f0d48a}
 .copy:disabled{opacity:.45;cursor:not-allowed}
 pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:16px 0 0;white-space:pre}
+.share{float:right;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px;margin-left:8px}
+.presetbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px;color:var(--muted);font-size:14px}
+.presetbar button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
 .copy{float:right;margin:16px 0 6px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
 .copy:hover{border-color:var(--accent)}
 .note{color:var(--muted);font-size:13.5px;margin-top:14px}
@@ -92,7 +95,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
       </div>
       <div>
         <div class="results"><table id="dv-out"></table></div>
-        <button class="copy" data-copy="dv-code">Copy C code</button>
+        <button class="copy" data-copy="dv-code">Copy C code</button><button class="share" data-tool="divider">Copy share link</button>
         <pre id="dv-code"></pre>
         <div class="validation" id="dv-msg" role="alert"></div>
       </div>
@@ -109,9 +112,10 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 <p class="related">All calculators: <a href="stm32-timer-calculator.html">STM32 Timer Calculator</a> · <a href="uart-baud-rate-calculator.html">UART Baud Rate Calculator</a> · <a href="adc-calculator.html">ADC Calculator</a> · <a href="led-resistor-calculator.html">LED Resistor Calculator</a> · <a href="rc-filter-calculator.html">RC Filter Calculator</a> · <a href="index.html#calculators">All 6 on one page</a></p>
 </div>
 <footer><div class="wrap">
-  <span>© 2026 MCU CalcKit · v1.2.0</span>
+  <span>© 2026 MCU CalcKit · v1.3.0</span>
   <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
 </div></footer>
+<script src="share.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -165,6 +169,7 @@ uint32_t divider_input_mv(uint32_t adc_mv)
 }`;
 }
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calcDivider));
+if(window.CalcKitShare){CalcKitShare.applyUrlParams();CalcKitShare.wireShareButtons();}
 calcDivider();
 </script>
 </body>

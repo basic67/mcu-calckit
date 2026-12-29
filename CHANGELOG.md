@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0 — unreleased (submit after 1.2.0)
+
+### Added
+- Shareable URL parameters on every calculator: "Copy share link" encodes
+  the tool and its inputs (e.g. `?tool=timer&tm-clk=72&tm-psc=71&tm-arr=999`);
+  opening a link restores the inputs and recalculates. Unknown parameters
+  are ignored and select values are validated.
+- One free preset slot on the homepage (localStorage): save the current
+  tool's inputs, load them back later, or clear. Pro removes the limit
+  (unlimited presets & project profiles); pricing copy updated to match.
+- `share.js` shared by homepage, Modbus, PID and the generated landing pages.
+
 ## 1.2.0 — unreleased (submit after 1.1.0)
 
 ### Added

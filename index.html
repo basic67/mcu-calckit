@@ -49,6 +49,9 @@ input:focus,select:focus{outline:2px solid var(--accent2);border-color:transpare
 .validation.warn{display:block;background:rgba(227,179,65,.12);border:1px solid var(--warn);color:#f0d48a}
 .copy:disabled{opacity:.45;cursor:not-allowed}
 pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:16px 0 0;white-space:pre}
+.share{float:right;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px;margin-left:8px}
+.presetbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px;color:var(--muted);font-size:14px}
+.presetbar button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
 .copy{float:right;margin:16px 0 6px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
 .copy:hover{border-color:var(--accent)}
 .note{color:var(--muted);font-size:13.5px;margin-top:14px}
@@ -70,7 +73,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 <div class="wrap">
   <section class="hero">
     <h1>STM32 &amp; 8051 calculators<br>that write the C code for you</h1>
-    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 6 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and saved presets in one offline package.</p>
+    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 6 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and unlimited saved presets in one offline package. Free version includes shareable links and 1 preset slot.</p>
     <a class="btn" href="pricing.html">Get CalcKit — $12 one-time</a>
     <a class="btn ghost" href="#calculators">Try the calculators</a>
     <div class="badges">
@@ -86,6 +89,15 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <button class="tab" data-t="divider">Voltage Divider</button>
     <button class="tab" data-t="led">LED Resistor</button>
     <button class="tab" data-t="rc">RC Filter</button>
+  </div>
+
+  <div class="presetbar">
+    <strong>Free preset (1 slot):</strong>
+    <button id="preset-save">Save current tool</button>
+    <button id="preset-load">Load preset</button>
+    <button id="preset-clear">Clear</button>
+    <span id="preset-status"></span>
+    <span>· <a href="pricing.html">Pro: unlimited presets &amp; project profiles</a></span>
   </div>
 
   <!-- TIMER -->
@@ -108,7 +120,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
       </div>
       <div>
         <div class="results"><table id="tm-out"></table></div>
-        <button class="copy" data-copy="tm-code">Copy C code</button>
+        <button class="copy" data-copy="tm-code">Copy C code</button><button class="share" data-tool="timer">Copy share link</button>
         <pre id="tm-code"></pre>
         <div class="validation" id="tm-msg" role="alert"></div>
       </div>
@@ -135,7 +147,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
       </div>
       <div>
         <div class="results"><table id="bd-out"></table></div>
-        <button class="copy" data-copy="bd-code">Copy C code</button>
+        <button class="copy" data-copy="bd-code">Copy C code</button><button class="share" data-tool="baud">Copy share link</button>
         <pre id="bd-code"></pre>
         <div class="validation" id="bd-msg" role="alert"></div>
       </div>
@@ -157,7 +169,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
       </div>
       <div>
         <div class="results"><table id="adc-out"></table></div>
-        <button class="copy" data-copy="adc-code">Copy C code</button>
+        <button class="copy" data-copy="adc-code">Copy C code</button><button class="share" data-tool="adc">Copy share link</button>
         <pre id="adc-code"></pre>
         <div class="validation" id="adc-msg" role="alert"></div>
       </div>
@@ -178,7 +190,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
       </div>
       <div>
         <div class="results"><table id="dv-out"></table></div>
-        <button class="copy" data-copy="dv-code">Copy C code</button>
+        <button class="copy" data-copy="dv-code">Copy C code</button><button class="share" data-tool="divider">Copy share link</button>
         <pre id="dv-code"></pre>
         <div class="validation" id="dv-msg" role="alert"></div>
       </div>
@@ -198,7 +210,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
       </div>
       <div>
         <div class="results"><table id="led-out"></table></div>
-        <button class="copy" data-copy="led-code">Copy C code</button>
+        <button class="copy" data-copy="led-code">Copy C code</button><button class="share" data-tool="led">Copy share link</button>
         <pre id="led-code"></pre>
         <div class="validation" id="led-msg" role="alert"></div>
       </div>
@@ -218,7 +230,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
       </div>
       <div>
         <div class="results"><table id="rc-out"></table></div>
-        <button class="copy" data-copy="rc-code">Copy C code</button>
+        <button class="copy" data-copy="rc-code">Copy C code</button><button class="share" data-tool="rc">Copy share link</button>
         <pre id="rc-code"></pre>
         <div class="validation" id="rc-msg" role="alert"></div>
       </div>
@@ -244,10 +256,11 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 </div>
 
 <footer><div class="wrap">
-  <span>© 2026 MCU CalcKit · v1.2.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
+  <span>© 2026 MCU CalcKit · v1.3.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
   <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
 </div></footer>
 
+<script src="share.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -509,6 +522,45 @@ float lpf_update(float x)
 
 const recalcs=[calcTimer,calcBaud,calcAdc,calcDivider,calcLed,calcRc];
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>recalcs.forEach(f=>f())));
+function activateTool(tool){
+  const tab=document.querySelector('.tab[data-t="'+tool+'"]');
+  if(!tab)return false;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".card").forEach(x=>x.classList.remove("active"));
+  tab.classList.add("active");$("card-"+tool).classList.add("active");
+  return true;
+}
+function activeTool(){
+  const tab=document.querySelector(".tab.active");
+  return tab?tab.dataset.t:"timer";
+}
+if(window.CalcKitShare){
+  const requested=CalcKitShare.applyUrlParams();
+  if(requested)activateTool(requested);
+  CalcKitShare.wireShareButtons();
+  const status=$("preset-status");
+  const showPreset=()=>{
+    const preset=CalcKitShare.loadPreset();
+    status.textContent=preset?("Saved: "+preset.tool+" preset ("+preset.savedAt.slice(0,10)+")"):"No preset saved yet.";
+  };
+  $("preset-save").addEventListener("click",()=>{
+    const tool=activeTool();
+    const preset=CalcKitShare.savePreset(tool,$("card-"+tool));
+    status.textContent=preset?("Saved "+tool+" preset. Free slot used — Pro removes the limit."):"Could not save (storage unavailable).";
+  });
+  $("preset-load").addEventListener("click",()=>{
+    const preset=CalcKitShare.loadPreset();
+    if(!preset){status.textContent="No preset saved yet.";return;}
+    activateTool(preset.tool);
+    CalcKitShare.apply(preset.values);
+    recalcs.forEach(f=>f());
+    status.textContent="Loaded "+preset.tool+" preset.";
+  });
+  $("preset-clear").addEventListener("click",()=>{
+    CalcKitShare.clearPreset();showPreset();
+  });
+  showPreset();
+}
 recalcs.forEach(f=>f());
 </script>
 </body>
