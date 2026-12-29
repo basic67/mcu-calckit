@@ -91,7 +91,15 @@ check("timer solver example PSC71/ARR999 = 1kHz at 72MHz",
 check("ADC sampling example 14MHz/84 cycles = 166.7kSPS",
   tools.includes("166.7 kSPS") && near(14e6 / 84 / 1000, 166.7, 0.1));
 check("no stale wrong examples", !tools.includes("PSC 7199, ARR 9999") && !tools.includes("83.3 kSPS"));
-check("version consistent", read("VERSION").trim() === "1.1.0" && index.includes("v1.1.0"));
+for (const f of ["stm32-timer-calculator.html","uart-baud-rate-calculator.html","adc-calculator.html",
+  "voltage-divider-calculator.html","led-resistor-calculator.html","rc-filter-calculator.html"]) {
+  const html = read(f);
+  check("landing " + f, html.includes('rel="canonical"') && html.includes('class="card active"') &&
+    html.includes("CalcKit Pro") && html.includes("v1.2.0"));
+}
+const sitemap = read("sitemap.xml");
+check("sitemap lists landing pages", sitemap.includes("stm32-timer-calculator.html") && sitemap.includes("rc-filter-calculator.html"));
+check("version consistent", read("VERSION").trim() === "1.2.0" && index.includes("v1.2.0"));
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
