@@ -3,7 +3,7 @@
 STM32 & 8051 calculators that write the C code for you.
 
 **Live site:** https://basic67.github.io/mcu-calckit/
-**Version:** 1.1.0 (see [CHANGELOG.md](CHANGELOG.md))
+**Version:** 1.2.0 (see [CHANGELOG.md](CHANGELOG.md))
 
 Timer prescalers, baud-rate registers, ADC scaling, voltage dividers, LED
 resistors and RC filters — every free calculator emits a ready-to-paste C
@@ -36,6 +36,13 @@ package; it is **not** part of this public repository.
 
 See the [pricing page](https://basic67.github.io/mcu-calckit/pricing.html)
 for the free/Pro comparison.
+
+## Landing pages
+
+Each free calculator also has a standalone page (e.g.
+`stm32-timer-calculator.html`) for search traffic. They are generated from
+`index.html` — after editing a calculator, run `node tools/build-landing.mjs`
+(this also regenerates `sitemap.xml`).
 
 ## Run locally
 

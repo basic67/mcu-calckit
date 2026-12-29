@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LED Resistor Calculator — E24 Value & Power | MCU CalcKit</title>
+<meta name="description" content="Free LED series resistor calculator: exact resistance, nearest E24 value, actual current and resistor power, with GPIO drive warnings.">
+<link rel="canonical" href="https://basic67.github.io/mcu-calckit/led-resistor-calculator.html">
+<meta property="og:title" content="LED Resistor Calculator — E24 Value & Power | MCU CalcKit">
+<meta property="og:description" content="Free LED series resistor calculator: exact resistance, nearest E24 value, actual current and resistor power, with GPIO drive warnings.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://basic67.github.io/mcu-calckit/led-resistor-calculator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"LED Resistor Calculator","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/led-resistor-calculator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;gap:24px;padding:16px 0;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:700;color:var(--text)}
+.logo span{color:var(--accent)}
+.nav nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+.hero{padding:56px 0 40px;text-align:center}
+.hero h1{font-size:clamp(30px,5vw,46px);margin:0 0 14px;line-height:1.15}
+.hero p{color:var(--muted);max-width:680px;margin:0 auto 26px;font-size:18px}
+.btn{display:inline-block;background:var(--accent);color:#06281c;font-weight:700;padding:13px 30px;border-radius:8px;font-size:17px}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--muted);font-size:14px;background:var(--panel)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:34px 0 18px}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:10px 18px;border-radius:8px;cursor:pointer;font-size:15px}
+.tab.active{background:var(--accent);color:#06281c;font-weight:700;border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;margin-bottom:22px;display:none}
+.card.active{display:block}
+.card h2{margin:0 0 6px;font-size:23px}
+.card .sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:16px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:10px 12px;font-size:16px;font-family:var(--mono)}
+input:focus,select:focus{outline:2px solid var(--accent2);border-color:transparent}
+.results{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:16px 18px}
+.results table{width:100%;border-collapse:collapse;font-size:15px}
+.results td{padding:6px 0;vertical-align:top}
+.results td:first-child{color:var(--muted);padding-right:14px}
+.results td:last-child{font-family:var(--mono);text-align:right;word-break:break-all}
+.err-ok{color:var(--accent)}.err-warn{color:var(--warn);font-weight:700}.err-bad{color:#f85149;font-weight:700}
+.validation{display:none;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:14px}
+.validation.error{display:block;background:rgba(248,81,73,.12);border:1px solid #f85149;color:#ffb4ae}
+.validation.warn{display:block;background:rgba(227,179,65,.12);border:1px solid var(--warn);color:#f0d48a}
+.copy:disabled{opacity:.45;cursor:not-allowed}
+pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:16px 0 0;white-space:pre}
+.copy{float:right;margin:16px 0 6px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
+.copy:hover{border-color:var(--accent)}
+.note{color:var(--muted);font-size:13.5px;margin-top:14px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:44px 0}
+.feature{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.feature h3{margin:0 0 8px;font-size:17px}
+.feature p{color:var(--muted);margin:0;font-size:15px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:30px 0 44px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+footer nav{margin-left:auto;display:flex;gap:20px}
+
+.page{padding:40px 0 10px}.page h1{font-size:clamp(28px,4.5vw,40px);margin:0 0 12px}.page .intro{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.prose{max-width:760px}.prose h2{font-size:21px;margin:30px 0 8px}.prose h3{font-size:16px;margin:18px 0 4px}.prose p{color:var(--muted)}
+.related{margin:36px 0 0;color:var(--muted);font-size:15px;line-height:2}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="index.html">MCU <span>CalcKit</span></a>
+  <nav><a href="index.html#calculators">Free Calculators</a><a href="tools.html">Engineering Tools 🔒 Pro</a><a href="modbus.html">Modbus</a><a href="pid.html">PID</a><a href="pricing.html">Pricing</a></nav>
+</div></header>
+<div class="wrap page">
+<h1>LED Resistor Calculator</h1>
+<p class="intro">Enter supply voltage, LED forward voltage and target current to get the exact series resistance, the nearest E24 standard value, the actual current that value produces, and the resistor power rating you need.</p>
+<section class="card active" id="card-led">
+    <h2>LED Resistor Calculator</h2>
+    <p class="sub">Series resistor for a target LED current, nearest E24 value, and resistor power.</p>
+    <div class="grid">
+      <div>
+        <div class="field"><label>Supply voltage (V)</label><input id="led-vs" type="number" value="5" step="any"></div>
+        <div class="field"><label>LED forward voltage Vf (V)</label><input id="led-vf" type="number" value="2.0" step="any"></div>
+        <div class="field"><label>Target current (mA)</label><input id="led-if" type="number" value="10" step="any"></div>
+      </div>
+      <div>
+        <div class="results"><table id="led-out"></table></div>
+        <button class="copy" data-copy="led-code">Copy C code</button>
+        <pre id="led-code"></pre>
+        <div class="validation" id="led-msg" role="alert"></div>
+      </div>
+    </div>
+    <p class="note">Typical Vf: red ≈ 2.0 V, green/yellow ≈ 2.1 V, blue/white ≈ 3.2 V. The snippet includes a simple GPIO blink + PWM brightness example.</p>
+  </section>
+<div class="prose"><h2>Formula</h2><p><code>R = (Vs − Vf) / If</code>. Typical Vf: red ≈ 2.0 V, green/yellow ≈ 2.1 V, blue/white ≈ 3.2 V — check your LED datasheet, Vf varies with current and temperature.</p>
+<h2>Worked example</h2><p>5 V supply, 2.0 V red LED, 10 mA target: R = 300 Ω, which is already an E24 value, dissipating 30 mW — a standard 125 mW resistor has comfortable margin.</p>
+<h2>FAQ</h2><h3>Can I drive the LED straight from a GPIO?</h3><p>Only within the pin current rating, commonly 8–20 mA. Above that the calculator warns you to use a transistor or MOSFET driver.</p><h3>Nearest E24 or next value up?</h3><p>Nearest can push current above target; the calculator flags anything over 20% high so you can step up a value.</p></div>
+<section class="features" style="margin-top:36px">
+<div class="feature"><h3>🔒 CalcKit Pro</h3><p>10 Pro tool categories, full Modbus &amp; PID, saved presets — one offline package, $12 once. <a href="pricing.html">See pricing →</a></p></div>
+<div class="feature"><h3>More free tools</h3><p><a href="modbus.html">Modbus RTU frame builder</a> and <a href="pid.html">PID simulator</a> are free too.</p></div>
+</section>
+<p class="related">All calculators: <a href="stm32-timer-calculator.html">STM32 Timer Calculator</a> · <a href="uart-baud-rate-calculator.html">UART Baud Rate Calculator</a> · <a href="adc-calculator.html">ADC Calculator</a> · <a href="voltage-divider-calculator.html">Voltage Divider Calculator</a> · <a href="rc-filter-calculator.html">RC Filter Calculator</a> · <a href="index.html#calculators">All 6 on one page</a></p>
+</div>
+<footer><div class="wrap">
+  <span>© 2026 MCU CalcKit · v1.2.0</span>
+  <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
+</div></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value);
+const fmt=(x,d=4)=>{if(!isFinite(x))return"—";if(x!==0&&(Math.abs(x)>=1e6||Math.abs(x)<1e-3))return x.toExponential(3);return parseFloat(x.toPrecision(d)).toString()};
+const hex=(x,w=2)=>"0x"+Math.round(x).toString(16).toUpperCase().padStart(w,"0");
+function rows(id,pairs){$(id).innerHTML=pairs.map(p=>"<tr><td>"+p[0]+"</td><td>"+p[1]+"</td></tr>").join("")}
+function fmtFreq(x){if(!isFinite(x))return"—";const a=Math.abs(x);if(a>=1e6)return fmt(x/1e6)+" MHz";if(a>=1e3)return fmt(x/1e3)+" kHz";return fmt(x)+" Hz"}
+function setMsg(prefix,errors,warnings){
+  const el=$(prefix+"-msg"),btn=document.querySelector('[data-copy="'+prefix+'-code"]');
+  const msgs=errors.map(m=>"⛔ "+m).concat(warnings.map(m=>"⚠ "+m));
+  el.className="validation"+(errors.length?" error":warnings.length?" warn":"");
+  el.textContent=msgs.join("  ");
+  if(btn)btn.disabled=errors.length>0;
+  return errors.length===0;
+}
+function invalidCode(prefix,errors){
+  $(prefix+"-code").textContent="/* Fix the input above to generate code:\n   "+errors.join("\n   ")+" */";
+}
+const isInt=x=>Number.isFinite(x)&&Number.isInteger(x);
+
+
+document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{
+  if(b.disabled)return;
+  navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy C code",1500)});
+}));
+/* LED */
+function calcLed(){
+  const vs=num("led-vs"),vf=num("led-vf"),ma=num("led-if");
+  const errors=[],warnings=[];
+  if(!(vs>0))errors.push("Supply voltage must be > 0 V.");
+  if(!(vf>=0))errors.push("LED Vf must be ≥ 0 V.");
+  if(errors.length===0&&vf>=vs)errors.push("Vf must be below the supply voltage, otherwise no current can flow.");
+  if(!(ma>0))errors.push("Target current must be > 0 mA.");
+  if(!setMsg("led",errors,warnings)){rows("led-out",[["Exact resistor","—"],["Nearest E24","—"]]);invalidCode("led",errors);return;}
+  const r=(vs-vf)/(ma/1000);
+  const e24=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];
+  let best=null;
+  for(let d=-1;d<7;d++)for(const v of e24){const cand=v*Math.pow(10,d);if(best===null||Math.abs(Math.log(cand/r))<Math.abs(Math.log(best/r)))best=cand}
+  const actualI=(vs-vf)/best*1000,p=(vs-vf)*(vs-vf)/best;
+  if(actualI>ma*1.2)warnings.push("Nearest E24 gives "+fmt(actualI)+" mA, over 20% above target; consider the next value up.");
+  if(actualI>20)warnings.push("Current above 20 mA: check the GPIO pin rating or use a transistor/MOSFET driver.");
+  if(p>0.125)warnings.push("Resistor power "+fmt(p*1000)+" mW exceeds a standard 125 mW part; use a higher rating with derating.");
+  setMsg("led",errors,warnings);
+  rows("led-out",[["Exact resistor",fmt(r)+" Ω"],["Nearest E24",fmt(best)+" Ω"],["Actual current",fmt(actualI)+" mA"],["Resistor power",fmt(p*1000)+" mW (use ≥ "+fmt(p*2000)+" mW part)"]]);
+  $("led-code").textContent=
+`/* LED: Vs ${fmt(vs)} V, Vf ${fmt(vf)} V, ~${fmt(actualI)} mA through ${fmt(best)} ohm */
+#define LED_PORT   GPIOA
+#define LED_PIN    GPIO_PIN_5
+
+void led_on(void)  { HAL_GPIO_WritePin(LED_PORT, LED_PIN, GPIO_PIN_SET); }
+void led_off(void) { HAL_GPIO_WritePin(LED_PORT, LED_PIN, GPIO_PIN_RESET); }
+
+/* brightness: drive the pin with PWM, duty 0..1000 = 0..100% */
+void led_brightness(uint16_t permille)
+{
+    __HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, permille);
+}`;
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calcLed));
+calcLed();
+</script>
+</body>
+</html>

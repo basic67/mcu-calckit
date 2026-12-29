@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://basic67.github.io/mcu-calckit/</loc></url>
+  <url><loc>https://basic67.github.io/mcu-calckit/tools.html</loc></url>
+  <url><loc>https://basic67.github.io/mcu-calckit/modbus.html</loc></url>
+  <url><loc>https://basic67.github.io/mcu-calckit/pid.html</loc></url>
+  <url><loc>https://basic67.github.io/mcu-calckit/pricing.html</loc></url>
+  <url><loc>https://basic67.github.io/mcu-calckit/stm32-timer-calculator.html</loc></url>
+  <url><loc>https://basic67.github.io/mcu-calckit/uart-baud-rate-calculator.html</loc></url>
+  <url><loc>https://basic67.github.io/mcu-calckit/adc-calculator.html</loc></url>
+  <url><loc>https://basic67.github.io/mcu-calckit/voltage-divider-calculator.html</loc></url>
+  <url><loc>https://basic67.github.io/mcu-calckit/led-resistor-calculator.html</loc></url>
+  <url><loc>https://basic67.github.io/mcu-calckit/rc-filter-calculator.html</loc></url>
+</urlset>

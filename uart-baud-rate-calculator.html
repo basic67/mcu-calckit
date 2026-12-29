@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UART Baud Rate Calculator — STM32 BRR & 8051 TH1 | MCU CalcKit</title>
+<meta name="description" content="Free UART baud rate calculator: STM32 USART BRR (16x oversampling) and 8051 Timer1 reload with actual baud and error %. Ready-to-paste C code.">
+<link rel="canonical" href="https://basic67.github.io/mcu-calckit/uart-baud-rate-calculator.html">
+<meta property="og:title" content="UART Baud Rate Calculator — STM32 BRR & 8051 TH1 | MCU CalcKit">
+<meta property="og:description" content="Free UART baud rate calculator: STM32 USART BRR (16x oversampling) and 8051 Timer1 reload with actual baud and error %. Ready-to-paste C code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://basic67.github.io/mcu-calckit/uart-baud-rate-calculator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"UART Baud Rate Calculator (STM32 BRR / 8051)","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/uart-baud-rate-calculator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;gap:24px;padding:16px 0;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:700;color:var(--text)}
+.logo span{color:var(--accent)}
+.nav nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+.hero{padding:56px 0 40px;text-align:center}
+.hero h1{font-size:clamp(30px,5vw,46px);margin:0 0 14px;line-height:1.15}
+.hero p{color:var(--muted);max-width:680px;margin:0 auto 26px;font-size:18px}
+.btn{display:inline-block;background:var(--accent);color:#06281c;font-weight:700;padding:13px 30px;border-radius:8px;font-size:17px}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--muted);font-size:14px;background:var(--panel)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:34px 0 18px}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:10px 18px;border-radius:8px;cursor:pointer;font-size:15px}
+.tab.active{background:var(--accent);color:#06281c;font-weight:700;border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;margin-bottom:22px;display:none}
+.card.active{display:block}
+.card h2{margin:0 0 6px;font-size:23px}
+.card .sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:16px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:10px 12px;font-size:16px;font-family:var(--mono)}
+input:focus,select:focus{outline:2px solid var(--accent2);border-color:transparent}
+.results{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:16px 18px}
+.results table{width:100%;border-collapse:collapse;font-size:15px}
+.results td{padding:6px 0;vertical-align:top}
+.results td:first-child{color:var(--muted);padding-right:14px}
+.results td:last-child{font-family:var(--mono);text-align:right;word-break:break-all}
+.err-ok{color:var(--accent)}.err-warn{color:var(--warn);font-weight:700}.err-bad{color:#f85149;font-weight:700}
+.validation{display:none;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:14px}
+.validation.error{display:block;background:rgba(248,81,73,.12);border:1px solid #f85149;color:#ffb4ae}
+.validation.warn{display:block;background:rgba(227,179,65,.12);border:1px solid var(--warn);color:#f0d48a}
+.copy:disabled{opacity:.45;cursor:not-allowed}
+pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:16px 0 0;white-space:pre}
+.copy{float:right;margin:16px 0 6px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
+.copy:hover{border-color:var(--accent)}
+.note{color:var(--muted);font-size:13.5px;margin-top:14px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:44px 0}
+.feature{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.feature h3{margin:0 0 8px;font-size:17px}
+.feature p{color:var(--muted);margin:0;font-size:15px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:30px 0 44px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+footer nav{margin-left:auto;display:flex;gap:20px}
+
+.page{padding:40px 0 10px}.page h1{font-size:clamp(28px,4.5vw,40px);margin:0 0 12px}.page .intro{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.prose{max-width:760px}.prose h2{font-size:21px;margin:30px 0 8px}.prose h3{font-size:16px;margin:18px 0 4px}.prose p{color:var(--muted)}
+.related{margin:36px 0 0;color:var(--muted);font-size:15px;line-height:2}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="index.html">MCU <span>CalcKit</span></a>
+  <nav><a href="index.html#calculators">Free Calculators</a><a href="tools.html">Engineering Tools 🔒 Pro</a><a href="modbus.html">Modbus</a><a href="pid.html">PID</a><a href="pricing.html">Pricing</a></nav>
+</div></header>
+<div class="wrap page">
+<h1>UART Baud Rate Calculator (STM32 BRR / 8051)</h1>
+<p class="intro">Get the STM32 USART BRR register value, actual baud rate and error for any USART clock and target baud — or switch to 8051 for the Timer1 mode 2 reload (TH1) and SMOD setting. Errors above the ~2% UART budget are flagged live.</p>
+<section class="card active" id="card-baud">
+    <h2>Baud Rate Calculator</h2>
+    <p class="sub">STM32 USART BRR (16× oversampling) or 8051 Timer1 mode 2 reload, with actual baud and error.</p>
+    <div class="grid">
+      <div>
+        <div class="field"><label>Family</label>
+          <select id="bd-family"><option value="stm32">STM32 USART</option><option value="8051">8051 UART mode 1 + Timer1</option></select></div>
+        <div id="bd-stm32">
+          <div class="field"><label>USART clock (MHz)</label><input id="bd-clk" type="number" value="72" step="any"></div>
+        </div>
+        <div id="bd-8051" style="display:none">
+          <div class="field"><label>Crystal fosc (MHz)</label><input id="bd-fosc" type="number" value="11.0592" step="any"></div>
+          <div class="field"><label>SMOD</label><select id="bd-smod"><option value="0">0</option><option value="1">1 (double baud)</option></select></div>
+        </div>
+        <div class="field"><label>Target baud rate</label><input id="bd-baud" type="number" value="115200" step="1"></div>
+      </div>
+      <div>
+        <div class="results"><table id="bd-out"></table></div>
+        <button class="copy" data-copy="bd-code">Copy C code</button>
+        <pre id="bd-code"></pre>
+        <div class="validation" id="bd-msg" role="alert"></div>
+      </div>
+    </div>
+    <p class="note">Keep baud error under ~2% for reliable UART. 11.0592 MHz crystals exist precisely because they divide to standard baud rates with 0% error on 8051.</p>
+  </section>
+<div class="prose"><h2>Formula</h2><p>With 16× oversampling, <code>BRR = round(f<sub>CK</sub> / baud)</code>, stored as mantissa in BRR[15:4] and fraction in BRR[3:0]; BRR must be at least 16. For 8051, <code>baud = 2<sup>SMOD</sup>/32 × fosc/12 / (256 − TH1)</code>.</p>
+<h2>Worked example</h2><p>72 MHz USART clock at 115200 baud gives BRR 625 (0x0271), exactly 115200 baud, 0% error. An 11.0592 MHz 8051 crystal at 9600 baud gives TH1 = 0xFD with SMOD 0, also 0% — which is why that crystal value exists.</p>
+<h2>FAQ</h2><h3>How much baud error is acceptable?</h3><p>Keep the total error of both ends under about 2% for reliable UART framing; crystal tolerance adds to the divider error.</p><h3>What about 8× oversampling?</h3><p>High baud rates may need OVER8 encoding — the <a href="tools.html">Pro baud tool</a> compares 16× and 8× side by side.</p></div>
+<section class="features" style="margin-top:36px">
+<div class="feature"><h3>🔒 CalcKit Pro</h3><p>10 Pro tool categories, full Modbus &amp; PID, saved presets — one offline package, $12 once. <a href="pricing.html">See pricing →</a></p></div>
+<div class="feature"><h3>More free tools</h3><p><a href="modbus.html">Modbus RTU frame builder</a> and <a href="pid.html">PID simulator</a> are free too.</p></div>
+</section>
+<p class="related">All calculators: <a href="stm32-timer-calculator.html">STM32 Timer Calculator</a> · <a href="adc-calculator.html">ADC Calculator</a> · <a href="voltage-divider-calculator.html">Voltage Divider Calculator</a> · <a href="led-resistor-calculator.html">LED Resistor Calculator</a> · <a href="rc-filter-calculator.html">RC Filter Calculator</a> · <a href="index.html#calculators">All 6 on one page</a></p>
+</div>
+<footer><div class="wrap">
+  <span>© 2026 MCU CalcKit · v1.2.0</span>
+  <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
+</div></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value);
+const fmt=(x,d=4)=>{if(!isFinite(x))return"—";if(x!==0&&(Math.abs(x)>=1e6||Math.abs(x)<1e-3))return x.toExponential(3);return parseFloat(x.toPrecision(d)).toString()};
+const hex=(x,w=2)=>"0x"+Math.round(x).toString(16).toUpperCase().padStart(w,"0");
+function rows(id,pairs){$(id).innerHTML=pairs.map(p=>"<tr><td>"+p[0]+"</td><td>"+p[1]+"</td></tr>").join("")}
+function fmtFreq(x){if(!isFinite(x))return"—";const a=Math.abs(x);if(a>=1e6)return fmt(x/1e6)+" MHz";if(a>=1e3)return fmt(x/1e3)+" kHz";return fmt(x)+" Hz"}
+function setMsg(prefix,errors,warnings){
+  const el=$(prefix+"-msg"),btn=document.querySelector('[data-copy="'+prefix+'-code"]');
+  const msgs=errors.map(m=>"⛔ "+m).concat(warnings.map(m=>"⚠ "+m));
+  el.className="validation"+(errors.length?" error":warnings.length?" warn":"");
+  el.textContent=msgs.join("  ");
+  if(btn)btn.disabled=errors.length>0;
+  return errors.length===0;
+}
+function invalidCode(prefix,errors){
+  $(prefix+"-code").textContent="/* Fix the input above to generate code:\n   "+errors.join("\n   ")+" */";
+}
+const isInt=x=>Number.isFinite(x)&&Number.isInteger(x);
+
+
+document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{
+  if(b.disabled)return;
+  navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy C code",1500)});
+}));
+/* BAUD */
+function calcBaud(){
+  const fam=$("bd-family").value,target=num("bd-baud");
+  $("bd-stm32").style.display=fam==="stm32"?"block":"none";
+  $("bd-8051").style.display=fam==="8051"?"block":"none";
+  if(fam==="stm32"){
+    const clkMHz=num("bd-clk"),errors=[],warnings=[];
+    if(!(clkMHz>0))errors.push("USART clock must be > 0 MHz.");
+    if(!(target>0))errors.push("Target baud rate must be > 0.");
+    const clk=clkMHz*1e6,brr=errors.length?NaN:Math.round(clk/target);
+    if(errors.length===0&&brr<16)errors.push("BRR "+brr+" is invalid: 16× oversampling needs BRR ≥ 16 (mantissa ≥ 1). Lower the baud rate or raise the USART clock; 8× oversampling is in Pro.");
+    if(errors.length===0&&brr>65535)errors.push("BRR "+brr+" exceeds the 16-bit register. Raise the baud rate or lower the USART clock.");
+    if(!setMsg("bd",errors,warnings)){rows("bd-out",[["BRR","—"],["Actual baud","—"],["Error","—"]]);invalidCode("bd",errors);return;}
+    const actual=clk/brr,err=(actual-target)/target*100,mant=brr>>4,frac=brr&0xF;
+    if(Math.abs(err)>=2)warnings.push("Baud error "+err.toFixed(2)+"% exceeds the ~2% budget for reliable UART.");
+    setMsg("bd",errors,warnings);
+    rows("bd-out",[["BRR",brr+" ("+hex(brr,4)+")"],["Mantissa / Fraction",mant+" / "+frac],["Actual baud",fmt(actual,6)],["Error",'<span class="'+(Math.abs(err)<2?"err-ok":"err-warn")+'">'+err.toFixed(3)+"%</span>"]]);
+    $("bd-code").textContent=
+`/* STM32 USART: ${fmt(clkMHz)} MHz clock, ${Math.round(target)} baud (error ${err.toFixed(3)}%) */
+huart1.Instance = USART1;
+huart1.Init.BaudRate = ${Math.round(target)};
+huart1.Init.WordLength = UART_WORDLENGTH_8B;
+huart1.Init.StopBits = UART_STOPBITS_1;
+huart1.Init.Parity = UART_PARITY_NONE;
+huart1.Init.Mode = UART_MODE_TX_RX;
+HAL_UART_Init(&huart1);
+/* register level equivalent: USART1->BRR = ${hex(brr,4)}; */`;
+  }else{
+    const foscMHz=num("bd-fosc"),smod=parseInt($("bd-smod").value);
+    const errors=[],warnings=[];
+    if(!(foscMHz>0))errors.push("Crystal fosc must be > 0 MHz.");
+    if(!(target>0))errors.push("Target baud rate must be > 0.");
+    const fosc=foscMHz*1e6,div=errors.length?NaN:Math.pow(2,smod)/32*fosc/12/target,reload=Math.round(256-div);
+    if(errors.length===0&&(reload<0||reload>255))errors.push("Baud rate not reachable with this crystal / SMOD. Try SMOD = 1, or an 11.0592 MHz crystal.");
+    if(!setMsg("bd",errors,warnings)){rows("bd-out",[["TH1 reload","—"],["Actual baud","—"],["Error","—"]]);invalidCode("bd",errors);return;}
+    const actual=Math.pow(2,smod)/32*fosc/12/(256-reload),err=(actual-target)/target*100;
+    if(Math.abs(err)>=2)warnings.push("Baud error "+err.toFixed(2)+"% exceeds the ~2% budget for reliable UART.");
+    setMsg("bd",errors,warnings);
+    rows("bd-out",[["TH1 reload",reload+" ("+hex(reload)+")"],["SMOD",smod],["Actual baud",fmt(actual,6)],["Error",'<span class="'+(Math.abs(err)<2?"err-ok":"err-warn")+'">'+err.toFixed(3)+"%</span>"]]);
+    $("bd-code").textContent=
+`/* 8051 UART (12T): fosc ${foscMHz} MHz, ${Math.round(target)} baud (error ${err.toFixed(3)}%) */
+void UART_Init(void)
+{
+    SCON = 0x50;         /* mode 1, receiver enabled */
+    TMOD &= 0x0F;
+    TMOD |= 0x20;        /* Timer1 mode 2 (8-bit auto-reload) */
+    TH1 = ${hex(reload)};
+    TL1 = ${hex(reload)};
+    PCON ${smod?"|=":"&="} ${smod?"0x80":"0x7F"};   /* SMOD = ${smod} */
+    TR1 = 1;
+    ES = 1;
+    EA = 1;
+}`;
+  }
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calcBaud));
+calcBaud();
+</script>
+</body>
+</html>

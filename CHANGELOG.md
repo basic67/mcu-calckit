@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — unreleased (submit after 1.1.0)
+
+### Added
+- Six standalone search landing pages, one per free calculator (STM32 timer,
+  UART baud rate, ADC, voltage divider, LED resistor, RC filter), each with
+  the working calculator, formula, worked example and FAQ.
+- `tools/build-landing.mjs` regenerates the landing pages and `sitemap.xml`
+  from `index.html` so calculator code cannot drift between pages.
+- `sitemap.xml` and `robots.txt`; homepage links to each landing page.
+
 All notable changes to MCU CalcKit are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);
 versioning follows [Semantic Versioning](https://semver.org/).

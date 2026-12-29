@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STM32 Timer Calculator — PSC/ARR & 8051 Reload | MCU CalcKit</title>
+<meta name="description" content="Free STM32 timer calculator: update frequency from PSC/ARR with HAL code, plus 8051 Timer0 mode 1 reload values. Input-checked, ready-to-paste C.">
+<link rel="canonical" href="https://basic67.github.io/mcu-calckit/stm32-timer-calculator.html">
+<meta property="og:title" content="STM32 Timer Calculator — PSC/ARR & 8051 Reload | MCU CalcKit">
+<meta property="og:description" content="Free STM32 timer calculator: update frequency from PSC/ARR with HAL code, plus 8051 Timer0 mode 1 reload values. Input-checked, ready-to-paste C.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://basic67.github.io/mcu-calckit/stm32-timer-calculator.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"STM32 Timer Calculator (PSC / ARR)","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/stm32-timer-calculator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;gap:24px;padding:16px 0;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:700;color:var(--text)}
+.logo span{color:var(--accent)}
+.nav nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+.hero{padding:56px 0 40px;text-align:center}
+.hero h1{font-size:clamp(30px,5vw,46px);margin:0 0 14px;line-height:1.15}
+.hero p{color:var(--muted);max-width:680px;margin:0 auto 26px;font-size:18px}
+.btn{display:inline-block;background:var(--accent);color:#06281c;font-weight:700;padding:13px 30px;border-radius:8px;font-size:17px}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--muted);font-size:14px;background:var(--panel)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:34px 0 18px}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:10px 18px;border-radius:8px;cursor:pointer;font-size:15px}
+.tab.active{background:var(--accent);color:#06281c;font-weight:700;border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;margin-bottom:22px;display:none}
+.card.active{display:block}
+.card h2{margin:0 0 6px;font-size:23px}
+.card .sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:16px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:10px 12px;font-size:16px;font-family:var(--mono)}
+input:focus,select:focus{outline:2px solid var(--accent2);border-color:transparent}
+.results{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:16px 18px}
+.results table{width:100%;border-collapse:collapse;font-size:15px}
+.results td{padding:6px 0;vertical-align:top}
+.results td:first-child{color:var(--muted);padding-right:14px}
+.results td:last-child{font-family:var(--mono);text-align:right;word-break:break-all}
+.err-ok{color:var(--accent)}.err-warn{color:var(--warn);font-weight:700}.err-bad{color:#f85149;font-weight:700}
+.validation{display:none;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:14px}
+.validation.error{display:block;background:rgba(248,81,73,.12);border:1px solid #f85149;color:#ffb4ae}
+.validation.warn{display:block;background:rgba(227,179,65,.12);border:1px solid var(--warn);color:#f0d48a}
+.copy:disabled{opacity:.45;cursor:not-allowed}
+pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:16px 0 0;white-space:pre}
+.copy{float:right;margin:16px 0 6px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
+.copy:hover{border-color:var(--accent)}
+.note{color:var(--muted);font-size:13.5px;margin-top:14px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:44px 0}
+.feature{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.feature h3{margin:0 0 8px;font-size:17px}
+.feature p{color:var(--muted);margin:0;font-size:15px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:30px 0 44px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+footer nav{margin-left:auto;display:flex;gap:20px}
+
+.page{padding:40px 0 10px}.page h1{font-size:clamp(28px,4.5vw,40px);margin:0 0 12px}.page .intro{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.prose{max-width:760px}.prose h2{font-size:21px;margin:30px 0 8px}.prose h3{font-size:16px;margin:18px 0 4px}.prose p{color:var(--muted)}
+.related{margin:36px 0 0;color:var(--muted);font-size:15px;line-height:2}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="index.html">MCU <span>CalcKit</span></a>
+  <nav><a href="index.html#calculators">Free Calculators</a><a href="tools.html">Engineering Tools 🔒 Pro</a><a href="modbus.html">Modbus</a><a href="pid.html">PID</a><a href="pricing.html">Pricing</a></nav>
+</div></header>
+<div class="wrap page">
+<h1>STM32 Timer Calculator (PSC / ARR)</h1>
+<p class="intro">Enter the timer clock, prescaler (PSC) and auto-reload (ARR) to get the counter tick, update-event frequency and period — with HAL initialization code you can paste straight into STM32CubeIDE. Switch the family selector for classic 8051 Timer0 mode 1 reload values (TH0/TL0) at 12T.</p>
+<section class="card active" id="card-timer">
+    <h2>Timer Calculator</h2>
+    <p class="sub">STM32 update-event frequency from PSC/ARR, or 8051 Timer0 mode 1 reload value for a target interval.</p>
+    <div class="grid">
+      <div>
+        <div class="field"><label>Family</label>
+          <select id="tm-family"><option value="stm32">STM32 (PSC / ARR)</option><option value="8051">8051 Timer0 mode 1 (12T)</option></select></div>
+        <div id="tm-stm32">
+          <div class="field"><label>Timer clock (MHz)</label><input id="tm-clk" type="number" value="72" step="any"></div>
+          <div class="field"><label>Prescaler PSC</label><input id="tm-psc" type="number" value="7199" step="1"></div>
+          <div class="field"><label>Auto-reload ARR</label><input id="tm-arr" type="number" value="9999" step="1"></div>
+        </div>
+        <div id="tm-8051" style="display:none">
+          <div class="field"><label>Crystal fosc (MHz)</label><input id="tm-fosc" type="number" value="11.0592" step="any"></div>
+          <div class="field"><label>Target interval (ms)</label><input id="tm-ms" type="number" value="50" step="any"></div>
+        </div>
+      </div>
+      <div>
+        <div class="results"><table id="tm-out"></table></div>
+        <button class="copy" data-copy="tm-code">Copy C code</button>
+        <pre id="tm-code"></pre>
+        <div class="validation" id="tm-msg" role="alert"></div>
+      </div>
+    </div>
+    <p class="note">STM32: f<sub>update</sub> = f<sub>clk</sub> / ((PSC+1) × (ARR+1)). Note some timers run at 2× APB clock when the APB prescaler is not 1. 8051: counts = interval × fosc / 12, reload = 65536 − counts.</p>
+  </section>
+<div class="prose"><h2>Formula</h2><p>STM32 update frequency is <code>f = f<sub>clk</sub> / ((PSC+1) × (ARR+1))</code>. Remember that on many STM32 parts the timer clock is twice the APB clock when the APB prescaler is not 1 — enter the actual timer input clock. For 8051, <code>counts = interval × fosc / 12</code> and <code>reload = 65536 − counts</code>.</p>
+<h2>Worked example</h2><p>A 72 MHz timer clock with PSC 71 and ARR 999 ticks at 1 MHz and updates every 1 ms (1 kHz) — the classic 1 ms system tick. On an 8051 with a 12 MHz crystal, a 1 ms interrupt needs 1000 counts, reload 64536 (0xFC18).</p>
+<h2>FAQ</h2><h3>Why PSC+1 and ARR+1?</h3><p>The hardware divides by PSC+1 and counts ARR+1 ticks per update, so both registers are one less than the division ratio you want.</p><h3>Need the reverse — target frequency to PSC/ARR?</h3><p>The <a href="tools.html">Pro timer PSC/ARR solver</a> searches exact register pairs for a target frequency.</p></div>
+<section class="features" style="margin-top:36px">
+<div class="feature"><h3>🔒 CalcKit Pro</h3><p>10 Pro tool categories, full Modbus &amp; PID, saved presets — one offline package, $12 once. <a href="pricing.html">See pricing →</a></p></div>
+<div class="feature"><h3>More free tools</h3><p><a href="modbus.html">Modbus RTU frame builder</a> and <a href="pid.html">PID simulator</a> are free too.</p></div>
+</section>
+<p class="related">All calculators: <a href="uart-baud-rate-calculator.html">UART Baud Rate Calculator</a> · <a href="adc-calculator.html">ADC Calculator</a> · <a href="voltage-divider-calculator.html">Voltage Divider Calculator</a> · <a href="led-resistor-calculator.html">LED Resistor Calculator</a> · <a href="rc-filter-calculator.html">RC Filter Calculator</a> · <a href="index.html#calculators">All 6 on one page</a></p>
+</div>
+<footer><div class="wrap">
+  <span>© 2026 MCU CalcKit · v1.2.0</span>
+  <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
+</div></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value);
+const fmt=(x,d=4)=>{if(!isFinite(x))return"—";if(x!==0&&(Math.abs(x)>=1e6||Math.abs(x)<1e-3))return x.toExponential(3);return parseFloat(x.toPrecision(d)).toString()};
+const hex=(x,w=2)=>"0x"+Math.round(x).toString(16).toUpperCase().padStart(w,"0");
+function rows(id,pairs){$(id).innerHTML=pairs.map(p=>"<tr><td>"+p[0]+"</td><td>"+p[1]+"</td></tr>").join("")}
+function fmtFreq(x){if(!isFinite(x))return"—";const a=Math.abs(x);if(a>=1e6)return fmt(x/1e6)+" MHz";if(a>=1e3)return fmt(x/1e3)+" kHz";return fmt(x)+" Hz"}
+function setMsg(prefix,errors,warnings){
+  const el=$(prefix+"-msg"),btn=document.querySelector('[data-copy="'+prefix+'-code"]');
+  const msgs=errors.map(m=>"⛔ "+m).concat(warnings.map(m=>"⚠ "+m));
+  el.className="validation"+(errors.length?" error":warnings.length?" warn":"");
+  el.textContent=msgs.join("  ");
+  if(btn)btn.disabled=errors.length>0;
+  return errors.length===0;
+}
+function invalidCode(prefix,errors){
+  $(prefix+"-code").textContent="/* Fix the input above to generate code:\n   "+errors.join("\n   ")+" */";
+}
+const isInt=x=>Number.isFinite(x)&&Number.isInteger(x);
+
+
+document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{
+  if(b.disabled)return;
+  navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy C code",1500)});
+}));
+/* TIMER */
+function calcTimer(){
+  const fam=$("tm-family").value;
+  $("tm-stm32").style.display=fam==="stm32"?"block":"none";
+  $("tm-8051").style.display=fam==="8051"?"block":"none";
+  if(fam==="stm32"){
+    const clkMHz=num("tm-clk"),psc=num("tm-psc"),arr=num("tm-arr");
+    const errors=[],warnings=[];
+    if(!(clkMHz>0))errors.push("Timer clock must be > 0 MHz.");
+    if(!isInt(psc)||psc<0||psc>65535)errors.push("PSC must be an integer 0–65535 (16-bit prescaler).");
+    if(!isInt(arr)||arr<0||arr>65535){errors.push("ARR must be an integer 0–65535 for 16-bit timers.");warnings.push("32-bit timers (e.g. TIM2/TIM5 on F4) allow larger ARR — verify your timer.");}
+    if(!setMsg("tm",errors,warnings)){rows("tm-out",[["Update frequency","—"],["Update period","—"]]);invalidCode("tm",errors);return;}
+    const clk=clkMHz*1e6,f=clk/((psc+1)*(arr+1)),tick=clk/(psc+1);
+    rows("tm-out",[["Counter tick",fmtFreq(tick)+" ("+fmt(1e6/tick)+" µs)"],["Update frequency",fmtFreq(f)],["Update period",fmt(1000/f)+" ms"]]);
+    $("tm-code").textContent=
+`/* STM32 timer: ${fmt(clkMHz)} MHz clock -> ${fmtFreq(f)} update (${fmt(1000/f)} ms) */
+htim2.Instance = TIM2;
+htim2.Init.Prescaler = ${psc};        /* tick = ${fmtFreq(tick)} */
+htim2.Init.Period = ${arr};           /* update every ${fmt(1000/f)} ms */
+htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
+htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+HAL_TIM_Base_Init(&htim2);
+HAL_TIM_Base_Start_IT(&htim2);   /* fires HAL_TIM_PeriodElapsedCallback */`;
+  }else{
+    const foscMHz=num("tm-fosc"),ms=num("tm-ms");
+    const errors=[],warnings=[];
+    if(!(foscMHz>0))errors.push("Crystal fosc must be > 0 MHz.");
+    if(!(ms>0))errors.push("Target interval must be > 0 ms.");
+    const fosc=foscMHz*1e6,counts=Math.round(ms/1000*fosc/12);
+    if(errors.length===0&&(counts<1||counts>65536))errors.push("Counts "+counts+" out of 16-bit range (1–65536). Use a shorter tick and count interrupts in software.");
+    if(!setMsg("tm",errors,warnings)){rows("tm-out",[["Counts needed",isFinite(counts)?counts:"—"],["Reload value","—"],["Actual interval","—"]]);invalidCode("tm",errors);return;}
+    const reload=65536-counts,actual=counts*12/fosc*1000;
+    if(Math.abs(actual-ms)/ms>0.01)warnings.push("Rounded counts give "+fmt(actual)+" ms, over 1% off target.");
+    setMsg("tm",errors,warnings);
+    rows("tm-out",[["Counts needed",counts],["Reload value",reload+" ("+hex(reload,4)+")"],["TH0 / TL0",hex(reload>>8)+" / "+hex(reload&0xFF)],["Actual interval",fmt(actual)+" ms"]]);
+    $("tm-code").textContent=
+`/* 8051 Timer0 mode 1 (12T): fosc ${fmt(foscMHz)} MHz, ${fmt(actual)} ms interrupt */
+void Timer0_Init(void)
+{
+    TMOD &= 0xF0;
+    TMOD |= 0x01;        /* Timer0, mode 1 (16-bit) */
+    TH0 = ${hex(reload>>8)};
+    TL0 = ${hex(reload&0xFF)};
+    TF0 = 0;
+    ET0 = 1;             /* enable Timer0 interrupt */
+    TR0 = 1;             /* start */
+    EA  = 1;
+}
+
+void Timer0_ISR(void) interrupt 1
+{
+    TH0 = ${hex(reload>>8)};   /* reload for next ${fmt(actual)} ms */
+    TL0 = ${hex(reload&0xFF)};
+    /* your periodic code here */
+}`;
+  }
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calcTimer));
+calcTimer();
+</script>
+</body>
+</html>
