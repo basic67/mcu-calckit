@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to MCU CalcKit are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/);
+versioning follows [Semantic Versioning](https://semver.org/).
+
+## [1.1.0] - 2026-12-29
+
+### Added
+- Unified input validation across all free calculators: out-of-range values
+  show an explicit error, results are blanked and C code generation pauses
+  (copy button disabled) until the input is fixed.
+- README, this changelog, VERSION file, and formula known-value tests
+  (`node tests/formulas.test.mjs`).
+- Modbus FC02 (read discrete inputs) in the free frame builder.
+- RC filter now shows both exact (`1 − exp(−dt/τ)`) and approximate
+  (`dt/(τ+dt)`) digital coefficients; the snippet uses the exact value.
+
+### Fixed
+- Voltage divider with R2 = 0 no longer emits C code dividing by zero.
+- RC filter with zero/negative R or C no longer emits `Infinity` results or
+  invalid C (`Infinityf`).
+- LED calculator rejects Vf ≥ supply instead of returning a negative resistor.
+- Baud calculator rejects BRR < 16 (invalid mantissa) and BRR > 65535.
+- Modbus builder rejects broadcast reads (slave 0), quantities above the
+  protocol limits (125 registers / 2000 coils), address-space overflow, and
+  no longer silently clamps slave address or quantity.
+- ADC raw count above full scale and divider Vout above ADC Vref are flagged.
+- Timer PSC/ARR above the 16-bit range are flagged; 8051 overflow no longer
+  reports the target interval as the actual interval.
+- PID simulator now applies the output limits instead of ignoring them,
+  rejects non-positive Ts/τ/length instead of silently substituting defaults,
+  and only reports "settled" when the loop actually settles within ±2%.
+
+### Changed
+- Copy aligned with behaviour: "Input-checked" instead of "Error-checked";
+  Pro described consistently as 10 tool categories across home, tools and
+  pricing pages; pricing free column marks excluded features with ✗.
+- Frequencies are formatted adaptively (Hz/kHz/MHz) instead of scientific
+  notation.
+
+## [1.0.0] - 2026-12-28
+
+- Initial public release: 6 free STM32/8051 calculators with C snippets,
+  Modbus RTU read-frame builder, PID simulator, Pro preview and pricing pages.

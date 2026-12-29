@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Modbus RTU Frame & CRC16 Generator — MCU CalcKit</title>
-<meta name="description" content="Build and parse Modbus RTU frames with CRC16, inter-frame timing, and ready-to-paste STM32/8051 C code.">
+<meta name="description" content="Build Modbus RTU read frames with CRC16 and inter-frame timing for free. CalcKit Pro adds write frames, parsing and STM32/8051 C code.">
 <style>
 :root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -29,6 +29,8 @@ input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(-
 .results td:first-child{color:var(--muted);padding-right:14px}
 .results td:last-child{font-family:var(--mono);text-align:right;word-break:break-all}
 .ok{color:var(--accent)}.warn{color:var(--warn)}
+.validation{display:none;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:14px}
+.validation.error{display:block;background:rgba(248,81,73,.12);border:1px solid #f85149;color:#ffb4ae}
 pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:16px 0 0;white-space:pre}
 .copy{float:right;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
 .note{color:var(--muted);font-size:13.5px;margin-top:14px}
@@ -45,19 +47,21 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;colo
 <h2>Build a read request frame <span style="color:#3fb68b">(free)</span></h2>
 <div class="grid">
 <div>
-<div class="field"><label>Slave address (1–247, 0 = broadcast)</label><input id="mb-addr" type="number" value="1" min="0" max="247"></div>
+<div class="field"><label>Slave address (1–247; broadcast 0 is write-only)</label><input id="mb-addr" type="number" value="1" min="1" max="247" step="1"></div>
 <div class="field"><label>Function code</label>
 <select id="mb-func">
 <option value="3">03 — Read holding registers</option>
 <option value="4">04 — Read input registers</option>
 <option value="1">01 — Read coils</option>
+<option value="2">02 — Read discrete inputs</option>
 </select></div>
-<div class="field"><label>Start address (decimal, 0-based protocol address)</label><input id="mb-start" type="number" value="0" min="0" max="65535"></div>
-<div class="field" id="mb-qty-wrap"><label>Quantity (registers / coils)</label><input id="mb-qty" type="number" value="10" min="1" max="125"></div>
+<div class="field"><label>Start address (decimal, 0-based protocol address)</label><input id="mb-start" type="number" value="0" min="0" max="65535" step="1"></div>
+<div class="field" id="mb-qty-wrap"><label>Quantity (registers / coils)</label><input id="mb-qty" type="number" value="10" min="1" max="2000" step="1"></div>
 <div class="field"><label>Baud rate (for frame timing)</label><input id="mb-baud" type="number" value="9600"></div>
 </div>
 <div>
 <div class="results"><table id="mb-out"></table></div>
+<div class="validation" id="mb-msg" role="alert"></div>
 </div>
 </div>
 <p class="note">CRC is Modbus CRC16 (poly 0xA001, init 0xFFFF), transmitted low byte first. RTU frames must be separated by at least 3.5 character times of silence; above 19200 baud the spec fixes this gap at 1.75 ms.</p>
@@ -75,7 +79,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;colo
 <p><a href="https://pancake.waffo.ai/store/mcu-calckit-voh5g236/product/PROD_3yGkxfE8F1ZZsbEefdR7dC?type=onetime&currency=USD&success_url=https://43-108-111-67.sslip.io/claim" style="display:inline-block;background:#3fb68b;color:#06281c;font-weight:700;padding:12px 22px;border-radius:8px">Unlock Modbus Pro — $12 one-time</a></p>
 </section>
 </div>
-<footer><div class="wrap">© 2026 MCU CalcKit · <a href="pricing.html">Pricing</a> · <a href="index.html#calculators">Free calculators</a></div></footer>
+<footer><div class="wrap">© 2026 MCU CalcKit · v1.1.0 · <a href="pricing.html">Pricing</a> · <a href="index.html#calculators">Free calculators</a></div></footer>
 
 <script>
 "use strict";
@@ -86,16 +90,24 @@ function rows(id,pairs){$(id).innerHTML=pairs.map(p=>"<tr><td>"+p[0]+"</td><td>"
 function crc16(bytes){let crc=0xFFFF;for(const b of bytes){crc^=b;for(let i=0;i<8;i++)crc=(crc&1)?(crc>>1)^0xA001:crc>>1}return crc}
 
 function build(){
-  const addr=Math.max(0,Math.min(247,Math.round(num("mb-addr")||0)));
+  const addrRaw=num("mb-addr"),startRaw=num("mb-start"),qtyRaw=num("mb-qty"),baud=num("mb-baud");
   const func=parseInt($("mb-func").value);
-  const start=Math.max(0,Math.min(65535,Math.round(num("mb-start")||0)));
-  const baud=num("mb-baud")||9600;
-  let body=[addr,func,(start>>8)&0xFF,start&0xFF],desc="";
-  if(func===1||func===3||func===4){
-    const qty=Math.max(1,Math.round(num("mb-qty")||1));
-    body.push((qty>>8)&0xFF,qty&0xFF);
-    desc="read "+qty+(func===1?" coil(s)":" register(s)")+" from "+start;
-  }
+  const isCoil=(func===1||func===2),qtyMax=isCoil?2000:125;
+  const errors=[];
+  const isInt=x=>Number.isFinite(x)&&Number.isInteger(x);
+  if(!isInt(addrRaw)||addrRaw<1||addrRaw>247)errors.push("Slave address must be an integer 1–247. Address 0 is broadcast, which is write-only — slaves never reply to a broadcast read.");
+  if(!isInt(startRaw)||startRaw<0||startRaw>65535)errors.push("Start address must be an integer 0–65535.");
+  if(!isInt(qtyRaw)||qtyRaw<1||qtyRaw>qtyMax)errors.push("Quantity must be an integer 1–"+qtyMax+" for function 0"+func+".");
+  if(errors.length===0&&startRaw+qtyRaw>65536)errors.push("Start + quantity exceeds the 65536-address space.");
+  if(!(baud>0))errors.push("Baud rate must be > 0.");
+  const msg=$("mb-msg");
+  msg.className="validation"+(errors.length?" error":"");
+  msg.textContent=errors.map(m=>"⛔ "+m).join("  ");
+  if(errors.length){rows("mb-out",[["Frame","—"],["CRC16","—"],["Meaning","fix the input above"]]);return;}
+  const addr=addrRaw,start=startRaw,qty=qtyRaw;
+  const body=[addr,func,(start>>8)&0xFF,start&0xFF,(qty>>8)&0xFF,qty&0xFF];
+  const names={1:"coil(s)",2:"discrete input(s)",3:"holding register(s)",4:"input register(s)"};
+  const desc="read "+qty+" "+names[func]+" from "+start;
   const crc=crc16(body);
   const frame=body.concat([crc&0xFF,(crc>>8)&0xFF]);
   const charMs=11000/baud; /* 11 bits per char incl. start/stop/parity */

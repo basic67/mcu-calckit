@@ -27,7 +27,8 @@ h1{text-align:center;margin:52px 0 10px;font-size:clamp(28px,4.5vw,40px)}
 .plan ul{list-style:none;padding:0;margin:20px 0 26px;color:var(--muted)}
 .plan li{padding:6px 0 6px 26px;position:relative}
 .plan li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
-.plan li.no::before{content:"—";color:var(--muted)}
+.plan li.no{color:#6e7a88}
+.plan li.no::before{content:"✗";color:#f85149}
 .btn{display:block;text-align:center;background:var(--accent);color:#06281c;font-weight:700;padding:13px;border-radius:8px;font-size:16px}
 .btn:hover{text-decoration:none;filter:brightness(1.1)}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
@@ -58,9 +59,9 @@ footer nav{margin-left:auto;display:flex;gap:20px}
         <li>6 free calculators: timer, baud rate, ADC, voltage divider, LED resistor, RC filter</li>
         <li>Ready-to-paste C code snippets for the free calculators</li>
         <li>STM32 and 8051 variants</li>
-        <li>Modbus RTU read-frame builder (01/03/04) with CRC16 &amp; timing</li>
+        <li>Modbus RTU read-frame builder (01/02/03/04) with CRC16 &amp; timing</li>
         <li>PID step-response simulator (overshoot / settling)</li>
-        <li class="no">10 advanced engineering calculators</li>
+        <li class="no">10 Pro engineering tool categories</li>
         <li class="no">Modbus write frames, parser &amp; C code export</li>
         <li class="no">PID Ziegler–Nichols tuner &amp; C code export</li>
         <li class="no">Saved presets &amp; project profiles</li>
@@ -74,7 +75,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
       <div class="price">$12 <small>one-time</small></div>
       <ul>
         <li>Everything in Free, unlocked offline</li>
-        <li>10 advanced calculators: PCB trace (IPC-2221), STM32 clock tree / PLL, baud error &amp; oversampling, ADC sampling &amp; divider, timer PSC/ARR solver, I2C pull-up + crystal load + LED, DC-DC inductor &amp; filter cap, op-amp gain &amp; Sallen-Key, PWM/servo, battery divider</li>
+        <li>10 Pro tool categories: PCB trace (IPC-2221), STM32 clock tree / PLL, baud error &amp; oversampling, ADC sampling &amp; divider, timer PSC/ARR solver, I2C pull-up + crystal load + LED, power filter cap + DC-DC inductor, op-amp gain &amp; Sallen-Key, PWM/servo, battery divider / ADC scaling</li>
         <li>Full Modbus: write frames (05/06/16), frame parser/verifier, exception decoding, CRC16 + transmit C code</li>
         <li>Full PID: Ziegler–Nichols tuner, one-click gain apply, anti-windup C code export</li>
         <li>Saved presets &amp; project profiles (stored locally)</li>
@@ -104,7 +105,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 </div>
 
 <footer><div class="wrap">
-  <span>© 2026 MCU CalcKit</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
+  <span>© 2026 MCU CalcKit · v1.1.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
   <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
 </div></footer>
 </body>

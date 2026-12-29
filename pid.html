@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PID Tuner & Simulator — MCU CalcKit</title>
-<meta name="description" content="Tune PID gains with Ziegler-Nichols, simulate the closed-loop step response, and copy anti-windup C code for STM32/8051.">
+<meta name="description" content="Simulate the PID closed-loop step response for free. CalcKit Pro adds Ziegler-Nichols tuning and anti-windup C code for STM32/8051.">
 <style>
 :root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -29,6 +29,8 @@ input,select{width:100%;background:var(--panel2);border:1px solid var(--line);co
 .results td:first-child{color:var(--muted);padding-right:14px}
 .results td:last-child{font-family:var(--mono);text-align:right;word-break:break-all}
 .ok{color:var(--accent)}.warn{color:var(--warn)}
+.validation{display:none;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:14px}
+.validation.error{display:block;background:rgba(248,81,73,.12);border:1px solid #f85149;color:#ffb4ae}
 pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:16px 0 0;white-space:pre}
 .copy{float:right;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
 .btn{background:var(--accent);color:#06281c;font-weight:700;border:0;border-radius:8px;padding:11px 22px;font-size:15px;cursor:pointer}
@@ -51,7 +53,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;colo
 <div class="field"><label>Ki (per second)</label><input id="pid-ki" type="number" value="1.0" step="any"></div>
 <div class="field"><label>Kd (seconds)</label><input id="pid-kd" type="number" value="0.05" step="any"></div>
 <div class="field"><label>Sample period Ts (ms)</label><input id="pid-ts" type="number" value="10" step="any"></div>
-<div class="field"><label>Output limits (min / max, e.g. PWM permille)</label>
+<div class="field"><label>Output limits (min / max, same units as controller output u)</label>
 <div style="display:flex;gap:10px"><input id="pid-umin" type="number" value="0"><input id="pid-umax" type="number" value="1000"></div></div>
 </div>
 <div>
@@ -62,8 +64,9 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;colo
 <div class="results"><table id="pid-out"></table></div>
 </div>
 </div>
+<div class="validation" id="pid-msg" role="alert"></div>
 <canvas id="pid-chart" width="1000" height="260"></canvas>
-<p class="note">Simulation: discrete PID (derivative on measurement, first-order derivative filter N=10, conditional-integration anti-windup) driving dy/dt = (K·u − y)/τ. It is a tuning aid, not a guarantee — always validate on hardware with output limits set conservatively first.</p>
+<p class="note">Simulation: discrete PID (derivative on measurement, first-order derivative filter Tf = Kd/10 s, conditional-integration anti-windup, output clamped to the limits above) driving dy/dt = (K·u − y)/τ. It is a tuning aid, not a guarantee — always validate on hardware with output limits set conservatively first.</p>
 </section>
 
 <section class="card">
@@ -77,7 +80,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;colo
 <p><a href="https://pancake.waffo.ai/store/mcu-calckit-voh5g236/product/PROD_3yGkxfE8F1ZZsbEefdR7dC?type=onetime&currency=USD&success_url=https://43-108-111-67.sslip.io/claim" style="display:inline-block;background:#3fb68b;color:#06281c;font-weight:700;padding:12px 22px;border-radius:8px">Unlock PID Pro — $12 one-time</a></p>
 </section>
 </div>
-<footer><div class="wrap">© 2026 MCU CalcKit · <a href="pricing.html">Pricing</a> · <a href="index.html#calculators">Free calculators</a></div></footer>
+<footer><div class="wrap">© 2026 MCU CalcKit · v1.1.0 · <a href="pricing.html">Pricing</a> · <a href="index.html#calculators">Free calculators</a></div></footer>
 
 <script>
 "use strict";
@@ -136,18 +139,30 @@ function calc(){
   const kp=num("pid-kp"),ki=num("pid-ki"),kd=num("pid-kd"),ts=num("pid-ts")/1000;
   const pk=num("pid-pk"),tau=num("pid-tau"),sp=num("pid-sp"),len=num("pid-len");
   const umin=num("pid-umin"),umax=num("pid-umax");
-  if(!(ts>0&&tau>0&&len>0))return;
-  /* normalize output limits to plant input units for simulation display:
-     user limits are in actuator units; scale so umax maps to sp/pk headroom x2 */
-  const sim=simulate(kp,ki,kd,ts,pk,tau,sp,len,-1e9,1e9);
+  const errors=[];
+  [["Kp",kp],["Ki",ki],["Kd",kd],["plant gain K",pk],["setpoint",sp]].forEach(([n,v])=>{if(!Number.isFinite(v))errors.push(n+" must be a number.")});
+  if(!(ts>0))errors.push("Sample period Ts must be > 0 ms.");
+  if(!(tau>0))errors.push("Plant time constant τ must be > 0 s.");
+  if(!(len>0))errors.push("Simulation length must be > 0 s.");
+  if(!(umax>umin))errors.push("Output max must be greater than output min.");
+  if(errors.length===0&&len/ts>200000)errors.push("Simulation would need over 200,000 steps; increase Ts or shorten the length.");
+  const msg=$("pid-msg");
+  msg.className="validation"+(errors.length?" error":"");
+  msg.textContent=errors.map(m=>"⛔ "+m).join("  ");
+  if(errors.length){
+    rows("pid-out",[["Overshoot","—"],["Settling (±2%)","—"],["Loop verdict",'<span class="warn">fix the input above</span>']]);
+    const c=$("pid-chart");c.getContext("2d").clearRect(0,0,c.width,c.height);
+    return;
+  }
+  const sim=simulate(kp,ki,kd,ts,pk,tau,sp,len,umin,umax);
   const overshoot=sp!==0?Math.max(0,(sim.peak-sp)/Math.abs(sp)*100):0;
-  const stable=isFinite(sim.final)&&Math.abs(sim.final-sp)<0.05*Math.abs(sp||1);
+  const settled=sim.settle!==null&&isFinite(sim.final)&&Math.abs(sim.final-sp)<=0.02*Math.abs(sp||1);
   rows("pid-out",[
     ["Overshoot",overshoot.toFixed(1)+" %"],
     ["Peak",sim.peak.toFixed(3)],
     ["Settling (±2%)",sim.settle!==null?sim.settle.toFixed(2)+" s":'<span class="warn">not settled in window</span>'],
     ["Final value",sim.final.toFixed(3)],
-    ["Loop verdict",stable?'<span class="ok">stable in simulation</span>':'<span class="warn">check gains / lengthen sim</span>']
+    ["Loop verdict",settled?'<span class="ok">settled in simulation</span>':'<span class="warn">not settled — lengthen sim or check gains</span>']
   ]);
   draw(sim.ys,sp,len);
 }

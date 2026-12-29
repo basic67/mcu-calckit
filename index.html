@@ -43,9 +43,13 @@ input:focus,select:focus{outline:2px solid var(--accent2);border-color:transpare
 .results td{padding:6px 0;vertical-align:top}
 .results td:first-child{color:var(--muted);padding-right:14px}
 .results td:last-child{font-family:var(--mono);text-align:right;word-break:break-all}
-.err-ok{color:var(--accent)}.err-warn{color:var(--warn)}
+.err-ok{color:var(--accent)}.err-warn{color:var(--warn);font-weight:700}.err-bad{color:#f85149;font-weight:700}
+.validation{display:none;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:14px}
+.validation.error{display:block;background:rgba(248,81,73,.12);border:1px solid #f85149;color:#ffb4ae}
+.validation.warn{display:block;background:rgba(227,179,65,.12);border:1px solid var(--warn);color:#f0d48a}
+.copy:disabled{opacity:.45;cursor:not-allowed}
 pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:16px 0 0;white-space:pre}
-.copy{float:right;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
+.copy{float:right;margin:16px 0 6px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
 .copy:hover{border-color:var(--accent)}
 .note{color:var(--muted);font-size:13.5px;margin-top:14px}
 .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:44px 0}
@@ -66,7 +70,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 <div class="wrap">
   <section class="hero">
     <h1>STM32 &amp; 8051 calculators<br>that write the C code for you</h1>
-    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 6 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 advanced engineering calculators, full Modbus &amp; PID tools, and saved presets in one offline package.</p>
+    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 6 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and saved presets in one offline package.</p>
     <a class="btn" href="pricing.html">Get CalcKit — $12 one-time</a>
     <a class="btn ghost" href="#calculators">Try the calculators</a>
     <div class="badges">
@@ -106,6 +110,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
         <div class="results"><table id="tm-out"></table></div>
         <button class="copy" data-copy="tm-code">Copy C code</button>
         <pre id="tm-code"></pre>
+        <div class="validation" id="tm-msg" role="alert"></div>
       </div>
     </div>
     <p class="note">STM32: f<sub>update</sub> = f<sub>clk</sub> / ((PSC+1) × (ARR+1)). Note some timers run at 2× APB clock when the APB prescaler is not 1. 8051: counts = interval × fosc / 12, reload = 65536 − counts.</p>
@@ -132,6 +137,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
         <div class="results"><table id="bd-out"></table></div>
         <button class="copy" data-copy="bd-code">Copy C code</button>
         <pre id="bd-code"></pre>
+        <div class="validation" id="bd-msg" role="alert"></div>
       </div>
     </div>
     <p class="note">Keep baud error under ~2% for reliable UART. 11.0592 MHz crystals exist precisely because they divide to standard baud rates with 0% error on 8051.</p>
@@ -153,6 +159,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
         <div class="results"><table id="adc-out"></table></div>
         <button class="copy" data-copy="adc-code">Copy C code</button>
         <pre id="adc-code"></pre>
+        <div class="validation" id="adc-msg" role="alert"></div>
       </div>
     </div>
     <p class="note">Voltage = raw / (2<sup>bits</sup> − 1) × Vref. The snippet returns millivolts as an integer, safe on FPU-less cores like Cortex-M3 and 8051.</p>
@@ -173,6 +180,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
         <div class="results"><table id="dv-out"></table></div>
         <button class="copy" data-copy="dv-code">Copy C code</button>
         <pre id="dv-code"></pre>
+        <div class="validation" id="dv-msg" role="alert"></div>
       </div>
     </div>
     <p class="note">Vout = Vin × R2 / (R1 + R2). Keep divider current well above ADC input leakage, and check Vout never exceeds the ADC pin maximum.</p>
@@ -192,6 +200,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
         <div class="results"><table id="led-out"></table></div>
         <button class="copy" data-copy="led-code">Copy C code</button>
         <pre id="led-code"></pre>
+        <div class="validation" id="led-msg" role="alert"></div>
       </div>
     </div>
     <p class="note">Typical Vf: red ≈ 2.0 V, green/yellow ≈ 2.1 V, blue/white ≈ 3.2 V. The snippet includes a simple GPIO blink + PWM brightness example.</p>
@@ -211,26 +220,27 @@ footer nav{margin-left:auto;display:flex;gap:20px}
         <div class="results"><table id="rc-out"></table></div>
         <button class="copy" data-copy="rc-code">Copy C code</button>
         <pre id="rc-code"></pre>
+        <div class="validation" id="rc-msg" role="alert"></div>
       </div>
     </div>
-    <p class="note">fc = 1 / (2πRC), τ = RC. Digital: y += α(x − y) with α = dt / (τ + dt).</p>
+    <p class="note">fc = 1 / (2πRC), τ = RC. Digital: y += α(x − y). The snippet uses the exact discretization α = 1 − exp(−dt/τ); the common approximation α = dt / (τ + dt) is shown for comparison.</p>
   </section>
 
   <section class="features" style="margin-top:10px">
-    <div class="feature"><h3>🔒 Pro: 10 engineering calculators</h3><p>PCB trace width (IPC-2221), STM32 clock tree / PLL search, baud error &amp; oversampling, ADC sampling, timer PSC/ARR solver, I2C pull-ups, crystal load caps, DC-DC inductor, op-amp / Sallen-Key, PWM/servo, battery divider. <a href="tools.html">Preview →</a></p></div>
+    <div class="feature"><h3>🔒 Pro: 10 engineering tool categories</h3><p>PCB trace width (IPC-2221), STM32 clock tree / PLL search, baud error &amp; oversampling, ADC sampling, timer PSC/ARR solver, I2C pull-ups + crystal load caps + LED, power filter cap + DC-DC inductor, op-amp / Sallen-Key, PWM/servo, battery divider / ADC scaling. <a href="tools.html">Preview →</a></p></div>
     <div class="feature"><h3>🔒 Pro: full Modbus &amp; PID</h3><p>Modbus write frames, frame parser/verifier and C code export; PID Ziegler–Nichols tuner and anti-windup C code. Basic Modbus read frames and the PID simulator stay free. <a href="modbus.html">Modbus →</a> · <a href="pid.html">PID →</a></p></div>
     <div class="feature"><h3>🔒 Pro: presets, offline forever</h3><p>Saved presets &amp; project profiles, delivered as a complete offline HTML package. $12 once, lifetime updates, no account. <a href="https://pancake.waffo.ai/store/mcu-calckit-voh5g236/product/PROD_3yGkxfE8F1ZZsbEefdR7dC?type=onetime&currency=USD&success_url=https://43-108-111-67.sslip.io/claim">Get CalcKit Pro →</a></p></div>
   </section>
 
   <section class="features">
     <div class="feature"><h3>Code, not just numbers</h3><p>Every calculator emits a commented C snippet — HAL, register-level, or 8051 style — ready to paste into Keil, STM32CubeIDE, or PlatformIO.</p></div>
-    <div class="feature"><h3>Error-checked</h3><p>Baud error, reload overflow, and resistor power are checked live, so you catch the 3% baud mismatch before it eats your weekend.</p></div>
+    <div class="feature"><h3>Input-checked</h3><p>Out-of-range values are flagged live and code generation pauses until they are fixed — baud error, reload overflow, divider over-voltage and resistor power included.</p></div>
     <div class="feature"><h3>Offline Pro package</h3><p>CalcKit Pro is delivered as a complete offline HTML package. Keep it on your laptop, use it in the lab with no network, forever. No subscription.</p></div>
   </section>
 </div>
 
 <footer><div class="wrap">
-  <span>© 2026 MCU CalcKit</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
+  <span>© 2026 MCU CalcKit · v1.1.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
   <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
 </div></footer>
 
@@ -241,6 +251,19 @@ const num=id=>parseFloat($(id).value);
 const fmt=(x,d=4)=>{if(!isFinite(x))return"—";if(x!==0&&(Math.abs(x)>=1e6||Math.abs(x)<1e-3))return x.toExponential(3);return parseFloat(x.toPrecision(d)).toString()};
 const hex=(x,w=2)=>"0x"+Math.round(x).toString(16).toUpperCase().padStart(w,"0");
 function rows(id,pairs){$(id).innerHTML=pairs.map(p=>"<tr><td>"+p[0]+"</td><td>"+p[1]+"</td></tr>").join("")}
+function fmtFreq(x){if(!isFinite(x))return"—";const a=Math.abs(x);if(a>=1e6)return fmt(x/1e6)+" MHz";if(a>=1e3)return fmt(x/1e3)+" kHz";return fmt(x)+" Hz"}
+function setMsg(prefix,errors,warnings){
+  const el=$(prefix+"-msg"),btn=document.querySelector('[data-copy="'+prefix+'-code"]');
+  const msgs=errors.map(m=>"⛔ "+m).concat(warnings.map(m=>"⚠ "+m));
+  el.className="validation"+(errors.length?" error":warnings.length?" warn":"");
+  el.textContent=msgs.join("  ");
+  if(btn)btn.disabled=errors.length>0;
+  return errors.length===0;
+}
+function invalidCode(prefix,errors){
+  $(prefix+"-code").textContent="/* Fix the input above to generate code:\n   "+errors.join("\n   ")+" */";
+}
+const isInt=x=>Number.isFinite(x)&&Number.isInteger(x);
 
 /* tabs */
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
@@ -258,26 +281,37 @@ function calcTimer(){
   $("tm-stm32").style.display=fam==="stm32"?"block":"none";
   $("tm-8051").style.display=fam==="8051"?"block":"none";
   if(fam==="stm32"){
-    const clk=num("tm-clk")*1e6,psc=num("tm-psc"),arr=num("tm-arr");
-    const f=clk/((psc+1)*(arr+1)),tick=clk/(psc+1);
-    rows("tm-out",[["Counter tick",fmt(tick)+" Hz ("+fmt(1e6/tick)+" µs)"],["Update frequency",fmt(f)+" Hz"],["Update period",fmt(1000/f)+" ms"]]);
+    const clkMHz=num("tm-clk"),psc=num("tm-psc"),arr=num("tm-arr");
+    const errors=[],warnings=[];
+    if(!(clkMHz>0))errors.push("Timer clock must be > 0 MHz.");
+    if(!isInt(psc)||psc<0||psc>65535)errors.push("PSC must be an integer 0–65535 (16-bit prescaler).");
+    if(!isInt(arr)||arr<0||arr>65535){errors.push("ARR must be an integer 0–65535 for 16-bit timers.");warnings.push("32-bit timers (e.g. TIM2/TIM5 on F4) allow larger ARR — verify your timer.");}
+    if(!setMsg("tm",errors,warnings)){rows("tm-out",[["Update frequency","—"],["Update period","—"]]);invalidCode("tm",errors);return;}
+    const clk=clkMHz*1e6,f=clk/((psc+1)*(arr+1)),tick=clk/(psc+1);
+    rows("tm-out",[["Counter tick",fmtFreq(tick)+" ("+fmt(1e6/tick)+" µs)"],["Update frequency",fmtFreq(f)],["Update period",fmt(1000/f)+" ms"]]);
     $("tm-code").textContent=
-`/* STM32 timer: ${fmt(num("tm-clk"))} MHz clock -> ${fmt(f)} Hz update (${fmt(1000/f)} ms) */
+`/* STM32 timer: ${fmt(clkMHz)} MHz clock -> ${fmtFreq(f)} update (${fmt(1000/f)} ms) */
 htim2.Instance = TIM2;
-htim2.Init.Prescaler = ${Math.round(psc)};        /* tick = ${fmt(tick)} Hz */
-htim2.Init.Period = ${Math.round(arr)};           /* update every ${fmt(1000/f)} ms */
+htim2.Init.Prescaler = ${psc};        /* tick = ${fmtFreq(tick)} */
+htim2.Init.Period = ${arr};           /* update every ${fmt(1000/f)} ms */
 htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
 htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
 HAL_TIM_Base_Init(&htim2);
 HAL_TIM_Base_Start_IT(&htim2);   /* fires HAL_TIM_PeriodElapsedCallback */`;
   }else{
-    const fosc=num("tm-fosc")*1e6,ms=num("tm-ms");
-    const counts=Math.round(ms/1000*fosc/12),reload=65536-counts;
-    const actual=counts*12/fosc*1000;
-    const ok=counts>0&&counts<=65536;
-    rows("tm-out",[["Counts needed",counts+(ok?"":"  ⚠ out of 16-bit range")],["Reload value",ok?reload+" ("+hex(reload,4)+")":"—"],["TH0 / TL0",ok?hex(reload>>8)+" / "+hex(reload&0xFF):"—"],["Actual interval",fmt(actual)+" ms"]]);
-    $("tm-code").textContent=ok?
-`/* 8051 Timer0 mode 1: fosc ${fmt(num("tm-fosc"))} MHz, ${fmt(actual)} ms interrupt */
+    const foscMHz=num("tm-fosc"),ms=num("tm-ms");
+    const errors=[],warnings=[];
+    if(!(foscMHz>0))errors.push("Crystal fosc must be > 0 MHz.");
+    if(!(ms>0))errors.push("Target interval must be > 0 ms.");
+    const fosc=foscMHz*1e6,counts=Math.round(ms/1000*fosc/12);
+    if(errors.length===0&&(counts<1||counts>65536))errors.push("Counts "+counts+" out of 16-bit range (1–65536). Use a shorter tick and count interrupts in software.");
+    if(!setMsg("tm",errors,warnings)){rows("tm-out",[["Counts needed",isFinite(counts)?counts:"—"],["Reload value","—"],["Actual interval","—"]]);invalidCode("tm",errors);return;}
+    const reload=65536-counts,actual=counts*12/fosc*1000;
+    if(Math.abs(actual-ms)/ms>0.01)warnings.push("Rounded counts give "+fmt(actual)+" ms, over 1% off target.");
+    setMsg("tm",errors,warnings);
+    rows("tm-out",[["Counts needed",counts],["Reload value",reload+" ("+hex(reload,4)+")"],["TH0 / TL0",hex(reload>>8)+" / "+hex(reload&0xFF)],["Actual interval",fmt(actual)+" ms"]]);
+    $("tm-code").textContent=
+`/* 8051 Timer0 mode 1 (12T): fosc ${fmt(foscMHz)} MHz, ${fmt(actual)} ms interrupt */
 void Timer0_Init(void)
 {
     TMOD &= 0xF0;
@@ -295,7 +329,7 @@ void Timer0_ISR(void) interrupt 1
     TH0 = ${hex(reload>>8)};   /* reload for next ${fmt(actual)} ms */
     TL0 = ${hex(reload&0xFF)};
     /* your periodic code here */
-}`:"/* Interval out of range for one 16-bit overflow.\n   Use a shorter tick (e.g. 1 ms) and count interrupts in software. */";
+}`;
   }
 }
 
@@ -305,11 +339,19 @@ function calcBaud(){
   $("bd-stm32").style.display=fam==="stm32"?"block":"none";
   $("bd-8051").style.display=fam==="8051"?"block":"none";
   if(fam==="stm32"){
-    const clk=num("bd-clk")*1e6,brr=Math.round(clk/target),actual=clk/brr,err=(actual-target)/target*100;
-    const mant=brr>>4,frac=brr&0xF;
+    const clkMHz=num("bd-clk"),errors=[],warnings=[];
+    if(!(clkMHz>0))errors.push("USART clock must be > 0 MHz.");
+    if(!(target>0))errors.push("Target baud rate must be > 0.");
+    const clk=clkMHz*1e6,brr=errors.length?NaN:Math.round(clk/target);
+    if(errors.length===0&&brr<16)errors.push("BRR "+brr+" is invalid: 16× oversampling needs BRR ≥ 16 (mantissa ≥ 1). Lower the baud rate or raise the USART clock; 8× oversampling is in Pro.");
+    if(errors.length===0&&brr>65535)errors.push("BRR "+brr+" exceeds the 16-bit register. Raise the baud rate or lower the USART clock.");
+    if(!setMsg("bd",errors,warnings)){rows("bd-out",[["BRR","—"],["Actual baud","—"],["Error","—"]]);invalidCode("bd",errors);return;}
+    const actual=clk/brr,err=(actual-target)/target*100,mant=brr>>4,frac=brr&0xF;
+    if(Math.abs(err)>=2)warnings.push("Baud error "+err.toFixed(2)+"% exceeds the ~2% budget for reliable UART.");
+    setMsg("bd",errors,warnings);
     rows("bd-out",[["BRR",brr+" ("+hex(brr,4)+")"],["Mantissa / Fraction",mant+" / "+frac],["Actual baud",fmt(actual,6)],["Error",'<span class="'+(Math.abs(err)<2?"err-ok":"err-warn")+'">'+err.toFixed(3)+"%</span>"]]);
     $("bd-code").textContent=
-`/* STM32 USART: ${fmt(num("bd-clk"))} MHz clock, ${Math.round(target)} baud (error ${err.toFixed(3)}%) */
+`/* STM32 USART: ${fmt(clkMHz)} MHz clock, ${Math.round(target)} baud (error ${err.toFixed(3)}%) */
 huart1.Instance = USART1;
 huart1.Init.BaudRate = ${Math.round(target)};
 huart1.Init.WordLength = UART_WORDLENGTH_8B;
@@ -319,14 +361,19 @@ huart1.Init.Mode = UART_MODE_TX_RX;
 HAL_UART_Init(&huart1);
 /* register level equivalent: USART1->BRR = ${hex(brr,4)}; */`;
   }else{
-    const fosc=num("bd-fosc")*1e6,smod=parseInt($("bd-smod").value);
-    const div=Math.pow(2,smod)/32*fosc/12/target,reload=Math.round(256-div);
-    const ok=reload>=0&&reload<=255;
-    const actual=ok?Math.pow(2,smod)/32*fosc/12/(256-reload):NaN;
-    const err=(actual-target)/target*100;
-    rows("bd-out",[["TH1 reload",ok?reload+" ("+hex(reload)+")":"⚠ out of range"],["Actual baud",fmt(actual,6)],["Error",ok?'<span class="'+(Math.abs(err)<2?"err-ok":"err-warn")+'">'+err.toFixed(3)+"%</span>":"—"]]);
-    $("bd-code").textContent=ok?
-`/* 8051 UART: fosc ${fmt(num("bd-fosc"))} MHz, ${Math.round(target)} baud (error ${err.toFixed(3)}%) */
+    const foscMHz=num("bd-fosc"),smod=parseInt($("bd-smod").value);
+    const errors=[],warnings=[];
+    if(!(foscMHz>0))errors.push("Crystal fosc must be > 0 MHz.");
+    if(!(target>0))errors.push("Target baud rate must be > 0.");
+    const fosc=foscMHz*1e6,div=errors.length?NaN:Math.pow(2,smod)/32*fosc/12/target,reload=Math.round(256-div);
+    if(errors.length===0&&(reload<0||reload>255))errors.push("Baud rate not reachable with this crystal / SMOD. Try SMOD = 1, or an 11.0592 MHz crystal.");
+    if(!setMsg("bd",errors,warnings)){rows("bd-out",[["TH1 reload","—"],["Actual baud","—"],["Error","—"]]);invalidCode("bd",errors);return;}
+    const actual=Math.pow(2,smod)/32*fosc/12/(256-reload),err=(actual-target)/target*100;
+    if(Math.abs(err)>=2)warnings.push("Baud error "+err.toFixed(2)+"% exceeds the ~2% budget for reliable UART.");
+    setMsg("bd",errors,warnings);
+    rows("bd-out",[["TH1 reload",reload+" ("+hex(reload)+")"],["SMOD",smod],["Actual baud",fmt(actual,6)],["Error",'<span class="'+(Math.abs(err)<2?"err-ok":"err-warn")+'">'+err.toFixed(3)+"%</span>"]]);
+    $("bd-code").textContent=
+`/* 8051 UART (12T): fosc ${foscMHz} MHz, ${Math.round(target)} baud (error ${err.toFixed(3)}%) */
 void UART_Init(void)
 {
     SCON = 0x50;         /* mode 1, receiver enabled */
@@ -338,37 +385,55 @@ void UART_Init(void)
     TR1 = 1;
     ES = 1;
     EA = 1;
-}`:"/* Baud rate not reachable with this crystal / SMOD.\n   Try SMOD = 1, or an 11.0592 MHz crystal. */";
+}`;
   }
 }
 
 /* ADC */
 function calcAdc(){
   const bits=parseInt($("adc-bits").value),vref=num("adc-vref"),raw=num("adc-raw"),vin=num("adc-vin");
-  const max=Math.pow(2,bits)-1,lsb=vref/max,volt=raw/max*vref;
+  const max=Math.pow(2,bits)-1,errors=[],warnings=[];
+  if(!(vref>0))errors.push("Vref must be > 0 V.");
+  if(!isInt(raw)||raw<0||raw>max)errors.push("Raw count must be an integer 0–"+max+" for "+bits+" bits.");
+  if(!Number.isFinite(vin))errors.push("Input voltage must be a number.");
+  if(errors.length===0&&(vin<0||vin>vref))warnings.push("Input voltage is outside 0–Vref; count is clamped to the ADC range. Check pin maximum ratings.");
+  if(!setMsg("adc",errors,warnings)){rows("adc-out",[["Full scale",max+" counts"],["Voltage","—"],["Count","—"]]);invalidCode("adc",errors);return;}
+  const lsb=vref/max,volt=raw/max*vref;
   const count=Math.min(max,Math.max(0,Math.round(vin/vref*max)));
-  rows("adc-out",[["Full scale",max+" counts"],["1 LSB",fmt(lsb*1000)+" mV"],["Raw "+Math.round(raw)+" →",fmt(volt)+" V"],[""+fmt(vin)+" V →",count+" counts ("+hex(count,Math.ceil(bits/4))+")"]]);
+  rows("adc-out",[["Full scale",max+" counts"],["1 LSB",fmt(lsb*1000)+" mV"],["Raw "+raw+" →",fmt(volt)+" V"],[""+fmt(vin)+" V →",count+" counts ("+hex(count,Math.ceil(bits/4))+")"+(vin<0||vin>vref?" (clamped)":"")]]);
   $("adc-code").textContent=
-`/* ADC ${bits}-bit, Vref = ${fmt(vref)} V. Integer math, returns millivolts. */
+`/* ADC ${bits}-bit, Vref = ${fmt(vref)} V. Integer math, returns millivolts.
+   Convention: voltage = raw / (2^bits - 1) x Vref. */
 #define ADC_FULL_SCALE  ${max}UL
 #define ADC_VREF_MV     ${Math.round(vref*1000)}UL
 
 uint32_t adc_to_mv(uint32_t raw)
 {
+    if (raw > ADC_FULL_SCALE) raw = ADC_FULL_SCALE;
     return (raw * ADC_VREF_MV) / ADC_FULL_SCALE;
 }
-/* example: raw ${Math.round(raw)} -> ${Math.round(volt*1000)} mV */`;
+/* example: raw ${raw} -> ${Math.round(volt*1000)} mV */`;
 }
 
 /* DIVIDER */
 function calcDivider(){
-  const vin=num("dv-vin"),r1=num("dv-r1")*1e3,r2=num("dv-r2")*1e3,vref=num("dv-vref");
-  const vout=vin*r2/(r1+r2),i=vin/(r1+r2),p1=i*i*r1,p2=i*i*r2;
+  const vin=num("dv-vin"),r1k=num("dv-r1"),r2k=num("dv-r2"),vref=num("dv-vref");
+  const errors=[],warnings=[];
+  if(!(vin>=0))errors.push("Vin must be ≥ 0 V for ADC scaling.");
+  if(!(r1k>0))errors.push("R1 must be > 0 kΩ.");
+  if(!(r2k>0))errors.push("R2 must be > 0 kΩ (R2 = 0 shorts the tap and divides by zero in code).");
+  if(!(vref>0))errors.push("ADC Vref must be > 0 V.");
+  if(!setMsg("dv",errors,warnings)){rows("dv-out",[["Vout","—"],["Current","—"]]);invalidCode("dv",errors);return;}
+  const r1=r1k*1e3,r2=r2k*1e3,vout=vin*r2/(r1+r2),i=vin/(r1+r2),p1=i*i*r1,p2=i*i*r2;
+  if(vout>vref)warnings.push("Vout "+fmt(vout)+" V exceeds ADC Vref "+fmt(vref)+" V — the ADC will saturate and the pin may be over-voltaged.");
+  if(p1>0.125||p2>0.125)warnings.push("Resistor power exceeds a standard 125 mW part; use a higher rating with derating.");
+  if(i<10e-6&&vin>0)warnings.push("Divider current under 10 µA: ADC leakage / sampling charge may cause significant error.");
+  setMsg("dv",errors,warnings);
   rows("dv-out",[["Vout",fmt(vout)+" V"],["Divider ratio",fmt(r2/(r1+r2))+"  (÷"+fmt((r1+r2)/r2)+")"],["Current",fmt(i*1000)+" mA"],["Power R1 / R2",fmt(p1*1000)+" / "+fmt(p2*1000)+" mW"],["Max Vin for "+fmt(vref)+" V ADC",fmt(vref*(r1+r2)/r2)+" V"]]);
   $("dv-code").textContent=
-`/* Divider ${fmt(num("dv-r1"))}k / ${fmt(num("dv-r2"))}k: Vin = V_adc x ${fmt((r1+r2)/r2)} */
+`/* Divider ${fmt(r1k)}k / ${fmt(r2k)}k: Vin = V_adc x ${fmt((r1+r2)/r2)} */
 #define DIVIDER_NUM  ${Math.round(r1+r2)}UL   /* R1 + R2, ohms */
-#define DIVIDER_DEN  ${Math.round(r2)}UL   /* R2, ohms */
+#define DIVIDER_DEN  ${Math.round(r2)}UL   /* R2, ohms (non-zero) */
 
 /* adc_mv = millivolts measured at the divider tap */
 uint32_t divider_input_mv(uint32_t adc_mv)
@@ -380,11 +445,21 @@ uint32_t divider_input_mv(uint32_t adc_mv)
 /* LED */
 function calcLed(){
   const vs=num("led-vs"),vf=num("led-vf"),ma=num("led-if");
+  const errors=[],warnings=[];
+  if(!(vs>0))errors.push("Supply voltage must be > 0 V.");
+  if(!(vf>=0))errors.push("LED Vf must be ≥ 0 V.");
+  if(errors.length===0&&vf>=vs)errors.push("Vf must be below the supply voltage, otherwise no current can flow.");
+  if(!(ma>0))errors.push("Target current must be > 0 mA.");
+  if(!setMsg("led",errors,warnings)){rows("led-out",[["Exact resistor","—"],["Nearest E24","—"]]);invalidCode("led",errors);return;}
   const r=(vs-vf)/(ma/1000);
   const e24=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];
   let best=null;
-  for(let d=0;d<7;d++)for(const v of e24){const cand=v*Math.pow(10,d);if(best===null||Math.abs(Math.log(cand/r))<Math.abs(Math.log(best/r)))best=cand}
+  for(let d=-1;d<7;d++)for(const v of e24){const cand=v*Math.pow(10,d);if(best===null||Math.abs(Math.log(cand/r))<Math.abs(Math.log(best/r)))best=cand}
   const actualI=(vs-vf)/best*1000,p=(vs-vf)*(vs-vf)/best;
+  if(actualI>ma*1.2)warnings.push("Nearest E24 gives "+fmt(actualI)+" mA, over 20% above target; consider the next value up.");
+  if(actualI>20)warnings.push("Current above 20 mA: check the GPIO pin rating or use a transistor/MOSFET driver.");
+  if(p>0.125)warnings.push("Resistor power "+fmt(p*1000)+" mW exceeds a standard 125 mW part; use a higher rating with derating.");
+  setMsg("led",errors,warnings);
   rows("led-out",[["Exact resistor",fmt(r)+" Ω"],["Nearest E24",fmt(best)+" Ω"],["Actual current",fmt(actualI)+" mA"],["Resistor power",fmt(p*1000)+" mW (use ≥ "+fmt(p*2000)+" mW part)"]]);
   $("led-code").textContent=
 `/* LED: Vs ${fmt(vs)} V, Vf ${fmt(vf)} V, ~${fmt(actualI)} mA through ${fmt(best)} ohm */
@@ -403,13 +478,22 @@ void led_brightness(uint16_t permille)
 
 /* RC */
 function calcRc(){
-  const r=num("rc-r")*1e3,c=num("rc-c")*1e-9,fs=num("rc-fs");
-  const fc=1/(2*Math.PI*r*c),tau=r*c,alpha=(1/fs)/(tau+1/fs);
-  rows("rc-out",[["Cutoff fc (−3 dB)",fmt(fc)+" Hz"],["Time constant τ",fmt(tau*1000)+" ms"],["Settling (~5τ)",fmt(tau*5000)+" ms"],["Digital α @ "+fmt(fs)+" Hz",alpha.toFixed(5)]]);
+  const rk=num("rc-r"),cn=num("rc-c"),fs=num("rc-fs");
+  const errors=[],warnings=[];
+  if(!(rk>0))errors.push("Resistance R must be > 0 kΩ.");
+  if(!(cn>0))errors.push("Capacitance C must be > 0 nF.");
+  if(!(fs>0))errors.push("Sample rate must be > 0 Hz.");
+  if(!setMsg("rc",errors,warnings)){rows("rc-out",[["Cutoff fc (−3 dB)","—"],["Digital α","—"]]);invalidCode("rc",errors);return;}
+  const r=rk*1e3,c=cn*1e-9,fc=1/(2*Math.PI*r*c),tau=r*c,dt=1/fs;
+  const alphaExact=1-Math.exp(-dt/tau),alphaApprox=dt/(tau+dt);
+  if(fs<10*fc)warnings.push("Sample rate is under 10× fc; the digital filter will poorly match the analog response (aliasing / warping).");
+  setMsg("rc",errors,warnings);
+  rows("rc-out",[["Cutoff fc (−3 dB)",fmt(fc)+" Hz"],["Time constant τ",fmt(tau*1000)+" ms"],["Settling (~5τ)",fmt(tau*5000)+" ms"],["Digital α exact @ "+fmt(fs)+" Hz",alphaExact.toFixed(5)],["Digital α approx dt/(τ+dt)",alphaApprox.toFixed(5)]]);
   $("rc-code").textContent=
-`/* RC low-pass: R ${fmt(num("rc-r"))}k, C ${fmt(num("rc-c"))}nF -> fc ${fmt(fc)} Hz
-   Digital equivalent at ${fmt(fs)} Hz sample rate: */
-#define LPF_ALPHA  ${alpha.toFixed(5)}f
+`/* RC low-pass: R ${fmt(rk)}k, C ${fmt(cn)}nF -> fc ${fmt(fc)} Hz
+   Digital equivalent at ${fmt(fs)} Hz, exact discretization
+   alpha = 1 - exp(-dt/tau): */
+#define LPF_ALPHA  ${alphaExact.toFixed(5)}f
 
 float lpf_update(float x)
 {
