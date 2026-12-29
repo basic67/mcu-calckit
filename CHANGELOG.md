@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 — unreleased (submit after 1.5.0)
+
+### Added
+- Battery life calculator (8th free calculator + landing page):
+  duty-cycled average current and life from capacity, usable fraction,
+  sleep/active currents and wake timing, with self-discharge caveats.
+
 ## 1.5.0 — unreleased (submit after 1.4.0)
 
 ### Added

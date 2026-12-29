@@ -73,12 +73,12 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 <div class="wrap">
   <section class="hero">
     <h1>STM32 &amp; 8051 calculators<br>that write the C code for you</h1>
-    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 7 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and unlimited saved presets in one offline package. Free version includes shareable links and 1 preset slot.</p>
+    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 8 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and unlimited saved presets in one offline package. Free version includes shareable links and 1 preset slot.</p>
     <a class="btn" href="pricing.html">Get CalcKit — $12 one-time</a>
     <a class="btn ghost" href="#calculators">Try the calculators</a>
     <div class="badges">
       <span class="badge">STM32F1 / F4 / G0</span><span class="badge">STC89C52 / 8051</span>
-      <span class="badge">HAL + register code</span><span class="badge">7 free calculators</span><span class="badge">Pro works offline</span><span class="badge">No account needed</span>
+      <span class="badge">HAL + register code</span><span class="badge">8 free calculators</span><span class="badge">Pro works offline</span><span class="badge">No account needed</span>
     </div>
   </section>
 
@@ -90,6 +90,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <button class="tab" data-t="led">LED Resistor</button>
     <button class="tab" data-t="rc">RC Filter</button>
     <button class="tab" data-t="ntc">NTC Thermistor</button>
+    <button class="tab" data-t="battery">Battery Life</button>
   </div>
 
   <div class="presetbar">
@@ -286,11 +287,35 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <p class="note">Beta equation: R(T) = R25 × exp(B × (1/T − 1/298.15)), T in kelvin. The Beta model is an approximation — accuracy degrades far from 25 °C; for precision work use the vendor R-T table or Steinhart–Hart coefficients. Self-heating: keep divider current low.</p>
   </section>
 
+  <!-- BATTERY -->
+  <section class="card" id="card-battery">
+    <h2>Battery Life Calculator</h2>
+    <p class="sub">Duty-cycled battery life from capacity, usable fraction, sleep current and wake-up charge.</p>
+    <div class="grid">
+      <div>
+        <div class="field"><label>Battery capacity (mAh)</label><input id="bat-cap" type="number" value="2000" step="any"></div>
+        <div class="field"><label>Usable capacity (%)</label><input id="bat-usable" type="number" value="80" step="any"></div>
+        <div class="field"><label>Sleep current (µA)</label><input id="bat-sleep" type="number" value="10" step="any"></div>
+        <div class="field"><label>Active current (mA)</label><input id="bat-active" type="number" value="20" step="any"></div>
+        <div class="field"><label>Active time per wake-up (s)</label><input id="bat-ton" type="number" value="0.1" step="any"></div>
+        <div class="field"><label>Wake-up period (s)</label><input id="bat-period" type="number" value="60" step="any"></div>
+      </div>
+      <div>
+        <div class="results"><table id="bat-out"></table></div>
+        <button class="copy" data-copy="bat-code">Copy C code</button><button class="share" data-tool="battery">Copy share link</button>
+        <pre id="bat-code"></pre>
+        <div class="validation" id="bat-msg" role="alert"></div>
+      </div>
+    </div>
+    <p class="note">Average current = sleep current + active current × (active time / period). Real life is shorter: self-discharge (often 1–3%/month for Li-ion), temperature, cutoff voltage and regulator quiescent current all eat capacity — that is what the usable-% derating is for.</p>
+  </section>
+
 <p style="text-align:center;color:var(--muted);margin:0 0 28px">Individual calculator pages:
 <a href="stm32-timer-calculator.html">STM32 Timer</a> · <a href="uart-baud-rate-calculator.html">UART Baud Rate</a> ·
 <a href="adc-calculator.html">ADC</a> · <a href="voltage-divider-calculator.html">Voltage Divider</a> ·
 <a href="led-resistor-calculator.html">LED Resistor</a> · <a href="rc-filter-calculator.html">RC Filter</a> ·
-<a href="ntc-thermistor-calculator.html">NTC Thermistor</a></p>
+<a href="ntc-thermistor-calculator.html">NTC Thermistor</a> ·
+<a href="battery-life-calculator.html">Battery Life</a></p>
 <section class="features">
     <div class="feature"><h3>Code, not just numbers</h3><p>Every calculator emits a commented C snippet — HAL, register-level, or 8051 style — ready to paste into Keil, STM32CubeIDE, or PlatformIO.</p></div>
     <div class="feature"><h3>Input-checked</h3><p>Out-of-range values are flagged live and code generation pauses until they are fixed — baud error, reload overflow, divider over-voltage and resistor power included.</p></div>
@@ -299,7 +324,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 </div>
 
 <footer><div class="wrap">
-  <span>© 2026 MCU CalcKit · v1.5.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
+  <span>© 2026 MCU CalcKit · v1.6.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
   <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
 </div></footer>
 
@@ -667,7 +692,49 @@ float ntc_temperature_c(float adc_raw)
 }`;
 }
 
-const recalcs=[calcTimer,calcBaud,calcAdc,calcDivider,solveDivider,calcLed,calcRc,calcNtc];
+/* BATTERY */
+function calcBattery(){
+  const cap=num("bat-cap"),usable=num("bat-usable"),sleepUa=num("bat-sleep");
+  const activeMa=num("bat-active"),tOn=num("bat-ton"),period=num("bat-period");
+  const errors=[],warnings=[];
+  if(!(cap>0))errors.push("Capacity must be > 0 mAh.");
+  if(!(usable>0&&usable<=100))errors.push("Usable capacity must be 1–100%.");
+  if(!(sleepUa>=0))errors.push("Sleep current must be ≥ 0 µA.");
+  if(!(activeMa>=0))errors.push("Active current must be ≥ 0 mA.");
+  if(!(tOn>=0))errors.push("Active time must be ≥ 0 s.");
+  if(!(period>0))errors.push("Wake-up period must be > 0 s.");
+  if(isFinite(tOn)&&isFinite(period)&&tOn>period)errors.push("Active time cannot exceed the wake-up period.");
+  if(sleepUa===0&&activeMa===0)errors.push("Sleep and active current cannot both be zero.");
+  if(usable>95)warnings.push("Usable above 95% is optimistic — cutoff voltage, temperature and ageing usually cost more.");
+  if(!setMsg("bat",errors,warnings)){
+    rows("bat-out",[["Average current","—"],["Battery life","—"]]);
+    invalidCode("bat",errors);return;
+  }
+  const duty=tOn/period;
+  const avgUa=sleepUa+activeMa*1000*duty;
+  const usableMah=cap*usable/100;
+  const lifeHours=usableMah/(avgUa/1000);
+  const chargePerWakeUah=activeMa*1000*tOn/3600;
+  if(lifeHours>24*365*5)warnings.push("Over 5 years: self-discharge will dominate — treat this as an upper bound, not a promise.");
+  setMsg("bat",errors,warnings);
+  rows("bat-out",[
+    ["Duty cycle",fmt(duty*100)+"%"],
+    ["Charge per wake-up",fmt(chargePerWakeUah)+" µAh"],
+    ["Average current",fmt(avgUa)+" µA"],
+    ["Usable capacity",fmt(usableMah)+" mAh"],
+    ["Battery life",fmt(lifeHours)+" hours"],
+    ["Battery life",fmt(lifeHours/24)+" days ("+fmt(lifeHours/24/365)+" years)"]
+  ]);
+  $("bat-code").textContent=
+`/* Battery life estimate: ${fmt(cap)} mAh, ${fmt(usable)}% usable,
+   sleep ${fmt(sleepUa)} uA, active ${fmt(activeMa)} mA for ${fmt(tOn)} s every ${fmt(period)} s.
+   Average ${fmt(avgUa)} uA -> about ${fmt(lifeHours/24)} days. */
+#define BATTERY_USABLE_MAH  ${fmt(usableMah)}f
+#define AVG_CURRENT_UA      ${fmt(avgUa)}f
+#define EST_LIFE_DAYS       ${fmt(lifeHours/24)}f`;
+}
+
+const recalcs=[calcTimer,calcBaud,calcAdc,calcDivider,solveDivider,calcLed,calcRc,calcNtc,calcBattery];
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>recalcs.forEach(f=>f())));
 function activateTool(tool){
   const tab=document.querySelector('.tab[data-t="'+tool+'"]');

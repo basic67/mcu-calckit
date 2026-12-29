@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battery Life Calculator — Sleep Current & Duty Cycle | MCU CalcKit</title>
+<meta name="description" content="Free battery life calculator for duty-cycled MCU designs: capacity, usable fraction, sleep current and wake-up charge to average current and life in days.">
+<link rel="canonical" href="https://basic67.github.io/mcu-calckit/battery-life-calculator.html">
+<meta property="og:title" content="Battery Life Calculator — Sleep Current & Duty Cycle | MCU CalcKit">
+<meta property="og:description" content="Free battery life calculator for duty-cycled MCU designs: capacity, usable fraction, sleep current and wake-up charge to average current and life in days.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://basic67.github.io/mcu-calckit/battery-life-calculator.html">
+<meta property="og:image" content="https://basic67.github.io/mcu-calckit/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://basic67.github.io/mcu-calckit/battery-life-calculator.html#app","name":"Battery Life Calculator","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/battery-life-calculator.html","isPartOf":{"@type":"WebSite","@id":"https://basic67.github.io/mcu-calckit/#website","name":"MCU CalcKit","url":"https://basic67.github.io/mcu-calckit/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;gap:24px;padding:16px 0;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:700;color:var(--text)}
+.logo span{color:var(--accent)}
+.nav nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+.hero{padding:56px 0 40px;text-align:center}
+.hero h1{font-size:clamp(30px,5vw,46px);margin:0 0 14px;line-height:1.15}
+.hero p{color:var(--muted);max-width:680px;margin:0 auto 26px;font-size:18px}
+.btn{display:inline-block;background:var(--accent);color:#06281c;font-weight:700;padding:13px 30px;border-radius:8px;font-size:17px}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--muted);font-size:14px;background:var(--panel)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:34px 0 18px}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:10px 18px;border-radius:8px;cursor:pointer;font-size:15px}
+.tab.active{background:var(--accent);color:#06281c;font-weight:700;border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;margin-bottom:22px;display:none}
+.card.active{display:block}
+.card h2{margin:0 0 6px;font-size:23px}
+.card .sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:16px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:10px 12px;font-size:16px;font-family:var(--mono)}
+input:focus,select:focus{outline:2px solid var(--accent2);border-color:transparent}
+.results{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:16px 18px}
+.results table{width:100%;border-collapse:collapse;font-size:15px}
+.results td{padding:6px 0;vertical-align:top}
+.results td:first-child{color:var(--muted);padding-right:14px}
+.results td:last-child{font-family:var(--mono);text-align:right;word-break:break-all}
+.err-ok{color:var(--accent)}.err-warn{color:var(--warn);font-weight:700}.err-bad{color:#f85149;font-weight:700}
+.validation{display:none;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:14px}
+.validation.error{display:block;background:rgba(248,81,73,.12);border:1px solid #f85149;color:#ffb4ae}
+.validation.warn{display:block;background:rgba(227,179,65,.12);border:1px solid var(--warn);color:#f0d48a}
+.copy:disabled{opacity:.45;cursor:not-allowed}
+pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:16px 0 0;white-space:pre}
+.share{float:right;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px;margin-left:8px}
+.presetbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px;color:var(--muted);font-size:14px}
+.presetbar button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
+.copy{float:right;margin:16px 0 6px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
+.copy:hover{border-color:var(--accent)}
+.note{color:var(--muted);font-size:13.5px;margin-top:14px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:44px 0}
+.feature{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.feature h3{margin:0 0 8px;font-size:17px}
+.feature p{color:var(--muted);margin:0;font-size:15px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:30px 0 44px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+footer nav{margin-left:auto;display:flex;gap:20px}
+
+.page{padding:40px 0 10px}.page h1{font-size:clamp(28px,4.5vw,40px);margin:0 0 12px}.page .intro{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.prose{max-width:760px}.prose h2{font-size:21px;margin:30px 0 8px}.prose h3{font-size:16px;margin:18px 0 4px}.prose p{color:var(--muted)}
+.related{margin:36px 0 0;color:var(--muted);font-size:15px;line-height:2}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="index.html">MCU <span>CalcKit</span></a>
+  <nav><a href="index.html#calculators">Free Calculators</a><a href="tools.html">Engineering Tools 🔒 Pro</a><a href="modbus.html">Modbus</a><a href="pid.html">PID</a><a href="pricing.html">Pricing</a></nav>
+</div></header>
+<div class="wrap page">
+<h1>Battery Life Calculator</h1>
+<p class="intro">Estimate how long a duty-cycled design runs: enter capacity, usable fraction, sleep current and the wake-up current, duration and period to get average current and battery life in hours, days and years.</p>
+<section class="card active" id="card-battery">
+    <h2>Battery Life Calculator</h2>
+    <p class="sub">Duty-cycled battery life from capacity, usable fraction, sleep current and wake-up charge.</p>
+    <div class="grid">
+      <div>
+        <div class="field"><label>Battery capacity (mAh)</label><input id="bat-cap" type="number" value="2000" step="any"></div>
+        <div class="field"><label>Usable capacity (%)</label><input id="bat-usable" type="number" value="80" step="any"></div>
+        <div class="field"><label>Sleep current (µA)</label><input id="bat-sleep" type="number" value="10" step="any"></div>
+        <div class="field"><label>Active current (mA)</label><input id="bat-active" type="number" value="20" step="any"></div>
+        <div class="field"><label>Active time per wake-up (s)</label><input id="bat-ton" type="number" value="0.1" step="any"></div>
+        <div class="field"><label>Wake-up period (s)</label><input id="bat-period" type="number" value="60" step="any"></div>
+      </div>
+      <div>
+        <div class="results"><table id="bat-out"></table></div>
+        <button class="copy" data-copy="bat-code">Copy C code</button><button class="share" data-tool="battery">Copy share link</button>
+        <pre id="bat-code"></pre>
+        <div class="validation" id="bat-msg" role="alert"></div>
+      </div>
+    </div>
+    <p class="note">Average current = sleep current + active current × (active time / period). Real life is shorter: self-discharge (often 1–3%/month for Li-ion), temperature, cutoff voltage and regulator quiescent current all eat capacity — that is what the usable-% derating is for.</p>
+  </section>
+<div class="prose"><h2>Formula</h2><p><code>I<sub>avg</sub> = I<sub>sleep</sub> + I<sub>active</sub> × t<sub>on</sub>/period</code>, and <code>life = usable capacity / I<sub>avg</sub></code>. Charge per wake-up is <code>I<sub>active</sub> × t<sub>on</sub></code>.</p>
+<h2>Worked example</h2><p>A 2000 mAh cell at 80% usable, 10 µA sleep, waking at 20 mA for 0.1 s every 60 s: duty cycle 0.167%, average current 43.3 µA, life about 36,923 hours — 1,538 days, roughly 4.2 years before self-discharge.</p>
+<h2>FAQ</h2><h3>Why is real life shorter?</h3><p>Self-discharge (often 1–3% per month for Li-ion), cold temperature, cutoff voltage, regulator quiescent current and ageing. The usable-% input is where you derate for them; above about five years, self-discharge dominates.</p><h3>Sleep current or wake charge — which matters?</h3><p>Compare the two terms: here wake-ups contribute 33.3 µA of the 43.3 µA average, so shortening active time beats shaving sleep current. The calculator shows both so you can see which lever matters.</p></div>
+<section class="features" style="margin-top:36px">
+<div class="feature"><h3>🔒 CalcKit Pro</h3><p>10 Pro tool categories, full Modbus &amp; PID, saved presets — one offline package, $12 once. <a href="pricing.html">See pricing →</a></p></div>
+<div class="feature"><h3>More free tools</h3><p><a href="modbus.html">Modbus RTU frame builder</a> and <a href="pid.html">PID simulator</a> are free too.</p></div>
+</section>
+<p class="related">All calculators: <a href="stm32-timer-calculator.html">STM32 Timer Calculator</a> · <a href="uart-baud-rate-calculator.html">UART Baud Rate Calculator</a> · <a href="adc-calculator.html">ADC Calculator</a> · <a href="voltage-divider-calculator.html">Voltage Divider Calculator</a> · <a href="led-resistor-calculator.html">LED Resistor Calculator</a> · <a href="rc-filter-calculator.html">RC Filter Calculator</a> · <a href="ntc-thermistor-calculator.html">NTC Thermistor Calculator</a> · <a href="index.html#calculators">All 6 on one page</a></p>
+</div>
+<footer><div class="wrap">
+  <span>© 2026 MCU CalcKit · v1.6.0</span>
+  <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
+</div></footer>
+<script src="share.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value);
+const fmt=(x,d=4)=>{if(!isFinite(x))return"—";if(x!==0&&(Math.abs(x)>=1e6||Math.abs(x)<1e-3))return x.toExponential(3);return parseFloat(x.toPrecision(d)).toString()};
+const hex=(x,w=2)=>"0x"+Math.round(x).toString(16).toUpperCase().padStart(w,"0");
+function rows(id,pairs){$(id).innerHTML=pairs.map(p=>"<tr><td>"+p[0]+"</td><td>"+p[1]+"</td></tr>").join("")}
+function fmtFreq(x){if(!isFinite(x))return"—";const a=Math.abs(x);if(a>=1e6)return fmt(x/1e6)+" MHz";if(a>=1e3)return fmt(x/1e3)+" kHz";return fmt(x)+" Hz"}
+function setMsg(prefix,errors,warnings){
+  const el=$(prefix+"-msg"),btn=document.querySelector('[data-copy="'+prefix+'-code"]');
+  const msgs=errors.map(m=>"⛔ "+m).concat(warnings.map(m=>"⚠ "+m));
+  el.className="validation"+(errors.length?" error":warnings.length?" warn":"");
+  el.textContent=msgs.join("  ");
+  if(btn)btn.disabled=errors.length>0;
+  return errors.length===0;
+}
+function invalidCode(prefix,errors){
+  $(prefix+"-code").textContent="/* Fix the input above to generate code:\n   "+errors.join("\n   ")+" */";
+}
+const isInt=x=>Number.isFinite(x)&&Number.isInteger(x);
+
+
+document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{
+  if(b.disabled)return;
+  navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy C code",1500)});
+}));
+/* BATTERY */
+function calcBattery(){
+  const cap=num("bat-cap"),usable=num("bat-usable"),sleepUa=num("bat-sleep");
+  const activeMa=num("bat-active"),tOn=num("bat-ton"),period=num("bat-period");
+  const errors=[],warnings=[];
+  if(!(cap>0))errors.push("Capacity must be > 0 mAh.");
+  if(!(usable>0&&usable<=100))errors.push("Usable capacity must be 1–100%.");
+  if(!(sleepUa>=0))errors.push("Sleep current must be ≥ 0 µA.");
+  if(!(activeMa>=0))errors.push("Active current must be ≥ 0 mA.");
+  if(!(tOn>=0))errors.push("Active time must be ≥ 0 s.");
+  if(!(period>0))errors.push("Wake-up period must be > 0 s.");
+  if(isFinite(tOn)&&isFinite(period)&&tOn>period)errors.push("Active time cannot exceed the wake-up period.");
+  if(sleepUa===0&&activeMa===0)errors.push("Sleep and active current cannot both be zero.");
+  if(usable>95)warnings.push("Usable above 95% is optimistic — cutoff voltage, temperature and ageing usually cost more.");
+  if(!setMsg("bat",errors,warnings)){
+    rows("bat-out",[["Average current","—"],["Battery life","—"]]);
+    invalidCode("bat",errors);return;
+  }
+  const duty=tOn/period;
+  const avgUa=sleepUa+activeMa*1000*duty;
+  const usableMah=cap*usable/100;
+  const lifeHours=usableMah/(avgUa/1000);
+  const chargePerWakeUah=activeMa*1000*tOn/3600;
+  if(lifeHours>24*365*5)warnings.push("Over 5 years: self-discharge will dominate — treat this as an upper bound, not a promise.");
+  setMsg("bat",errors,warnings);
+  rows("bat-out",[
+    ["Duty cycle",fmt(duty*100)+"%"],
+    ["Charge per wake-up",fmt(chargePerWakeUah)+" µAh"],
+    ["Average current",fmt(avgUa)+" µA"],
+    ["Usable capacity",fmt(usableMah)+" mAh"],
+    ["Battery life",fmt(lifeHours)+" hours"],
+    ["Battery life",fmt(lifeHours/24)+" days ("+fmt(lifeHours/24/365)+" years)"]
+  ]);
+  $("bat-code").textContent=
+`/* Battery life estimate: ${fmt(cap)} mAh, ${fmt(usable)}% usable,
+   sleep ${fmt(sleepUa)} uA, active ${fmt(activeMa)} mA for ${fmt(tOn)} s every ${fmt(period)} s.
+   Average ${fmt(avgUa)} uA -> about ${fmt(lifeHours/24)} days. */
+#define BATTERY_USABLE_MAH  ${fmt(usableMah)}f
+#define AVG_CURRENT_UA      ${fmt(avgUa)}f
+#define EST_LIFE_DAYS       ${fmt(lifeHours/24)}f`;
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calcBattery));
+if(window.CalcKitShare){CalcKitShare.applyUrlParams();CalcKitShare.wireShareButtons();}
+const applyBtn=document.getElementById("dv-apply");
+if(applyBtn)applyBtn.addEventListener("click",()=>{
+  if(typeof dvBest==="undefined"||!dvBest)return;
+  document.getElementById("dv-r1").value=dvBest.r1/1e3;
+  document.getElementById("dv-r2").value=dvBest.r2/1e3;
+  calcBattery();solveDivider();
+});
+calcBattery();
+if(typeof solveDivider==="function")solveDivider();
+</script>
+</body>
+</html>
