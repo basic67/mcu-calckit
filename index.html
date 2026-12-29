@@ -73,12 +73,12 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 <div class="wrap">
   <section class="hero">
     <h1>STM32 &amp; 8051 calculators<br>that write the C code for you</h1>
-    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 6 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and unlimited saved presets in one offline package. Free version includes shareable links and 1 preset slot.</p>
+    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 7 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and unlimited saved presets in one offline package. Free version includes shareable links and 1 preset slot.</p>
     <a class="btn" href="pricing.html">Get CalcKit — $12 one-time</a>
     <a class="btn ghost" href="#calculators">Try the calculators</a>
     <div class="badges">
       <span class="badge">STM32F1 / F4 / G0</span><span class="badge">STC89C52 / 8051</span>
-      <span class="badge">HAL + register code</span><span class="badge">6 free calculators</span><span class="badge">Pro works offline</span><span class="badge">No account needed</span>
+      <span class="badge">HAL + register code</span><span class="badge">7 free calculators</span><span class="badge">Pro works offline</span><span class="badge">No account needed</span>
     </div>
   </section>
 
@@ -89,6 +89,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <button class="tab" data-t="divider">Voltage Divider</button>
     <button class="tab" data-t="led">LED Resistor</button>
     <button class="tab" data-t="rc">RC Filter</button>
+    <button class="tab" data-t="ntc">NTC Thermistor</button>
   </div>
 
   <div class="presetbar">
@@ -259,10 +260,37 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <div class="feature"><h3>🔒 Pro: presets, offline forever</h3><p>Saved presets &amp; project profiles, delivered as a complete offline HTML package. $12 once, lifetime updates, no account. <a href="https://pancake.waffo.ai/store/mcu-calckit-voh5g236/product/PROD_3yGkxfE8F1ZZsbEefdR7dC?type=onetime&currency=USD&success_url=https://43-108-111-67.sslip.io/claim">Get CalcKit Pro →</a></p></div>
   </section>
 
-  <p style="text-align:center;color:var(--muted);margin:0 0 28px">Individual calculator pages:
+    <!-- NTC -->
+  <section class="card" id="card-ntc">
+    <h2>NTC Thermistor Calculator</h2>
+    <p class="sub">Beta-equation conversion both ways, plus ADC divider temperature readout (NTC to ground, fixed resistor to Vcc).</p>
+    <div class="grid">
+      <div>
+        <div class="field"><label>R25 nominal resistance (kΩ)</label><input id="ntc-r25" type="number" value="10" step="any"></div>
+        <div class="field"><label>Beta value B (K)</label><input id="ntc-beta" type="number" value="3950" step="any"></div>
+        <div class="field"><label>Temperature (°C) → resistance</label><input id="ntc-temp" type="number" value="50" step="any"></div>
+        <div class="field"><label>Measured resistance (kΩ) → temperature</label><input id="ntc-rmeas" type="number" value="3.588" step="any"></div>
+        <div class="field"><label>Divider Vcc / ADC Vref (V)</label><input id="ntc-vcc" type="number" value="3.3" step="any"></div>
+        <div class="field"><label>Fixed resistor to Vcc (kΩ)</label><input id="ntc-rfix" type="number" value="10" step="any"></div>
+        <div class="field"><label>ADC resolution (bits)</label>
+          <select id="ntc-bits"><option value="10">10-bit</option><option value="12" selected>12-bit</option><option value="14">14-bit</option><option value="16">16-bit</option></select></div>
+        <div class="field"><label>ADC raw count</label><input id="ntc-raw" type="number" value="1081" step="1"></div>
+      </div>
+      <div>
+        <div class="results"><table id="ntc-out"></table></div>
+        <button class="copy" data-copy="ntc-code">Copy C code</button><button class="share" data-tool="ntc">Copy share link</button>
+        <pre id="ntc-code"></pre>
+        <div class="validation" id="ntc-msg" role="alert"></div>
+      </div>
+    </div>
+    <p class="note">Beta equation: R(T) = R25 × exp(B × (1/T − 1/298.15)), T in kelvin. The Beta model is an approximation — accuracy degrades far from 25 °C; for precision work use the vendor R-T table or Steinhart–Hart coefficients. Self-heating: keep divider current low.</p>
+  </section>
+
+<p style="text-align:center;color:var(--muted);margin:0 0 28px">Individual calculator pages:
 <a href="stm32-timer-calculator.html">STM32 Timer</a> · <a href="uart-baud-rate-calculator.html">UART Baud Rate</a> ·
 <a href="adc-calculator.html">ADC</a> · <a href="voltage-divider-calculator.html">Voltage Divider</a> ·
-<a href="led-resistor-calculator.html">LED Resistor</a> · <a href="rc-filter-calculator.html">RC Filter</a></p>
+<a href="led-resistor-calculator.html">LED Resistor</a> · <a href="rc-filter-calculator.html">RC Filter</a> ·
+<a href="ntc-thermistor-calculator.html">NTC Thermistor</a></p>
 <section class="features">
     <div class="feature"><h3>Code, not just numbers</h3><p>Every calculator emits a commented C snippet — HAL, register-level, or 8051 style — ready to paste into Keil, STM32CubeIDE, or PlatformIO.</p></div>
     <div class="feature"><h3>Input-checked</h3><p>Out-of-range values are flagged live and code generation pauses until they are fixed — baud error, reload overflow, divider over-voltage and resistor power included.</p></div>
@@ -271,7 +299,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 </div>
 
 <footer><div class="wrap">
-  <span>© 2026 MCU CalcKit · v1.4.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
+  <span>© 2026 MCU CalcKit · v1.5.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
   <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
 </div></footer>
 
@@ -583,7 +611,63 @@ float lpf_update(float x)
 }`;
 }
 
-const recalcs=[calcTimer,calcBaud,calcAdc,calcDivider,solveDivider,calcLed,calcRc];
+/* NTC */
+function calcNtc(){
+  const r25k=num("ntc-r25"),beta=num("ntc-beta"),tempC=num("ntc-temp"),rMeasK=num("ntc-rmeas");
+  const vcc=num("ntc-vcc"),rFixK=num("ntc-rfix"),bits=parseInt($("ntc-bits").value,10),raw=num("ntc-raw");
+  const errors=[],warnings=[];
+  if(!(r25k>0))errors.push("R25 must be > 0 kΩ.");
+  if(!(beta>0))errors.push("Beta value must be > 0 K.");
+  else if(beta<2000||beta>6000)warnings.push("Beta outside the usual 2000–6000 K range — check the datasheet value and its reference temperatures.");
+  if(!isFinite(tempC)||tempC<=-273.15)errors.push("Temperature must be above −273.15 °C.");
+  else if(tempC<-40||tempC>125)warnings.push("Temperature outside −40…125 °C: Beta approximation error grows far from 25 °C.");
+  if(!(rMeasK>0))errors.push("Measured resistance must be > 0 kΩ.");
+  if(!(vcc>0))errors.push("Vcc must be > 0 V.");
+  if(!(rFixK>0))errors.push("Fixed resistor must be > 0 kΩ.");
+  const fullScale=Math.pow(2,bits)-1;
+  if(!isInt(raw)||raw<0||raw>fullScale)errors.push("ADC raw must be an integer 0–"+fullScale+" for "+bits+"-bit.");
+  else if(raw===0||raw===fullScale)warnings.push("ADC saturated at a rail — divider resistance cannot be recovered exactly.");
+  if(!setMsg("ntc",errors,warnings)){
+    rows("ntc-out",[["Resistance at temperature","—"],["Temperature from resistance","—"],["Temperature from ADC","—"]]);
+    invalidCode("ntc",errors);return;
+  }
+  const r25=r25k*1e3;
+  const rAtTemp=r25*Math.exp(beta*(1/(tempC+273.15)-1/298.15));
+  const tempFromR=1/(1/298.15+Math.log(rMeasK/r25k)/beta)-273.15;
+  const ratio=raw/fullScale;
+  const vAdc=vcc*ratio;
+  const rNtcAdc=ratio>=1?Infinity:rFixK*1e3*ratio/(1-ratio);
+  const tempAdc=isFinite(rNtcAdc)&&rNtcAdc>0
+    ?1/(1/298.15+Math.log(rNtcAdc/r25)/beta)-273.15:NaN;
+  const dividerCurrent=vcc/(rFixK*1e3+rNtcAdc);
+  rows("ntc-out",[
+    ["Resistance at "+fmt(tempC)+" °C",fmtR(rAtTemp)],
+    ["Temperature from "+fmt(rMeasK)+" kΩ",fmt(tempFromR)+" °C"],
+    ["ADC voltage",fmt(vAdc)+" V"],
+    ["NTC resistance from ADC",isFinite(rNtcAdc)?fmtR(rNtcAdc):"∞ (saturated)"],
+    ["Temperature from ADC",isFinite(tempAdc)?fmt(tempAdc)+" °C":"—"],
+    ["Divider current",fmt(dividerCurrent*1000)+" mA"]
+  ]);
+  $("ntc-code").textContent=
+`/* NTC Beta conversion: R25 ${fmt(r25k)}k, B ${fmt(beta)}K.
+   Divider: Vcc -> ${fmt(rFixK)}k fixed -> ADC node -> NTC -> GND. */
+#include <math.h>
+#define NTC_R25_OHM   ${fmt(r25)}f
+#define NTC_BETA      ${fmt(beta)}f
+#define NTC_RFIX_OHM  ${fmt(rFixK*1e3)}f
+#define ADC_FULLSCALE ${fullScale}.0f
+
+float ntc_temperature_c(float adc_raw)
+{
+    float ratio = adc_raw / ADC_FULLSCALE;
+    if (ratio <= 0.001f || ratio >= 0.999f) return -999.0f; /* rail fault */
+    float r_ntc = NTC_RFIX_OHM * ratio / (1.0f - ratio);
+    float inv_t = 1.0f / 298.15f + logf(r_ntc / NTC_R25_OHM) / NTC_BETA;
+    return 1.0f / inv_t - 273.15f;
+}`;
+}
+
+const recalcs=[calcTimer,calcBaud,calcAdc,calcDivider,solveDivider,calcLed,calcRc,calcNtc];
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>recalcs.forEach(f=>f())));
 function activateTool(tool){
   const tab=document.querySelector('.tab[data-t="'+tool+'"]');

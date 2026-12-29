@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 — unreleased (submit after 1.4.0)
+
+### Added
+- NTC thermistor calculator (7th free calculator + landing page):
+  Beta-equation conversion both ways, ADC divider temperature readout
+  with rail-saturation warnings, and C code with fault detection.
+
 ## 1.4.0 — unreleased (submit after 1.3.0)
 
 ### Added

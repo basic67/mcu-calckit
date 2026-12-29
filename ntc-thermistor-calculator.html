@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NTC Thermistor Calculator — Beta Equation & ADC | MCU CalcKit</title>
+<meta name="description" content="Free NTC thermistor calculator: Beta-equation temperature/resistance conversion and ADC divider readout with C code for STM32/8051.">
+<link rel="canonical" href="https://basic67.github.io/mcu-calckit/ntc-thermistor-calculator.html">
+<meta property="og:title" content="NTC Thermistor Calculator — Beta Equation & ADC | MCU CalcKit">
+<meta property="og:description" content="Free NTC thermistor calculator: Beta-equation temperature/resistance conversion and ADC divider readout with C code for STM32/8051.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://basic67.github.io/mcu-calckit/ntc-thermistor-calculator.html">
+<meta property="og:image" content="https://basic67.github.io/mcu-calckit/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://basic67.github.io/mcu-calckit/ntc-thermistor-calculator.html#app","name":"NTC Thermistor Calculator","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/ntc-thermistor-calculator.html","isPartOf":{"@type":"WebSite","@id":"https://basic67.github.io/mcu-calckit/#website","name":"MCU CalcKit","url":"https://basic67.github.io/mcu-calckit/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;gap:24px;padding:16px 0;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:700;color:var(--text)}
+.logo span{color:var(--accent)}
+.nav nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+.hero{padding:56px 0 40px;text-align:center}
+.hero h1{font-size:clamp(30px,5vw,46px);margin:0 0 14px;line-height:1.15}
+.hero p{color:var(--muted);max-width:680px;margin:0 auto 26px;font-size:18px}
+.btn{display:inline-block;background:var(--accent);color:#06281c;font-weight:700;padding:13px 30px;border-radius:8px;font-size:17px}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-left:10px}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--muted);font-size:14px;background:var(--panel)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:34px 0 18px}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:10px 18px;border-radius:8px;cursor:pointer;font-size:15px}
+.tab.active{background:var(--accent);color:#06281c;font-weight:700;border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;margin-bottom:22px;display:none}
+.card.active{display:block}
+.card h2{margin:0 0 6px;font-size:23px}
+.card .sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:16px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:10px 12px;font-size:16px;font-family:var(--mono)}
+input:focus,select:focus{outline:2px solid var(--accent2);border-color:transparent}
+.results{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:16px 18px}
+.results table{width:100%;border-collapse:collapse;font-size:15px}
+.results td{padding:6px 0;vertical-align:top}
+.results td:first-child{color:var(--muted);padding-right:14px}
+.results td:last-child{font-family:var(--mono);text-align:right;word-break:break-all}
+.err-ok{color:var(--accent)}.err-warn{color:var(--warn);font-weight:700}.err-bad{color:#f85149;font-weight:700}
+.validation{display:none;border-radius:8px;padding:10px 14px;margin-top:14px;font-size:14px}
+.validation.error{display:block;background:rgba(248,81,73,.12);border:1px solid #f85149;color:#ffb4ae}
+.validation.warn{display:block;background:rgba(227,179,65,.12);border:1px solid var(--warn);color:#f0d48a}
+.copy:disabled{opacity:.45;cursor:not-allowed}
+pre{background:#0a0e14;border:1px solid var(--line);border-radius:9px;padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5;margin:16px 0 0;white-space:pre}
+.share{float:right;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px;margin-left:8px}
+.presetbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 18px;color:var(--muted);font-size:14px}
+.presetbar button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
+.copy{float:right;margin:16px 0 6px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 14px;cursor:pointer;font-size:13px}
+.copy:hover{border-color:var(--accent)}
+.note{color:var(--muted);font-size:13.5px;margin-top:14px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:44px 0}
+.feature{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.feature h3{margin:0 0 8px;font-size:17px}
+.feature p{color:var(--muted);margin:0;font-size:15px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:30px 0 44px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+footer nav{margin-left:auto;display:flex;gap:20px}
+
+.page{padding:40px 0 10px}.page h1{font-size:clamp(28px,4.5vw,40px);margin:0 0 12px}.page .intro{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 26px}
+.prose{max-width:760px}.prose h2{font-size:21px;margin:30px 0 8px}.prose h3{font-size:16px;margin:18px 0 4px}.prose p{color:var(--muted)}
+.related{margin:36px 0 0;color:var(--muted);font-size:15px;line-height:2}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="index.html">MCU <span>CalcKit</span></a>
+  <nav><a href="index.html#calculators">Free Calculators</a><a href="tools.html">Engineering Tools 🔒 Pro</a><a href="modbus.html">Modbus</a><a href="pid.html">PID</a><a href="pricing.html">Pricing</a></nav>
+</div></header>
+<div class="wrap page">
+<h1>NTC Thermistor Calculator</h1>
+<p class="intro">Convert between temperature and resistance with the Beta equation, and turn an ADC raw count from a fixed-resistor divider straight into degrees Celsius — with copy-ready C code and rail-fault detection.</p>
+<section class="card active" id="card-ntc">
+    <h2>NTC Thermistor Calculator</h2>
+    <p class="sub">Beta-equation conversion both ways, plus ADC divider temperature readout (NTC to ground, fixed resistor to Vcc).</p>
+    <div class="grid">
+      <div>
+        <div class="field"><label>R25 nominal resistance (kΩ)</label><input id="ntc-r25" type="number" value="10" step="any"></div>
+        <div class="field"><label>Beta value B (K)</label><input id="ntc-beta" type="number" value="3950" step="any"></div>
+        <div class="field"><label>Temperature (°C) → resistance</label><input id="ntc-temp" type="number" value="50" step="any"></div>
+        <div class="field"><label>Measured resistance (kΩ) → temperature</label><input id="ntc-rmeas" type="number" value="3.588" step="any"></div>
+        <div class="field"><label>Divider Vcc / ADC Vref (V)</label><input id="ntc-vcc" type="number" value="3.3" step="any"></div>
+        <div class="field"><label>Fixed resistor to Vcc (kΩ)</label><input id="ntc-rfix" type="number" value="10" step="any"></div>
+        <div class="field"><label>ADC resolution (bits)</label>
+          <select id="ntc-bits"><option value="10">10-bit</option><option value="12" selected>12-bit</option><option value="14">14-bit</option><option value="16">16-bit</option></select></div>
+        <div class="field"><label>ADC raw count</label><input id="ntc-raw" type="number" value="1081" step="1"></div>
+      </div>
+      <div>
+        <div class="results"><table id="ntc-out"></table></div>
+        <button class="copy" data-copy="ntc-code">Copy C code</button><button class="share" data-tool="ntc">Copy share link</button>
+        <pre id="ntc-code"></pre>
+        <div class="validation" id="ntc-msg" role="alert"></div>
+      </div>
+    </div>
+    <p class="note">Beta equation: R(T) = R25 × exp(B × (1/T − 1/298.15)), T in kelvin. The Beta model is an approximation — accuracy degrades far from 25 °C; for precision work use the vendor R-T table or Steinhart–Hart coefficients. Self-heating: keep divider current low.</p>
+  </section>
+<div class="prose"><h2>Formula</h2><p><code>R(T) = R25 × exp(B × (1/T − 1/298.15))</code> with T in kelvin. Inverting it gives temperature from measured resistance. With the NTC to ground and a fixed resistor to Vcc, <code>R<sub>NTC</sub> = R<sub>fix</sub> × ratio / (1 − ratio)</code> where ratio is raw/full-scale.</p>
+<h2>Worked example</h2><p>A 10 kΩ NTC with B = 3950 K measures 33.62 kΩ at 0 °C, 10.00 kΩ at 25 °C, 3.588 kΩ at 50 °C and 1.087 kΩ at 85 °C. In a 3.3 V divider with a 10 kΩ fixed resistor, 50 °C gives an ADC ratio of 0.264 — raw about 1081 on a 12-bit ADC.</p>
+<h2>FAQ</h2><h3>How accurate is the Beta model?</h3><p>Good near 25 °C, increasingly approximate toward the ends of the range. For precision, use the vendor R-T table or Steinhart–Hart coefficients; also check which temperature pair your B value is specified for (e.g. B25/85).</p><h3>What fixed resistor should I choose?</h3><p>Near the NTC resistance at the middle of your temperature range — resolution is best where the divider output swings most. Keep divider current low to limit self-heating.</p></div>
+<section class="features" style="margin-top:36px">
+<div class="feature"><h3>🔒 CalcKit Pro</h3><p>10 Pro tool categories, full Modbus &amp; PID, saved presets — one offline package, $12 once. <a href="pricing.html">See pricing →</a></p></div>
+<div class="feature"><h3>More free tools</h3><p><a href="modbus.html">Modbus RTU frame builder</a> and <a href="pid.html">PID simulator</a> are free too.</p></div>
+</section>
+<p class="related">All calculators: <a href="stm32-timer-calculator.html">STM32 Timer Calculator</a> · <a href="uart-baud-rate-calculator.html">UART Baud Rate Calculator</a> · <a href="adc-calculator.html">ADC Calculator</a> · <a href="voltage-divider-calculator.html">Voltage Divider Calculator</a> · <a href="led-resistor-calculator.html">LED Resistor Calculator</a> · <a href="rc-filter-calculator.html">RC Filter Calculator</a> · <a href="index.html#calculators">All 6 on one page</a></p>
+</div>
+<footer><div class="wrap">
+  <span>© 2026 MCU CalcKit · v1.5.0</span>
+  <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
+</div></footer>
+<script src="share.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value);
+const fmt=(x,d=4)=>{if(!isFinite(x))return"—";if(x!==0&&(Math.abs(x)>=1e6||Math.abs(x)<1e-3))return x.toExponential(3);return parseFloat(x.toPrecision(d)).toString()};
+const hex=(x,w=2)=>"0x"+Math.round(x).toString(16).toUpperCase().padStart(w,"0");
+function rows(id,pairs){$(id).innerHTML=pairs.map(p=>"<tr><td>"+p[0]+"</td><td>"+p[1]+"</td></tr>").join("")}
+function fmtFreq(x){if(!isFinite(x))return"—";const a=Math.abs(x);if(a>=1e6)return fmt(x/1e6)+" MHz";if(a>=1e3)return fmt(x/1e3)+" kHz";return fmt(x)+" Hz"}
+function setMsg(prefix,errors,warnings){
+  const el=$(prefix+"-msg"),btn=document.querySelector('[data-copy="'+prefix+'-code"]');
+  const msgs=errors.map(m=>"⛔ "+m).concat(warnings.map(m=>"⚠ "+m));
+  el.className="validation"+(errors.length?" error":warnings.length?" warn":"");
+  el.textContent=msgs.join("  ");
+  if(btn)btn.disabled=errors.length>0;
+  return errors.length===0;
+}
+function invalidCode(prefix,errors){
+  $(prefix+"-code").textContent="/* Fix the input above to generate code:\n   "+errors.join("\n   ")+" */";
+}
+const isInt=x=>Number.isFinite(x)&&Number.isInteger(x);
+
+
+document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",()=>{
+  if(b.disabled)return;
+  navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy C code",1500)});
+}));
+/* NTC */
+function calcNtc(){
+  const r25k=num("ntc-r25"),beta=num("ntc-beta"),tempC=num("ntc-temp"),rMeasK=num("ntc-rmeas");
+  const vcc=num("ntc-vcc"),rFixK=num("ntc-rfix"),bits=parseInt($("ntc-bits").value,10),raw=num("ntc-raw");
+  const errors=[],warnings=[];
+  if(!(r25k>0))errors.push("R25 must be > 0 kΩ.");
+  if(!(beta>0))errors.push("Beta value must be > 0 K.");
+  else if(beta<2000||beta>6000)warnings.push("Beta outside the usual 2000–6000 K range — check the datasheet value and its reference temperatures.");
+  if(!isFinite(tempC)||tempC<=-273.15)errors.push("Temperature must be above −273.15 °C.");
+  else if(tempC<-40||tempC>125)warnings.push("Temperature outside −40…125 °C: Beta approximation error grows far from 25 °C.");
+  if(!(rMeasK>0))errors.push("Measured resistance must be > 0 kΩ.");
+  if(!(vcc>0))errors.push("Vcc must be > 0 V.");
+  if(!(rFixK>0))errors.push("Fixed resistor must be > 0 kΩ.");
+  const fullScale=Math.pow(2,bits)-1;
+  if(!isInt(raw)||raw<0||raw>fullScale)errors.push("ADC raw must be an integer 0–"+fullScale+" for "+bits+"-bit.");
+  else if(raw===0||raw===fullScale)warnings.push("ADC saturated at a rail — divider resistance cannot be recovered exactly.");
+  if(!setMsg("ntc",errors,warnings)){
+    rows("ntc-out",[["Resistance at temperature","—"],["Temperature from resistance","—"],["Temperature from ADC","—"]]);
+    invalidCode("ntc",errors);return;
+  }
+  const r25=r25k*1e3;
+  const rAtTemp=r25*Math.exp(beta*(1/(tempC+273.15)-1/298.15));
+  const tempFromR=1/(1/298.15+Math.log(rMeasK/r25k)/beta)-273.15;
+  const ratio=raw/fullScale;
+  const vAdc=vcc*ratio;
+  const rNtcAdc=ratio>=1?Infinity:rFixK*1e3*ratio/(1-ratio);
+  const tempAdc=isFinite(rNtcAdc)&&rNtcAdc>0
+    ?1/(1/298.15+Math.log(rNtcAdc/r25)/beta)-273.15:NaN;
+  const dividerCurrent=vcc/(rFixK*1e3+rNtcAdc);
+  rows("ntc-out",[
+    ["Resistance at "+fmt(tempC)+" °C",fmtR(rAtTemp)],
+    ["Temperature from "+fmt(rMeasK)+" kΩ",fmt(tempFromR)+" °C"],
+    ["ADC voltage",fmt(vAdc)+" V"],
+    ["NTC resistance from ADC",isFinite(rNtcAdc)?fmtR(rNtcAdc):"∞ (saturated)"],
+    ["Temperature from ADC",isFinite(tempAdc)?fmt(tempAdc)+" °C":"—"],
+    ["Divider current",fmt(dividerCurrent*1000)+" mA"]
+  ]);
+  $("ntc-code").textContent=
+`/* NTC Beta conversion: R25 ${fmt(r25k)}k, B ${fmt(beta)}K.
+   Divider: Vcc -> ${fmt(rFixK)}k fixed -> ADC node -> NTC -> GND. */
+#include <math.h>
+#define NTC_R25_OHM   ${fmt(r25)}f
+#define NTC_BETA      ${fmt(beta)}f
+#define NTC_RFIX_OHM  ${fmt(rFixK*1e3)}f
+#define ADC_FULLSCALE ${fullScale}.0f
+
+float ntc_temperature_c(float adc_raw)
+{
+    float ratio = adc_raw / ADC_FULLSCALE;
+    if (ratio <= 0.001f || ratio >= 0.999f) return -999.0f; /* rail fault */
+    float r_ntc = NTC_RFIX_OHM * ratio / (1.0f - ratio);
+    float inv_t = 1.0f / 298.15f + logf(r_ntc / NTC_R25_OHM) / NTC_BETA;
+    return 1.0f / inv_t - 273.15f;
+}`;
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",calcNtc));
+if(window.CalcKitShare){CalcKitShare.applyUrlParams();CalcKitShare.wireShareButtons();}
+const applyBtn=document.getElementById("dv-apply");
+if(applyBtn)applyBtn.addEventListener("click",()=>{
+  if(typeof dvBest==="undefined"||!dvBest)return;
+  document.getElementById("dv-r1").value=dvBest.r1/1e3;
+  document.getElementById("dv-r2").value=dvBest.r2/1e3;
+  calcNtc();solveDivider();
+});
+calcNtc();
+if(typeof solveDivider==="function")solveDivider();
+</script>
+</body>
+</html>
