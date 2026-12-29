@@ -85,6 +85,12 @@ for (const [src, needle, name] of guards) check("guard: " + name, src.includes(n
 
 // --- No invalid-code paths left in copy ---
 check("index does not claim Error-checked", !index.includes("Error-checked"));
+const tools = read("tools.html");
+check("timer solver example PSC71/ARR999 = 1kHz at 72MHz",
+  tools.includes("PSC 71, ARR 999") && near(72e6 / ((71 + 1) * (999 + 1)), 1000));
+check("ADC sampling example 14MHz/84 cycles = 166.7kSPS",
+  tools.includes("166.7 kSPS") && near(14e6 / 84 / 1000, 166.7, 0.1));
+check("no stale wrong examples", !tools.includes("PSC 7199, ARR 9999") && !tools.includes("83.3 kSPS"));
 check("version consistent", read("VERSION").trim() === "1.1.0" && index.includes("v1.1.0"));
 
 console.log(`\n${passed} passed, ${failed} failed`);
