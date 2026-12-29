@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.2 — unreleased
+
+### Fixed
+- Pricing and tools pages now say 10 free calculators (was 6) and list
+  the NTC, battery-life, CRC and CAN calculators.
+
 ## 1.8.1 — unreleased
 
 ### Fixed
