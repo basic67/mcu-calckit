@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 — unreleased (submit after 1.6.0)
+
+### Added
+- Generic CRC calculator (9th free calculator + landing page): CRC-8,
+  CRC-8/MAXIM, CRC-16/MODBUS, CCITT-FALSE, XMODEM, X25, CRC-32, CRC-32C
+  over hex or ASCII input, with parameters, byte order and C code.
+  Verified against the standard "123456789" check values.
+
 ## 1.6.0 — unreleased (submit after 1.5.0)
 
 ### Added

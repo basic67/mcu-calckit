@@ -73,12 +73,12 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 <div class="wrap">
   <section class="hero">
     <h1>STM32 &amp; 8051 calculators<br>that write the C code for you</h1>
-    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 8 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and unlimited saved presets in one offline package. Free version includes shareable links and 1 preset slot.</p>
+    <p>Timer prescalers, baud-rate registers, ADC scaling, dividers, LED resistors, RC filters — 9 calculators free on this page, each with a ready-to-paste C snippet. CalcKit Pro unlocks 10 Pro tool categories (some bundle related calculators), full Modbus &amp; PID tools, and unlimited saved presets in one offline package. Free version includes shareable links and 1 preset slot.</p>
     <a class="btn" href="pricing.html">Get CalcKit — $12 one-time</a>
     <a class="btn ghost" href="#calculators">Try the calculators</a>
     <div class="badges">
       <span class="badge">STM32F1 / F4 / G0</span><span class="badge">STC89C52 / 8051</span>
-      <span class="badge">HAL + register code</span><span class="badge">8 free calculators</span><span class="badge">Pro works offline</span><span class="badge">No account needed</span>
+      <span class="badge">HAL + register code</span><span class="badge">9 free calculators</span><span class="badge">Pro works offline</span><span class="badge">No account needed</span>
     </div>
   </section>
 
@@ -91,6 +91,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <button class="tab" data-t="rc">RC Filter</button>
     <button class="tab" data-t="ntc">NTC Thermistor</button>
     <button class="tab" data-t="battery">Battery Life</button>
+    <button class="tab" data-t="crc">CRC</button>
   </div>
 
   <div class="presetbar">
@@ -310,12 +311,44 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <p class="note">Average current = sleep current + active current × (active time / period). Real life is shorter: self-discharge (often 1–3%/month for Li-ion), temperature, cutoff voltage and regulator quiescent current all eat capacity — that is what the usable-% derating is for.</p>
   </section>
 
+  <!-- CRC -->
+  <section class="card" id="card-crc">
+    <h2>CRC Calculator</h2>
+    <p class="sub">CRC-8, CRC-16 and CRC-32 variants over hex bytes or ASCII text, with parameters and C code.</p>
+    <div class="grid">
+      <div>
+        <div class="field"><label>Algorithm</label>
+          <select id="crc-algo">
+            <option value="crc8">CRC-8 (poly 0x07)</option>
+            <option value="crc8maxim">CRC-8/MAXIM (Dallas, poly 0x31 reflected)</option>
+            <option value="modbus" selected>CRC-16/MODBUS</option>
+            <option value="ccitt">CRC-16/CCITT-FALSE</option>
+            <option value="xmodem">CRC-16/XMODEM</option>
+            <option value="x25">CRC-16/X25 (HDLC)</option>
+            <option value="crc32">CRC-32 (IEEE, Ethernet/ZIP)</option>
+            <option value="crc32c">CRC-32C (Castagnoli, iSCSI)</option>
+          </select></div>
+        <div class="field"><label>Input format</label>
+          <select id="crc-format"><option value="hex" selected>Hex bytes (e.g. 01 03 00 00 00 0A)</option><option value="ascii">ASCII text (e.g. 123456789)</option></select></div>
+        <div class="field"><label>Data</label><input id="crc-data" type="text" value="01 03 00 00 00 0A"></div>
+      </div>
+      <div>
+        <div class="results"><table id="crc-out"></table></div>
+        <button class="copy" data-copy="crc-code">Copy C code</button><button class="share" data-tool="crc">Copy share link</button>
+        <pre id="crc-code"></pre>
+        <div class="validation" id="crc-msg" role="alert"></div>
+      </div>
+    </div>
+    <p class="note">Check values for ASCII "123456789": CRC-8 0xF4, CRC-8/MAXIM 0xA1, MODBUS 0x4B37, CCITT-FALSE 0x29B1, XMODEM 0x31C3, X25 0x906E, CRC-32 0xCBF43926, CRC-32C 0xE3069283. Modbus transmits the CRC low byte first.</p>
+  </section>
+
 <p style="text-align:center;color:var(--muted);margin:0 0 28px">Individual calculator pages:
 <a href="stm32-timer-calculator.html">STM32 Timer</a> · <a href="uart-baud-rate-calculator.html">UART Baud Rate</a> ·
 <a href="adc-calculator.html">ADC</a> · <a href="voltage-divider-calculator.html">Voltage Divider</a> ·
 <a href="led-resistor-calculator.html">LED Resistor</a> · <a href="rc-filter-calculator.html">RC Filter</a> ·
 <a href="ntc-thermistor-calculator.html">NTC Thermistor</a> ·
-<a href="battery-life-calculator.html">Battery Life</a></p>
+<a href="battery-life-calculator.html">Battery Life</a> ·
+<a href="crc-calculator.html">CRC</a></p>
 <section class="features">
     <div class="feature"><h3>Code, not just numbers</h3><p>Every calculator emits a commented C snippet — HAL, register-level, or 8051 style — ready to paste into Keil, STM32CubeIDE, or PlatformIO.</p></div>
     <div class="feature"><h3>Input-checked</h3><p>Out-of-range values are flagged live and code generation pauses until they are fixed — baud error, reload overflow, divider over-voltage and resistor power included.</p></div>
@@ -324,7 +357,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
 </div>
 
 <footer><div class="wrap">
-  <span>© 2026 MCU CalcKit · v1.6.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
+  <span>© 2026 MCU CalcKit · v1.7.0</span><span>Support: <a href="mailto:1758184164@qq.com">1758184164@qq.com</a></span>
   <nav><a href="pricing.html">Pricing</a><a href="tos.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
 </div></footer>
 
@@ -734,7 +767,96 @@ function calcBattery(){
 #define EST_LIFE_DAYS       ${fmt(lifeHours/24)}f`;
 }
 
-const recalcs=[calcTimer,calcBaud,calcAdc,calcDivider,solveDivider,calcLed,calcRc,calcNtc,calcBattery];
+/* CRC */
+const CRC_ALGOS={
+  crc8:{name:"CRC-8",width:8,poly:0x07,init:0x00,refin:false,refout:false,xorout:0x00,check:"0xF4"},
+  crc8maxim:{name:"CRC-8/MAXIM",width:8,poly:0x31,init:0x00,refin:true,refout:true,xorout:0x00,check:"0xA1"},
+  modbus:{name:"CRC-16/MODBUS",width:16,poly:0x8005,init:0xFFFF,refin:true,refout:true,xorout:0x0000,check:"0x4B37"},
+  ccitt:{name:"CRC-16/CCITT-FALSE",width:16,poly:0x1021,init:0xFFFF,refin:false,refout:false,xorout:0x0000,check:"0x29B1"},
+  xmodem:{name:"CRC-16/XMODEM",width:16,poly:0x1021,init:0x0000,refin:false,refout:false,xorout:0x0000,check:"0x31C3"},
+  x25:{name:"CRC-16/X25",width:16,poly:0x1021,init:0xFFFF,refin:true,refout:true,xorout:0xFFFF,check:"0x906E"},
+  crc32:{name:"CRC-32",width:32,poly:0x04C11DB7,init:0xFFFFFFFF,refin:true,refout:true,xorout:0xFFFFFFFF,check:"0xCBF43926"},
+  crc32c:{name:"CRC-32C",width:32,poly:0x1EDC6F41,init:0xFFFFFFFF,refin:true,refout:true,xorout:0xFFFFFFFF,check:"0xE3069283"}
+};
+function reflectBits(value,width){
+  let out=0;
+  for(let i=0;i<width;i++){out=(out<<1)|((value>>>i)&1);}
+  return out>>>0;
+}
+function computeCrc(algo,bytes){
+  const mask=algo.width===32?0xFFFFFFFF:((1<<algo.width)-1);
+  const topBit=1<<(algo.width-1);
+  let crc=algo.init>>>0;
+  for(const byte of bytes){
+    const b=algo.refin?reflectBits(byte,8):byte;
+    crc^=(b<<(algo.width-8));
+    for(let i=0;i<8;i++){
+      crc=((crc&topBit)?((crc<<1)^algo.poly):(crc<<1))&mask;
+    }
+  }
+  if(algo.refout)crc=reflectBits(crc,algo.width);
+  return (crc^algo.xorout)>>>0;
+}
+function parseCrcInput(format,text){
+  if(format==="ascii"){
+    return Array.from(new TextEncoder().encode(text));
+  }
+  const cleaned=text.replace(/0x/gi," ").replace(/[^0-9a-fA-F]/g,"");
+  if(cleaned.length%2!==0)throw new Error("Hex input must have an even number of digits.");
+  const bytes=[];
+  for(let i=0;i<cleaned.length;i+=2)bytes.push(parseInt(cleaned.slice(i,i+2),16));
+  return bytes;
+}
+function calcCrc(){
+  const algo=CRC_ALGOS[$("crc-algo").value];
+  const format=$("crc-format").value;
+  const text=$("crc-data").value;
+  const errors=[],warnings=[];
+  let bytes=[];
+  if(!text.trim())errors.push("Data must not be empty.");
+  else{
+    try{bytes=parseCrcInput(format,text);}
+    catch(e){errors.push(e.message);}
+  }
+  if(bytes.length>4096)errors.push("Data is limited to 4096 bytes.");
+  if(format==="hex"&&/[^0-9a-fA-FxX\s,;-]/.test(text))warnings.push("Non-hex characters were ignored while parsing.");
+  if(!setMsg("crc",errors,warnings)){
+    rows("crc-out",[["CRC","—"]]);
+    invalidCode("crc",errors);return;
+  }
+  const value=computeCrc(algo,bytes);
+  const hexStr="0x"+value.toString(16).toUpperCase().padStart(algo.width/4,"0");
+  const byteList=[];
+  for(let i=algo.width/8-1;i>=0;i--)byteList.push(((value>>>(i*8))&0xFF).toString(16).toUpperCase().padStart(2,"0"));
+  rows("crc-out",[
+    ["Algorithm",algo.name],
+    ["Bytes",String(bytes.length)],
+    ["CRC",hexStr],
+    ["Decimal",String(value)],
+    ["Big-endian bytes",byteList.join(" ")],
+    ["Little-endian bytes",byteList.slice().reverse().join(" ")],
+    ["Check (\"123456789\")",algo.check]
+  ]);
+  $("crc-code").textContent=
+`/* ${algo.name}: width ${algo.width}, poly ${hex(algo.poly,algo.width/4)},
+   init ${hex(algo.init,algo.width/4)}, refin ${algo.refin}, refout ${algo.refout},
+   xorout ${hex(algo.xorout,algo.width/4)}. Check "123456789" -> ${algo.check}. */
+#include <stdint.h>
+#include <stddef.h>
+${algo.refin?"static uint8_t reflect8(uint8_t v){uint8_t r=0;for(int i=0;i<8;i++)r=(r<<1)|((v>>i)&1);return r;}\n":""}${algo.refout?"static uint"+algo.width+"_t reflect"+algo.width+"(uint"+algo.width+"_t v){uint"+algo.width+"_t r=0;for(int i=0;i<"+algo.width+";i++)r=(r<<1)|((v>>i)&1);return r;}\n":""}
+uint${algo.width}_t crc_${$("crc-algo").value}(const uint8_t *data, size_t len)
+{
+    uint${algo.width}_t crc = ${hex(algo.init,algo.width/4)};
+    for (size_t i = 0; i < len; i++) {
+        crc ^= (uint${algo.width}_t)${algo.refin?"reflect8(data[i])":"data[i]"} << ${algo.width-8};
+        for (int b = 0; b < 8; b++)
+            crc = (crc & ${hex(1<<(algo.width-1),algo.width/4)}) ? (crc << 1) ^ ${hex(algo.poly,algo.width/4)} : (crc << 1);
+    }
+    ${algo.refout?"crc = reflect"+algo.width+"(crc);\n    ":""}return crc ^ ${hex(algo.xorout,algo.width/4)};
+}`;
+}
+
+const recalcs=[calcTimer,calcBaud,calcAdc,calcDivider,solveDivider,calcLed,calcRc,calcNtc,calcBattery,calcCrc];
 document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>recalcs.forEach(f=>f())));
 function activateTool(tool){
   const tab=document.querySelector('.tab[data-t="'+tool+'"]');
