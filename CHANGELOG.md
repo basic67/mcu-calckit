@@ -8,7 +8,11 @@
   the working calculator, formula, worked example and FAQ.
 - `tools/build-landing.mjs` regenerates the landing pages and `sitemap.xml`
   from `index.html` so calculator code cannot drift between pages.
-- `sitemap.xml` and `robots.txt`; homepage links to each landing page.
+- `sitemap.xml` (with lastmod) and `robots.txt`; homepage links to each landing page.
+- Landing-page wording tightened after independent review: ADC exact value
+  and denominator convention, LED resistor-vs-LED power, RC approximation
+  range, divider headroom/Thevenin note, 8051 12T premise; WebApplication
+  structured data with @id/isPartOf and og:image.
 
 All notable changes to MCU CalcKit are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/);

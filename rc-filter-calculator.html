@@ -10,7 +10,9 @@
 <meta property="og:description" content="Free RC low-pass filter calculator: cutoff frequency, time constant, settling, and exact digital IIR coefficient with C code.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://basic67.github.io/mcu-calckit/rc-filter-calculator.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"RC Filter Calculator (Low-Pass)","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/rc-filter-calculator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<meta property="og:image" content="https://basic67.github.io/mcu-calckit/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://basic67.github.io/mcu-calckit/rc-filter-calculator.html#app","name":"RC Filter Calculator (Low-Pass)","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/rc-filter-calculator.html","isPartOf":{"@type":"WebSite","@id":"https://basic67.github.io/mcu-calckit/#website","name":"MCU CalcKit","url":"https://basic67.github.io/mcu-calckit/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <style>
 :root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -97,7 +99,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <p class="note">fc = 1 / (2πRC), τ = RC. Digital: y += α(x − y). The snippet uses the exact discretization α = 1 − exp(−dt/τ); the common approximation α = dt / (τ + dt) is shown for comparison.</p>
   </section>
 <div class="prose"><h2>Formula</h2><p><code>fc = 1 / (2πRC)</code> and <code>τ = RC</code>. The digital equivalent is <code>y += α(x − y)</code> with exact <code>α = 1 − exp(−dt/τ)</code>; the approximation <code>α = dt/(τ+dt)</code> underestimates α noticeably when the sample period approaches τ.</p>
-<h2>Worked example</h2><p>R 10 kΩ and C 100 nF give fc ≈ 159 Hz and τ = 1 ms. Sampled at 1 kHz, exact α is 0.632 while the approximation gives 0.500 — a difference you can hear in a control loop.</p>
+<h2>Worked example</h2><p>R 10 kΩ and C 100 nF give fc ≈ 159 Hz and τ = 1 ms. Sampled at 1 kHz, exact α is 0.632 while the approximation gives 0.500, about 21% low — a difference you can hear in a control loop. The approximation α = dt/(τ+dt) is only valid when dt ≪ τ; do not use it when the sample period approaches τ.</p>
 <h2>FAQ</h2><h3>How fast should I sample?</h3><p>At least 10× the cutoff frequency, or aliasing and frequency warping make the digital filter a poor match for the analog one. The calculator warns below that.</p><h3>Need an active filter?</h3><p>The <a href="tools.html">Pro op-amp tool</a> covers gain and Sallen-Key design.</p></div>
 <section class="features" style="margin-top:36px">
 <div class="feature"><h3>🔒 CalcKit Pro</h3><p>10 Pro tool categories, full Modbus &amp; PID, saved presets — one offline package, $12 once. <a href="pricing.html">See pricing →</a></p></div>

@@ -10,7 +10,9 @@
 <meta property="og:description" content="Free ADC calculator: raw count to voltage, LSB size, voltage to count for 8–16 bit ADCs, with integer millivolt C code for FPU-less cores.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://basic67.github.io/mcu-calckit/adc-calculator.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ADC Calculator (Count ↔ Voltage)","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/adc-calculator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<meta property="og:image" content="https://basic67.github.io/mcu-calckit/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://basic67.github.io/mcu-calckit/adc-calculator.html#app","name":"ADC Calculator (Count ↔ Voltage)","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/adc-calculator.html","isPartOf":{"@type":"WebSite","@id":"https://basic67.github.io/mcu-calckit/#website","name":"MCU CalcKit","url":"https://basic67.github.io/mcu-calckit/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <style>
 :root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -99,7 +101,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     <p class="note">Voltage = raw / (2<sup>bits</sup> − 1) × Vref. The snippet returns millivolts as an integer, safe on FPU-less cores like Cortex-M3 and 8051.</p>
   </section>
 <div class="prose"><h2>Formula</h2><p>This calculator uses <code>voltage = raw / (2<sup>bits</sup> − 1) × Vref</code>, so full-scale count maps exactly to Vref. One LSB is <code>Vref / (2<sup>bits</sup> − 1)</code>.</p>
-<h2>Worked example</h2><p>A 12-bit ADC with 3.3 V reference: raw 2048 is 1.65 V, one LSB is about 0.806 mV, and 1.65 V converts back to count 2048.</p>
+<h2>Worked example</h2><p>A 12-bit ADC with 3.3 V reference: raw 2048 is 1.6508 V, one LSB is about 0.806 mV, and 1.65 V converts back to count 2048 (2047.5 rounded). The calculator, its C code and this page all use the 2<sup>bits</sup> − 1 convention consistently — mixing in a 2<sup>bits</sup> denominator elsewhere would shift results by about 1 LSB.</p>
 <h2>FAQ</h2><h3>Why does the count clamp above Vref?</h3><p>An ADC cannot report above full scale; inputs beyond Vref saturate and may exceed pin ratings — the calculator flags this instead of hiding it.</p><h3>How do I choose sampling time?</h3><p>That depends on source impedance — the <a href="tools.html">Pro ADC sampling tool</a> designs sampling cycles and divider loading.</p></div>
 <section class="features" style="margin-top:36px">
 <div class="feature"><h3>🔒 CalcKit Pro</h3><p>10 Pro tool categories, full Modbus &amp; PID, saved presets — one offline package, $12 once. <a href="pricing.html">See pricing →</a></p></div>

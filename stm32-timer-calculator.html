@@ -10,7 +10,9 @@
 <meta property="og:description" content="Free STM32 timer calculator: update frequency from PSC/ARR with HAL code, plus 8051 Timer0 mode 1 reload values. Input-checked, ready-to-paste C.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://basic67.github.io/mcu-calckit/stm32-timer-calculator.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"STM32 Timer Calculator (PSC / ARR)","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/stm32-timer-calculator.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<meta property="og:image" content="https://basic67.github.io/mcu-calckit/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://basic67.github.io/mcu-calckit/stm32-timer-calculator.html#app","name":"STM32 Timer Calculator (PSC / ARR)","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://basic67.github.io/mcu-calckit/stm32-timer-calculator.html","isPartOf":{"@type":"WebSite","@id":"https://basic67.github.io/mcu-calckit/#website","name":"MCU CalcKit","url":"https://basic67.github.io/mcu-calckit/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <style>
 :root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#9aa7b4;--accent:#3fb68b;--accent2:#58a6ff;--warn:#e3b341;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -104,7 +106,7 @@ footer nav{margin-left:auto;display:flex;gap:20px}
     </div>
     <p class="note">STM32: f<sub>update</sub> = f<sub>clk</sub> / ((PSC+1) × (ARR+1)). Note some timers run at 2× APB clock when the APB prescaler is not 1. 8051: counts = interval × fosc / 12, reload = 65536 − counts.</p>
   </section>
-<div class="prose"><h2>Formula</h2><p>STM32 update frequency is <code>f = f<sub>clk</sub> / ((PSC+1) × (ARR+1))</code>. Remember that on many STM32 parts the timer clock is twice the APB clock when the APB prescaler is not 1 — enter the actual timer input clock. For 8051, <code>counts = interval × fosc / 12</code> and <code>reload = 65536 − counts</code>.</p>
+<div class="prose"><h2>Formula</h2><p>STM32 update frequency is <code>f = f<sub>clk</sub> / ((PSC+1) × (ARR+1))</code>. Remember that on many STM32 parts the timer clock is twice the APB clock when the APB prescaler is not 1 — enter the actual timer input clock. For a classic 12T 8051 (not 1T cores), <code>counts = interval × fosc / 12</code> and <code>reload = 65536 − counts</code>.</p>
 <h2>Worked example</h2><p>A 72 MHz timer clock with PSC 71 and ARR 999 ticks at 1 MHz and updates every 1 ms (1 kHz) — the classic 1 ms system tick. On an 8051 with a 12 MHz crystal, a 1 ms interrupt needs 1000 counts, reload 64536 (0xFC18).</p>
 <h2>FAQ</h2><h3>Why PSC+1 and ARR+1?</h3><p>The hardware divides by PSC+1 and counts ARR+1 ticks per update, so both registers are one less than the division ratio you want.</p><h3>Need the reverse — target frequency to PSC/ARR?</h3><p>The <a href="tools.html">Pro timer PSC/ARR solver</a> searches exact register pairs for a target frequency.</p></div>
 <section class="features" style="margin-top:36px">
