@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0 — unreleased
+
+### Added
+- Industrial interface calculator (11th free calculator): RS-485
+  fail-safe bias/termination and 4-20 mA loop budget/ADC scaling with
+  NE43 bands, generated C code and a built-in self-test (24/24).
+
 ## 1.8.2 — unreleased
 
 ### Fixed
