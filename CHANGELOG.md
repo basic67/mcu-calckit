@@ -1,46 +1,52 @@
 # Changelog
 
-## 1.11.0 — unreleased
+## 1.11.1 — unreleased
+
+### Fixed
+- README free-calculator list completed (12 calculators) and changelog
+  release dates filled in for 1.4.0–1.11.0.
+
+## 1.11.0 — 2026-12-30
 
 ### Changed
 - Landing-page SEO copy expanded (title/meta/H1/body/FAQ per calculator),
   corrected to match actual free-tier features. Generated via
   tools/build-landing.mjs; corrected copy kept in docs-seo-copy.md.
 
-## 1.10.0 — unreleased
+## 1.10.0 — 2026-12-30
 
 ### Added
 - Stepper motor calculator (12th free calculator): pulses/rev, RPM,
   linear speed, acceleration ramp and STM32 timer planning with
   generated C code and a built-in self-test (136/136).
 
-## 1.9.0 — unreleased
+## 1.9.0 — 2026-12-30
 
 ### Added
 - Industrial interface calculator (11th free calculator): RS-485
   fail-safe bias/termination and 4-20 mA loop budget/ADC scaling with
   NE43 bands, generated C code and a built-in self-test (24/24).
 
-## 1.8.2 — unreleased
+## 1.8.2 — 2026-12-30
 
 ### Fixed
 - Pricing and tools pages now say 10 free calculators (was 6) and list
   the NTC, battery-life, CRC and CAN calculators.
 
-## 1.8.1 — unreleased
+## 1.8.1 — 2026-12-30
 
 ### Fixed
 - Site-wide version unification: every page footer now shows the same
   version (subpages and earlier landing pages had kept older numbers).
 
-## 1.8.0 — unreleased (submit after 1.7.0)
+## 1.8.0 — 2026-12-29 (after 1.7.0)
 
 ### Added
 - CAN bit timing calculator (10th free calculator + landing page):
   BRP/BS1/BS2/SJW search for target baud rate and sample point,
   BTR register value and HAL code (classic bxCAN ranges).
 
-## 1.7.0 — unreleased (submit after 1.6.0)
+## 1.7.0 — 2026-12-29 (after 1.6.0)
 
 ### Added
 - Generic CRC calculator (9th free calculator + landing page): CRC-8,
@@ -48,21 +54,21 @@
   over hex or ASCII input, with parameters, byte order and C code.
   Verified against the standard "123456789" check values.
 
-## 1.6.0 — unreleased (submit after 1.5.0)
+## 1.6.0 — 2026-12-29 (after 1.5.0)
 
 ### Added
 - Battery life calculator (8th free calculator + landing page):
   duty-cycled average current and life from capacity, usable fraction,
   sleep/active currents and wake timing, with self-discharge caveats.
 
-## 1.5.0 — unreleased (submit after 1.4.0)
+## 1.5.0 — 2026-12-29 (after 1.4.0)
 
 ### Added
 - NTC thermistor calculator (7th free calculator + landing page):
   Beta-equation conversion both ways, ADC divider temperature readout
   with rail-saturation warnings, and C code with fault detection.
 
-## 1.4.0 — unreleased (submit after 1.3.0)
+## 1.4.0 — 2026-12-29 (after 1.3.0)
 
 ### Added
 - Voltage divider E24 reverse solver (homepage card + divider landing

@@ -3,10 +3,12 @@
 STM32 & 8051 calculators that write the C code for you.
 
 **Live site:** https://basic67.github.io/mcu-calckit/
-**Version:** 1.8.1 (see [CHANGELOG.md](CHANGELOG.md))
+**Version:** 1.11.1 (see [CHANGELOG.md](CHANGELOG.md))
 
 Timer prescalers, baud-rate registers, ADC scaling, voltage dividers, LED
-resistors and RC filters — every free calculator emits a ready-to-paste C
+resistors, RC filters, NTC thermistors, battery life, CRC, CAN bit timing,
+RS-485 / 4-20 mA loops and stepper motors — 12 free calculators, each
+emitting a ready-to-paste C
 snippet for Keil, STM32CubeIDE or PlatformIO. Out-of-range inputs are flagged
 live and code generation pauses until they are fixed.
 
@@ -20,6 +22,14 @@ live and code generation pauses until they are fixed.
 - **LED resistor** — exact value, nearest E24, actual current, power
 - **RC filter** — cutoff, time constant, exact digital IIR coefficient
   `α = 1 − exp(−dt/τ)` (approximation shown for comparison)
+- **NTC thermistor** — Beta-equation temperature ↔ resistance, ADC divider readout
+- **Battery life** — duty-cycled sleep/active average current and runtime
+- **CRC** — CRC-8/16/32 variants (Modbus, CCITT, XMODEM, X25, CRC-32C), byte order
+- **CAN bit timing** — BRP/BS1/BS2/SJW search, sample point, BTR register
+- **Industrial interface** — RS-485 fail-safe bias/termination and 4-20 mA
+  loop budget / ADC scaling with NE43 bands (standalone page, self-test included)
+- **Stepper motor** — pulses/rev, RPM, linear speed, accel ramp, STM32 timer
+  plan (standalone page, self-test included)
 - **Modbus RTU** — read-frame builder (FC01/02/03/04) with CRC16 and frame timing
 - **PID simulator** — first-order plant step response, overshoot / settling
 
