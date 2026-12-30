@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.0 — unreleased
+
+### Changed
+- Landing-page SEO copy expanded (title/meta/H1/body/FAQ per calculator),
+  corrected to match actual free-tier features. Generated via
+  tools/build-landing.mjs; corrected copy kept in docs-seo-copy.md.
+
 ## 1.10.0 — unreleased
 
 ### Added
