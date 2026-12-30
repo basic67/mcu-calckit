@@ -92,14 +92,26 @@ check("ADC sampling example 14MHz/84 cycles = 166.7kSPS",
   tools.includes("166.7 kSPS") && near(14e6 / 84 / 1000, 166.7, 0.1));
 check("no stale wrong examples", !tools.includes("PSC 7199, ARR 9999") && !tools.includes("83.3 kSPS"));
 for (const f of ["stm32-timer-calculator.html","uart-baud-rate-calculator.html","adc-calculator.html",
-  "voltage-divider-calculator.html","led-resistor-calculator.html","rc-filter-calculator.html"]) {
+  "voltage-divider-calculator.html","led-resistor-calculator.html","rc-filter-calculator.html","ntc-thermistor-calculator.html","battery-life-calculator.html","crc-calculator.html","can-bit-timing-calculator.html"]) {
   const html = read(f);
   check("landing " + f, html.includes('rel="canonical"') && html.includes('class="card active"') &&
-    html.includes("CalcKit Pro") && html.includes("v1.2.0"));
+    html.includes("CalcKit Pro") && html.includes("v1.11.0"));
 }
 const sitemap = read("sitemap.xml");
 check("sitemap lists landing pages", sitemap.includes("stm32-timer-calculator.html") && sitemap.includes("rc-filter-calculator.html"));
-check("version consistent", read("VERSION").trim() === "1.2.0" && index.includes("v1.2.0"));
+const share = read("share.js");
+check("share.js params+preset", share.includes("applyUrlParams") && share.includes("mcu-calckit-free-preset") && share.includes("shareUrl"));
+check("index share+preset UI", index.includes("Copy share link") && index.includes("Free preset (1 slot)") && index.includes('src="share.js"'));
+check("modbus/pid share", read("modbus.html").includes('data-tool="modbus"') && read("pid.html").includes('data-tool="pid"'));
+check("pricing free preset slot", read("pricing.html").includes("1 free preset slot"));
+check("E24 solver UI+logic", index.includes("E24 reverse solver") && index.includes("solveDivider") && index.includes("dv-apply"));
+check("divider landing solver", read("voltage-divider-calculator.html").includes("E24 reverse solver"));
+check("NTC calculator", index.includes("NTC Thermistor Calculator") && index.includes("calcNtc"));
+check("battery calculator", index.includes("Battery Life Calculator") && index.includes("calcBattery"));
+check("CRC calculator", index.includes("CRC Calculator") && index.includes("computeCrc"));
+check("CAN calculator", index.includes("CAN Bit Timing Calculator") && index.includes("calcCan"));
+check("free count copy", !index.includes("6 free calculators"));
+check("version consistent", read("VERSION").trim() === "1.11.0" && index.includes("v1.11.0"));
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
