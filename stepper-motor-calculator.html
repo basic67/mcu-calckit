@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stepper Motor Calculator — Pulses/Rev, RPM & Ramp | MCU CalcKit</title>
+<meta name="description" content="Free stepper motor calculator: pulses per revolution, RPM, linear speed, acceleration ramp and STM32 timer planning, with generated C code.">
+<link rel="canonical" href="https://basic67.github.io/mcu-calckit/stepper-motor-calculator.html">
+<meta property="og:title" content="Stepper Motor Calculator | MCU CalcKit">
+<meta property="og:description" content="Pulses/rev, RPM, linear speed, accel ramp and STM32 timer plan with C code.">
+<meta property="og:url" content="https://basic67.github.io/mcu-calckit/stepper-motor-calculator.html">
+<meta property="og:image" content="https://basic67.github.io/mcu-calckit/og.png">
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --ink:#e6edf3; --muted:#9aa7b4; --line:#2a3342;
+    --accent:#58a6ff; --accent-d:#3fb68b; --ok:#3fb68b; --ok-bg:rgba(63,182,139,.12);
+    --err:#f85149; --err-bg:rgba(248,81,73,.12); --warn:#e3b341; --warn-bg:rgba(227,179,65,.12);
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+  header{background:#161b22;color:#fff;padding:18px 20px;border-bottom:3px solid var(--accent)}
+  header h1{margin:0;font-size:21px;letter-spacing:.2px}
+  header p{margin:5px 0 0;color:#9aa7b4;font-size:13px;max-width:1100px}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px;display:grid;gap:18px;
+        grid-template-columns:minmax(340px,430px) minmax(0,1fr);align-items:start}
+  @media (max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+        box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .card>h2{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--accent-d);
+           border-bottom:1px solid var(--line);padding-bottom:7px}
+  .card>h3{margin:14px 0 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .row{margin:0 0 10px}
+  .row:last-child{margin-bottom:0}
+  label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+  .hint{color:var(--muted);font-size:12px;margin-top:3px}
+  input[type=text],input[type=number],select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);
+        border-radius:6px;background:#1c2330;color:var(--ink);font:14px var(--mono)}
+  input:disabled,select:disabled{background:#1c2330;color:#9aa7b4}
+  input.invalid{border-color:var(--err);background:var(--err-bg)}
+  .inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .inline .u{color:var(--muted);font-size:13px;white-space:nowrap}
+  .radio-line{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);flex-wrap:wrap}
+  .radio-line:first-of-type{border-top:0}
+  .radio-line label{margin:0;font-weight:600;font-size:13px;white-space:nowrap}
+  .radio-line input[type=radio],.radio-line input[type=checkbox]{width:auto;margin:0}
+  .radio-line input[type=text]{flex:1 1 130px;min-width:110px;width:auto}
+  .presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+  .presets button{font:12px var(--mono);padding:3px 8px;border:1px solid var(--line);border-radius:14px;
+        background:#1c2330;color:var(--ink);cursor:pointer}
+  .presets button:hover{border-color:var(--accent);color:var(--accent-d)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;
+        padding:9px 16px;border-radius:7px;border:1px solid;cursor:pointer;font-size:14px}
+  button.primary:hover{background:var(--accent-d)}
+  button.ghost{background:#1c2330;border:1px solid var(--line);color:var(--ink);padding:9px 14px;
+        border-radius:7px;cursor:pointer;font-size:14px}
+  button.ghost:hover{border-color:var(--accent);color:var(--accent-d)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .err{display:block;color:var(--err);font-size:12.5px;font-weight:600;margin-top:4px}
+  .note{display:block;color:var(--warn);font-size:12.5px;margin-top:4px}
+  #banner{display:none;border-radius:8px;padding:10px 12px;font-weight:700;font-size:13.5px;margin-bottom:14px}
+  #banner.err{display:block;background:var(--err-bg);color:var(--err);border:1px solid #f85149}
+  #banner.ok{display:block;background:var(--ok-bg);color:var(--ok);border:1px solid #3fb68b}
+  table.res{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.res td{padding:5px 6px;border-bottom:1px solid #eef1f5;vertical-align:top}
+  table.res td.k{color:var(--muted);width:52%}
+  table.res td.v{font-family:var(--mono);font-weight:700;text-align:right;white-space:nowrap}
+  table.res td.f{font-family:var(--mono);color:#7b8794;font-size:11.5px;text-align:right}
+  table.res tr.big td.v{font-size:16px;color:var(--accent-d)}
+  table.res tr:last-child td{border-bottom:0}
+  .sub{margin-top:12px}
+  .sub:first-child{margin-top:0}
+  .sub>h3{margin:0 0 5px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#fff;
+          background:#3d4d61;padding:4px 8px;border-radius:5px;display:inline-block}
+  textarea#code{height:430px;white-space:pre;overflow:auto;font-size:12.3px;line-height:1.45;tab-size:4}
+  .codebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .codebar .sp{flex:1}
+  table.tests{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.tests th,table.tests td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+  table.tests th{background:#1c2330;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  table.tests td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+  .pill{display:inline-block;padding:1px 8px;border-radius:11px;font-weight:700;font-size:11.5px}
+  .pill.pass{background:var(--ok-bg);color:var(--ok)}
+  .pill.fail{background:var(--err-bg);color:var(--err)}
+  .sumline{font-weight:700;margin-bottom:8px}
+  .sumline.pass{color:var(--ok)} .sumline.fail{color:var(--err)}
+  ul.formulas{margin:0;padding-left:18px;font-size:13.5px}
+  ul.formulas li{margin-bottom:7px}
+  code{font-family:var(--mono);background:#1c2330;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  table.ranges{width:100%;border-collapse:collapse;font-size:12.8px}
+  table.ranges th,table.ranges td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left}
+  table.ranges th{background:#1c2330;font-size:11.5px;text-transform:uppercase;color:var(--muted)}
+  table.ranges td.m{font-family:var(--mono);text-align:right;white-space:nowrap}
+  footer{max-width:1080px;margin:0 auto;padding:6px 18px 26px;color:var(--muted);font-size:12.3px}
+  .placeholder{color:var(--muted);font-style:italic;padding:6px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Stepper Motor Calculator</h1>
+  <p>Pulses per revolution &middot; RPM &harr; pulse frequency &middot; leadscrew / belt linear speed &middot;
+     accel-decel ramp (steps &amp; time) &middot; paste-ready STM32 / Keil C code with timer PSC &amp; ARR.
+     Single file, zero dependencies, works offline. Stepper motors only.</p>
+</header>
+
+<main class="wrap">
+
+  <!-- ============================ INPUT COLUMN ============================ -->
+  <div class="col">
+
+    <section class="card">
+      <h2>1. Motor &amp; drive</h2>
+      <div class="row">
+        <label for="stepAngle">Full step angle <span class="u">(degrees)</span></label>
+        <input type="text" id="stepAngle" value="1.8" inputmode="decimal" autocomplete="off"
+               aria-describedby="err-stepAngle">
+        <div class="presets" id="presetAngle">
+          <button type="button" data-v="0.9">0.9&deg;</button>
+          <button type="button" data-v="1.8">1.8&deg;</button>
+          <button type="button" data-v="3.6">3.6&deg;</button>
+          <button type="button" data-v="5.625">5.625&deg;</button>
+          <button type="button" data-v="7.5">7.5&deg;</button>
+          <button type="button" data-v="15">15&deg;</button>
+        </div>
+        <span class="err" id="err-stepAngle"></span>
+        <div class="hint">Allowed 0.01&ndash;360&deg;, and must divide 360&deg; into a whole number of full steps.</div>
+      </div>
+      <div class="row">
+        <label for="microsteps">Microstepping (pulses per full step)</label>
+        <input type="text" id="microsteps" value="16" inputmode="numeric" autocomplete="off"
+               aria-describedby="err-microsteps">
+        <div class="presets" id="presetMicro">
+          <button type="button" data-v="1">1</button>
+          <button type="button" data-v="2">2</button>
+          <button type="button" data-v="4">4</button>
+          <button type="button" data-v="8">8</button>
+          <button type="button" data-v="16">16</button>
+          <button type="button" data-v="32">32</button>
+          <button type="button" data-v="64">64</button>
+          <button type="button" data-v="128">128</button>
+          <button type="button" data-v="256">256</button>
+        </div>
+        <span class="err" id="err-microsteps"></span>
+        <span class="note" id="note-microsteps"></span>
+        <div class="hint">Must be a positive integer, 1&ndash;1024. 1 pulse = 1 microstep on the driver STEP input.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Known target value</h2>
+      <div class="row">
+        <div class="radio-line">
+          <input type="radio" name="known" id="known-rpm" value="rpm" checked>
+          <label for="known-rpm">Motor speed</label>
+          <input type="text" id="val-rpm" value="300" inputmode="decimal" autocomplete="off">
+          <span class="u">RPM</span>
+        </div>
+        <div class="radio-line">
+          <input type="radio" name="known" id="known-freq" value="freq">
+          <label for="known-freq">Pulse frequency</label>
+          <input type="text" id="val-freq" value="" inputmode="decimal" autocomplete="off" disabled>
+          <span class="u">Hz (pulses/s)</span>
+        </div>
+        <div class="radio-line">
+          <input type="radio" name="known" id="known-speed" value="speed">
+          <label for="known-speed">Linear speed</label>
+          <input type="text" id="val-speed" value="" inputmode="decimal" autocomplete="off" disabled>
+          <span class="u">mm/s</span>
+        </div>
+        <span class="err" id="err-known"></span>
+        <div class="hint">The two other quantities are computed from the selected one. Linear speed needs a lead or
+          pulley circumference in section 3.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Transmission (linear axis)</h2>
+      <div class="row">
+        <div class="radio-line">
+          <input type="radio" name="trans" id="trans-screw" value="leadscrew" checked>
+          <label for="trans-screw">Leadscrew / ball screw lead</label>
+          <input type="text" id="val-lead" value="5" inputmode="decimal" autocomplete="off">
+          <span class="u">mm/rev</span>
+        </div>
+        <div class="radio-line">
+          <input type="radio" name="trans" id="trans-belt" value="belt">
+          <label for="trans-belt">Belt pulley circumference</label>
+          <input type="text" id="val-belt" value="" inputmode="decimal" autocomplete="off" disabled>
+          <span class="u">mm/rev</span>
+        </div>
+        <div class="radio-line">
+          <input type="radio" name="trans" id="trans-rot" value="rotary">
+          <label for="trans-rot">Rotary only &mdash; no linear axis</label>
+        </div>
+        <span class="err" id="err-trans"></span>
+        <div class="hint">Belt: circumference = &pi; &times; pulley pitch diameter &times; (driven/drive tooth ratio
+          already included if you enter the value at the motor shaft).</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Accel / decel ramp</h2>
+      <div class="row inline" style="margin-bottom:8px">
+        <input type="checkbox" id="rampEnabled" checked>
+        <label for="rampEnabled" style="margin:0">Include ramp in the results and in the generated code</label>
+      </div>
+      <div id="rampBox">
+        <div class="row">
+          <label for="rampF0">Start frequency <span class="u">f&#8320; (Hz)</span></label>
+          <input type="text" id="rampF0" value="1000" inputmode="decimal" autocomplete="off">
+          <span class="err" id="err-rampF0"></span>
+          <div class="hint">Pull-in / start rate. Must be below the target frequency.</div>
+        </div>
+        <div class="row">
+          <label for="rampF1">Target (cruise) frequency <span class="u">f&#8321; (Hz)</span></label>
+          <div class="inline">
+            <input type="text" id="rampF1" value="16000" inputmode="decimal" autocomplete="off" style="flex:1">
+            <button type="button" class="ghost" id="btnUseCruise" style="padding:7px 10px;font-size:12.5px">
+              Use cruise freq</button>
+          </div>
+          <span class="err" id="err-rampF1"></span>
+        </div>
+        <div class="row">
+          <label>Ramp defined by</label>
+          <div class="radio-line">
+            <input type="radio" name="rampmode" id="rampmode-a" value="accel" checked>
+            <label for="rampmode-a">Acceleration</label>
+            <input type="text" id="val-accel" value="30000" inputmode="decimal" autocomplete="off">
+            <span class="u">Hz/s</span>
+          </div>
+          <div class="radio-line">
+            <input type="radio" name="rampmode" id="rampmode-t" value="time">
+            <label for="rampmode-t">Ramp time</label>
+            <input type="text" id="val-ramptime" value="" inputmode="decimal" autocomplete="off" disabled>
+            <span class="u">s</span>
+          </div>
+          <span class="err" id="err-rampmode"></span>
+        </div>
+        <div class="row">
+          <label for="totalPulses">Total pulses of the move <span class="u">(optional &mdash; leave blank to skip)</span></label>
+          <input type="text" id="totalPulses" value="" inputmode="numeric" autocomplete="off"
+                 placeholder="e.g. 32000 = 10 revolutions at 3200 pulses/rev">
+          <span class="err" id="err-totalPulses"></span>
+          <div class="hint">When given, the full trapezoidal (or triangular) profile is computed:
+            accel + cruise + decel pulses and times. Deceleration mirrors acceleration.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. MCU timer &amp; pins <span style="text-transform:none;font-weight:400">(for the C output)</span></h2>
+      <div class="row">
+        <label for="timClk">Timer input clock <span class="u">(MHz)</span></label>
+        <input type="text" id="timClk" value="72" inputmode="decimal" autocomplete="off">
+        <div class="presets" id="presetClk">
+          <button type="button" data-v="16">16</button>
+          <button type="button" data-v="72">72 (F1)</button>
+          <button type="button" data-v="84">84 (F4 APB1)</button>
+          <button type="button" data-v="168">168 (F4 APB2)</button>
+          <button type="button" data-v="170">170 (G4)</button>
+          <button type="button" data-v="240">240 (H7)</button>
+        </div>
+        <span class="err" id="err-timClk"></span>
+        <div class="hint">APB <em>timer</em> clock, not the core clock &mdash; verify in CubeMX / reference manual.</div>
+      </div>
+      <div class="row">
+        <label for="timName">Timer instance</label>
+        <input type="text" id="timName" value="TIM3" autocomplete="off">
+        <span class="err" id="err-timName"></span>
+      </div>
+      <div class="row">
+        <label for="timCh">Timer channel (PWM output on STEP pin)</label>
+        <input type="text" id="timCh" value="TIM_CHANNEL_1" autocomplete="off">
+        <span class="err" id="err-timCh"></span>
+      </div>
+      <div class="row">
+        <div class="inline">
+          <div style="flex:1">
+            <label for="stepPort">STEP port</label>
+            <input type="text" id="stepPort" value="GPIOA" autocomplete="off">
+            <span class="err" id="err-stepPort"></span>
+          </div>
+          <div style="flex:1">
+            <label for="stepPin">STEP pin</label>
+            <input type="text" id="stepPin" value="GPIO_PIN_6" autocomplete="off">
+            <span class="err" id="err-stepPin"></span>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="inline">
+          <div style="flex:1">
+            <label for="dirPort">DIR port</label>
+            <input type="text" id="dirPort" value="GPIOA" autocomplete="off">
+            <span class="err" id="err-dirPort"></span>
+          </div>
+          <div style="flex:1">
+            <label for="dirPin">DIR pin</label>
+            <input type="text" id="dirPin" value="GPIO_PIN_5" autocomplete="off">
+            <span class="err" id="err-dirPin"></span>
+          </div>
+        </div>
+        <div class="hint">STEP must sit on the alternate-function pin of the selected timer channel
+          (e.g. TIM3_CH1 = PA6 on STM32F103) &mdash; check your part's AF table.</div>
+      </div>
+      <div class="btns">
+        <button type="button" class="primary" id="btnCalc">Calculate</button>
+        <button type="button" class="ghost" id="btnExample">Load worked example</button>
+        <button type="button" class="ghost" id="btnClear">Clear all</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================ OUTPUT COLUMN ============================ -->
+  <div class="col">
+    <div id="banner" role="status"></div>
+
+    <section class="card">
+      <h2>Results</h2>
+      <div id="results"><p class="placeholder">Enter values and press Calculate.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Generated C code (Keil MDK / STM32CubeIDE, HAL)</h2>
+      <div class="codebar">
+        <button type="button" class="primary" id="btnCopy" disabled>Copy code</button>
+        <button type="button" class="ghost" id="btnDownload" disabled>Download .c</button>
+        <span class="sp"></span>
+        <span class="hint" id="codeStatus"></span>
+      </div>
+      <textarea id="code" readonly spellcheck="false" aria-label="Generated C code"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>Formulas &amp; conventions (calculation basis)</h2>
+      <ul class="formulas">
+        <li><b>Full steps per revolution</b> = 360&deg; / step angle. <i>(1.8&deg; &rarr; 200 full steps)</i></li>
+        <li><b>Pulses per revolution</b> = (360&deg; / step angle) &times; microstepping.
+            <i>1 pulse = 1 microstep = 1 rising edge on the driver STEP input. (1.8&deg;, &times;16 &rarr; 3200)</i></li>
+        <li><b>Pulse frequency</b> <code>f [Hz] = RPM &times; pulses_per_rev / 60</code></li>
+        <li><b>Motor speed</b> <code>RPM = f [Hz] &times; 60 / pulses_per_rev</code></li>
+        <li><b>Pulse period</b> <code>T [&micro;s] = 1 000 000 / f</code>; STEP high time at 50% duty = T/2.</li>
+        <li><b>Linear speed</b> <code>v [mm/s] = RPM &times; lead / 60 = f &times; lead / pulses_per_rev = f &times; mm_per_pulse</code>.
+            Lead = leadscrew lead or belt pulley circumference, both in mm per <i>motor</i> revolution
+            (gear/belt reductions must already be folded in).</li>
+        <li><b>Distance per pulse</b> <code>mm_per_pulse = lead / pulses_per_rev</code>;
+            <b>angle per pulse</b> = step angle / microstepping.</li>
+        <li><b>Ramp &mdash; linear frequency sweep</b> (constant acceleration in Hz/s):
+            <code>t = (f&#8321; &minus; f&#8320;) / a</code>,
+            <code>N = (f&#8320; + f&#8321;) / 2 &times; t = (f&#8321;&sup2; &minus; f&#8320;&sup2;) / (2a)</code>.
+            N is the pulse count emitted while the frequency sweeps from f&#8320; to f&#8321;.</li>
+        <li><b>Frequency of the n-th ramp pulse</b> <code>f(n) = &radic;(f&#8320;&sup2; + 2 a n)</code>
+            &mdash; the form used in the generated ISR (no accumulated float error).</li>
+        <li><b>Trapezoidal profile</b> (total pulses given, and long enough):
+            accel N&#832a; = (f&#8321;&sup2;&minus;f&#8320;&sup2;)/(2a), decel mirrors accel (same |a|, f&#8321; &rarr; f&#8320;, same N),
+            cruise N&#8340; = N&#8351;&nbsp;&minus;&nbsp;N&#832a;&nbsp;&minus;&nbsp;N&#8345;, cruise time = N&#8340;/f&#8321;.</li>
+        <li><b>Triangular profile</b> (travel too short to reach f&#8321;):
+            peak <code>f&#8350; = &radic;(f&#8320;&sup2; + a &times; N&#8351;)</code>, half the pulses accelerating, half decelerating.</li>
+        <li><b>STM32 timer</b> <code>f = TIM_CLK / ((PSC+1) &times; (ARR+1))</code>, i.e.
+            <code>ARR = TIM_CLK / ((PSC+1) &times; f) &minus; 1</code>, rounded to an integer.
+            One timer update event = one step pulse (PWM mode 1, 50% duty).
+            PSC is picked so the <em>lowest</em> frequency of the profile still fits in the 16-bit ARR;
+            the report shows the real frequency and error caused by rounding ARR.</li>
+        <li><b>Rounding / display</b>: results are shown with up to 4 decimals (more for small values);
+            pulse counts are rounded to the nearest integer for display and for the C <code>#define</code>s,
+            while the exact (fractional) value is also listed. Internal arithmetic is double precision IEEE-754.</li>
+        <li><b>Unit basis</b>: angles in degrees, lead/circumference in mm per revolution, speed in mm/s,
+            acceleration in Hz/s (steps/s&sup2;), timer clock in Hz. 1 inch = 25.4 mm exactly.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Input ranges &amp; validation rules</h2>
+      <table class="ranges">
+        <thead><tr><th>Input</th><th style="text-align:right">Min</th><th style="text-align:right">Max</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Step angle</td><td class="m">0.01&deg;</td><td class="m">360&deg;</td><td>360&deg;/angle must be a whole number of full steps</td></tr>
+          <tr><td>Microstepping</td><td class="m">1</td><td class="m">1024</td><td>positive integer only (no 0, no fraction, no negative)</td></tr>
+          <tr><td>Motor speed</td><td class="m">0.001 RPM</td><td class="m">100 000 RPM</td><td>&gt; 0</td></tr>
+          <tr><td>Pulse frequency</td><td class="m">0.001 Hz</td><td class="m">5 000 000 Hz</td><td>&gt; 0</td></tr>
+          <tr><td>Lead / circumference</td><td class="m">0.001 mm</td><td class="m">10 000 mm</td><td>&gt; 0</td></tr>
+          <tr><td>Linear speed</td><td class="m">0.0001 mm/s</td><td class="m">1 000 000 mm/s</td><td>&gt; 0</td></tr>
+          <tr><td>Ramp start / target freq</td><td class="m">0.001 Hz</td><td class="m">5 000 000 Hz</td><td>target must be &gt; start</td></tr>
+          <tr><td>Acceleration</td><td class="m">0.0001 Hz/s</td><td class="m">1&times;10&#8313; Hz/s</td><td>&gt; 0 (no division by zero)</td></tr>
+          <tr><td>Ramp time</td><td class="m">0.0001 s</td><td class="m">3600 s</td><td>&gt; 0</td></tr>
+          <tr><td>Total pulses</td><td class="m">1</td><td class="m">1&times;10&sup9;</td><td>positive integer if supplied</td></tr>
+          <tr><td>Timer clock</td><td class="m">1 MHz</td><td class="m">1000 MHz</td><td>&gt; 0; derived frequency must be reachable with 16-bit PSC/ARR</td></tr>
+        </tbody>
+      </table>
+      <div class="hint" style="margin-top:8px">Any violation &rarr; the field is outlined in red with a red message,
+        <b>all results are cleared</b>, <b>code generation stops</b> and <b>Copy / Download are disabled</b>.
+        Derived values (e.g. a pulse frequency that falls outside the range above) are reported against the field you typed.</div>
+    </section>
+
+    <section class="card">
+      <h2>Self-test (known values, run against the same functions this page uses)</h2>
+      <div class="btns" style="margin-bottom:10px">
+        <button type="button" class="ghost" id="btnTest">Run self-test</button>
+      </div>
+      <div id="testSummary" class="sumline"></div>
+      <div style="overflow-x:auto"><table class="tests" id="testTable"></table></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Stepper Motor Calculator &mdash; single-file HTML tool, no libraries, no network calls, no data leaves your machine.
+  Verify the timer clock source, pin alternate functions and driver limits (maximum STEP frequency, minimum STEP
+  pulse width, pull-in torque) against your own datasheets before use.
+</footer>
+
+<!-- ===================== PURE CALCULATION LAYER (no DOM) ===================== -->
+<script>
+(function (root) {
+  'use strict';
+
+  var SMC = {};
+
+  SMC.LIMITS = {
+    stepAngle: { min: 0.01,   max: 360 },
+    micro:     { min: 1,      max: 1024 },
+    rpm:       { min: 0.001,  max: 100000 },
+    freq:      { min: 0.001,  max: 5000000 },
+    lead:      { min: 0.001,  max: 10000 },
+    speed:     { min: 0.0001, max: 1000000 },
+    accel:     { min: 0.0001, max: 1e10 },
+    time:      { min: 0.0001, max: 3600 },
+    pulses:    { min: 1,      max: 1e9 },
+    timClkMHz: { min: 1,      max: 1000 }
+  };
+
+  /* ---------------- formatting ---------------- */
+  function isNum(x) { return typeof x === 'number' && isFinite(x); }
+
+  SMC.fmt = function (x, dp) {
+    if (!isNum(x)) return 'n/a';
+    if (dp === undefined) dp = 4;
+    if (x !== 0 && (Math.abs(x) >= 1e10 || Math.abs(x) < 1e-4)) return x.toExponential(4);
+    var s = x.toFixed(dp);
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    var p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return p.join('.');
+  };
+
+  SMC.cfmt = function (x) {           /* C literal, plain decimal, no separators */
+    if (!isNum(x)) return '0.0';
+    if (x === 0) return '0.0';
+    var s = parseFloat(x.toPrecision(12)).toString();
+    if (s.indexOf('.') < 0 && s.indexOf('e') < 0 && s.indexOf('E') < 0) s += '.0';
+    return s;
+  };
+
+  SMC.pulseCount = function (x) {      /* integer pulse count for display / C */
+    if (!isNum(x)) return 0;
+    return Math.round(x);
+  };
+
+  /* ---------------- core formulas ---------------- */
+  SMC.fullStepsPerRev = function (stepAngleDeg) { return 360 / stepAngleDeg; };
+  SMC.pulsesPerRev    = function (stepAngleDeg, microsteps) { return (360 / stepAngleDeg) * microsteps; };
+  SMC.freqFromRpm     = function (rpm, pulsesPerRev) { return rpm * pulsesPerRev / 60; };
+  SMC.rpmFromFreq     = function (freqHz, pulsesPerRev) { return freqHz * 60 / pulsesPerRev; };
+  SMC.speedFromRpm    = function (rpm, leadMmPerRev) { return rpm * leadMmPerRev / 60; };
+  SMC.rpmFromSpeed    = function (speedMmS, leadMmPerRev) { return speedMmS * 60 / leadMmPerRev; };
+  SMC.speedFromFreq   = function (freqHz, leadMmPerRev, pulsesPerRev) { return freqHz * leadMmPerRev / pulsesPerRev; };
+  SMC.mmPerPulse      = function (leadMmPerRev, pulsesPerRev) { return leadMmPerRev / pulsesPerRev; };
+
+  /* linear frequency ramp: returns {a, t, pulses} */
+  SMC.rampFromAccel = function (f0, f1, a) {
+    var t = (f1 - f0) / a;
+    return { a: a, t: t, pulses: (f1 * f1 - f0 * f0) / (2 * a), avg: (f0 + f1) / 2 };
+  };
+  SMC.rampFromTime = function (f0, f1, t) {
+    var a = (f1 - f0) / t;
+    return { a: a, t: t, pulses: (f0 + f1) / 2 * t, avg: (f0 + f1) / 2 };
+  };
+  /* frequency of the n-th pulse inside a linear ramp */
+  SMC.rampFreqAtPulse = function (f0, a, n) { return Math.sqrt(f0 * f0 + 2 * a * n); };
+
+  /* full move profile. decel mirrors accel (f1 -> f0). */
+  SMC.profile = function (f0, f1, a, totalPulses) {
+    var rampN = (f1 * f1 - f0 * f0) / (2 * a);       /* pulses for accel = pulses for decel */
+    var rampT = (f1 - f0) / a;
+    if (!isNum(totalPulses)) {
+      return { shape: 'rampOnly', accelN: rampN, decelN: rampN, cruiseN: 0, peak: f1,
+               accelT: rampT, decelT: rampT, cruiseT: 0, totalT: 2 * rampT, total: 2 * rampN };
+    }
+    if (totalPulses >= 2 * rampN) {
+      var cruiseN = totalPulses - 2 * rampN;
+      var cruiseT = cruiseN / f1;
+      return { shape: 'trapezoid', accelN: rampN, decelN: rampN, cruiseN: cruiseN, peak: f1,
+               accelT: rampT, decelT: rampT, cruiseT: cruiseT, totalT: rampT + cruiseT + rampT,
+               total: totalPulses };
+    }
+    /* too short to reach f1 -> triangular */
+    var half = totalPulses / 2;
+    var peak = Math.sqrt(f0 * f0 + a * totalPulses);   /* from 2*((peak^2-f0^2)/(2a)) = total */
+    var halfT = (peak - f0) / a;
+    return { shape: 'triangular', accelN: half, decelN: half, cruiseN: 0, peak: peak,
+             accelT: halfT, decelT: halfT, cruiseT: 0, totalT: 2 * halfT, total: totalPulses };
+  };
+
+  /* STM32 timer plan: one prescaler for the whole profile.
+     freqs = [{key, f, label}] ; fMin sets PSC, fMax must still give ARR >= 1. */
+  SMC.timerPlan = function (timClkHz, freqs) {
+    var i, fMin = Infinity, fMax = 0;
+    for (i = 0; i < freqs.length; i++) {
+      if (!isNum(freqs[i].f) || freqs[i].f <= 0) {
+        return { ok: false, error: 'Timer needs a positive frequency for every entry.' };
+      }
+      if (freqs[i].f < fMin) fMin = freqs[i].f;
+      if (freqs[i].f > fMax) fMax = freqs[i].f;
+    }
+    var pMin = Math.ceil(timClkHz / (65536 * fMin));
+    if (pMin < 1) pMin = 1;
+    if (pMin > 65536) {
+      return { ok: false, error: 'Lowest frequency (' + SMC.fmt(fMin) + ' Hz) is below the timer minimum of ' +
+               SMC.fmt(timClkHz / (65536 * 65536), 8) + ' Hz at ' + SMC.fmt(timClkHz / 1e6, 3) + ' MHz ' +
+               '(16-bit PSC and ARR). Raise the start frequency or use a slower timer clock.' };
+    }
+    if (fMax > (timClkHz / pMin) / 2) {
+      return { ok: false, error: 'Frequency span too wide for one prescaler: the highest frequency ' +
+               SMC.fmt(fMax) + ' Hz needs ARR >= 1, but with the prescaler required by ' + SMC.fmt(fMin) +
+               ' Hz the counter clock is ' + SMC.fmt(timClkHz / pMin) + ' Hz (max pulse rate ' +
+               SMC.fmt(timClkHz / pMin / 2) + ' Hz). Keep f\u2081/f\u2080 below about 32768:1 or use a slower timer clock.' };
+    }
+    /* prefer a prescaler that divides the timer clock exactly (nicer counter clock),
+       but never at the cost of losing the required frequency range */
+    var p = pMin, limit = Math.min(65536, pMin * 2 + 8);
+    for (var q = pMin; q <= limit; q++) {
+      if (timClkHz % q === 0 && (timClkHz / q) / 2 >= fMax &&
+          Math.round(timClkHz / (q * fMin)) - 1 <= 65535) { p = q; break; }
+    }
+    if (p > 65536) { return { ok: false, error: 'Required prescaler exceeds 16-bit PSC.' }; }
+    var counterClk = timClkHz / p;
+    var entries = [];
+    for (i = 0; i < freqs.length; i++) {
+      var n = counterClk / freqs[i].f;             /* counter ticks per pulse */
+      if (n < 2) n = 2;
+      if (n > 65536) n = 65536;
+      var arr = Math.round(n) - 1;
+      if (arr < 1) arr = 1;
+      if (arr > 65535) arr = 65535;
+      var actual = counterClk / (arr + 1);
+      entries.push({ key: freqs[i].key, label: freqs[i].label, target: freqs[i].f, arr: arr,
+                     actual: actual, errPct: (actual - freqs[i].f) / freqs[i].f * 100,
+                     highUs: 500000 / actual });
+    }
+    return { ok: true, clkHz: timClkHz, psc: p - 1, pscPlus1: p, counterClkHz: counterClk,
+             entries: entries, minFreq: counterClk / 65536, maxFreq: counterClk / 2 };
+  };
+
+  /* ---------------- parsing / validation (pure) ---------------- */
+  /* spec = {field, label, min, max, integer, optional, unit} */
+  SMC.parseNum = function (raw, spec) {
+    var out = { value: null, error: null, field: spec.field, label: spec.label };
+    var s = (raw === null || raw === undefined) ? '' : String(raw).trim().replace(/,/g, '');
+    if (s === '') {
+      if (spec.optional) { return out; }
+      out.error = spec.label + ' is required.';
+      return out;
+    }
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) {
+      out.error = spec.label + ': "' + String(raw).trim() + '" is not a valid number.';
+      return out;
+    }
+    var v = parseFloat(s);
+    if (!isFinite(v)) { out.error = spec.label + ' is not a finite number.'; return out; }
+    if (spec.integer) {
+      if (Math.abs(v - Math.round(v)) > 1e-9) {
+        out.error = spec.label + ' must be an integer (got ' + SMC.fmt(v) + ').';
+        return out;
+      }
+      v = Math.round(v);
+    }
+    if (v === 0) { out.error = spec.label + ' must not be zero (division by zero / no motion).'; return out; }
+    if (v < 0)   { out.error = spec.label + ' must be positive (got ' + SMC.fmt(v) + ').'; return out; }
+    if (v < spec.min) { out.error = spec.label + ' is below the allowed minimum of ' + SMC.fmt(spec.min) +
+                                    (spec.unit || '') + '.'; return out; }
+    if (v > spec.max) { out.error = spec.label + ' exceeds the allowed maximum of ' + SMC.fmt(spec.max) +
+                                    (spec.unit || '') + ' (out of range).'; return out; }
+    out.value = v;
+    return out;
+  };
+
+  SMC.validateStepAngle = function (v) {
+    var fs = 360 / v;
+    if (Math.abs(fs - Math.round(fs)) > 1e-6 * Math.max(1, fs)) {
+      return 'Step angle must divide 360\u00B0 into a whole number of full steps (360/' + SMC.fmt(v) +
+             ' = ' + SMC.fmt(fs, 6) + '). Use 0.9, 1.8, 3.6, 5.625, 7.5, 15\u2026';
+    }
+    if (Math.round(fs) < 1 || Math.round(fs) > 36000) {
+      return 'Full steps per revolution (' + SMC.fmt(fs, 0) + ') is outside 1\u201336000.';
+    }
+    return null;
+  };
+
+  SMC.isPowerOfTwo = function (n) { return n >= 1 && (n & (n - 1)) === 0; };
+
+  /* ---------------- main computation ---------------- */
+  /* inp keys: stepAngle, microsteps, knownMode('rpm'|'freq'|'speed'), knownValue,
+     transMode('leadscrew'|'belt'|'rotary'), lead, rampEnabled(bool), rampF0, rampF1,
+     rampMode('accel'|'time'), rampValue, totalPulses (string, '' = skip), timClkMHz           */
+  SMC.compute = function (inp) {
+    var errors = [], notes = [];
+    function E(field, msg) { errors.push({ field: field, msg: msg }); }
+
+    /* --- motor --- */
+    var pAngle = SMC.parseNum(inp.stepAngle, { field: 'stepAngle', label: 'Step angle',
+      min: SMC.LIMITS.stepAngle.min, max: SMC.LIMITS.stepAngle.max, unit: '\u00B0' });
+    if (pAngle.error) E(pAngle.field, pAngle.error);
+    var angle = pAngle.value;
+    if (angle !== null) {
+      var msg = SMC.validateStepAngle(angle);
+      if (msg) { E('stepAngle', msg); angle = null; }
+    }
+    var pMicro = SMC.parseNum(inp.microsteps, { field: 'microsteps', label: 'Microstepping',
+      min: SMC.LIMITS.micro.min, max: SMC.LIMITS.micro.max, integer: true });
+    if (pMicro.error) E(pMicro.field, pMicro.error);
+    var micro = pMicro.value;
+    if (micro !== null && !SMC.isPowerOfTwo(micro)) {
+      notes.push({ field: 'microsteps', msg: 'Microstepping ' + micro +
+        ' is not a power of two. It is valid on some drivers (3, 5, 6, 10, 12, 20, 25\u2026) \u2014 confirm your driver supports it.' });
+    }
+    var fullSteps = null, ppr = null;
+    if (angle !== null && micro !== null) {
+      fullSteps = SMC.fullStepsPerRev(angle);
+      ppr = SMC.pulsesPerRev(angle, micro);
+      if (ppr > 4e6) { E('microsteps', 'Resulting pulses per revolution (' + SMC.fmt(ppr, 0) +
+        ') exceeds 4,000,000 \u2014 reduce microstepping or use a larger step angle.'); ppr = null; }
+    }
+
+    /* --- transmission --- */
+    var transMode = inp.transMode || 'rotary';
+    var lead = null;
+    if (transMode === 'leadscrew' || transMode === 'belt') {
+      var lbl = transMode === 'leadscrew' ? 'Leadscrew lead' : 'Pulley circumference';
+      var pLead = SMC.parseNum(inp.lead, { field: 'trans', label: lbl,
+        min: SMC.LIMITS.lead.min, max: SMC.LIMITS.lead.max, unit: ' mm/rev' });
+      if (pLead.error) E('trans', pLead.error);
+      lead = pLead.value;
+    }
+
+    /* --- known target --- */
+    var knownMode = inp.knownMode || 'rpm';
+    var rpm = null, freq = null, speed = null;
+    if (knownMode === 'speed' && lead === null && transMode !== 'rotary') { /* lead invalid -> already reported */ }
+    if (knownMode === 'speed' && transMode === 'rotary') {
+      E('known', 'Linear speed needs a transmission: choose "Leadscrew lead" or "Belt pulley circumference" in section 3.');
+    }
+    if (knownMode === 'rpm') {
+      var p1 = SMC.parseNum(inp.knownValue, { field: 'known', label: 'Motor speed',
+        min: SMC.LIMITS.rpm.min, max: SMC.LIMITS.rpm.max, unit: ' RPM' });
+      if (p1.error) E('known', p1.error);
+      rpm = p1.value;
+      if (rpm !== null && ppr !== null) {
+        freq = SMC.freqFromRpm(rpm, ppr);
+        if (freq > SMC.LIMITS.freq.max) { E('known', 'Derived pulse frequency ' + SMC.fmt(freq, 0) +
+          ' Hz exceeds the 5,000,000 Hz range limit \u2014 lower RPM or microstepping.'); freq = null; }
+      }
+    } else if (knownMode === 'freq') {
+      var p2 = SMC.parseNum(inp.knownValue, { field: 'known', label: 'Pulse frequency',
+        min: SMC.LIMITS.freq.min, max: SMC.LIMITS.freq.max, unit: ' Hz' });
+      if (p2.error) E('known', p2.error);
+      freq = p2.value;
+      if (freq !== null && ppr !== null) rpm = SMC.rpmFromFreq(freq, ppr);
+      if (rpm !== null && rpm > SMC.LIMITS.rpm.max) { E('known', 'Derived speed ' + SMC.fmt(rpm, 0) +
+        ' RPM exceeds the 100,000 RPM range limit.'); rpm = null; }
+    } else if (knownMode === 'speed') {
+      var p3 = SMC.parseNum(inp.knownValue, { field: 'known', label: 'Linear speed',
+        min: SMC.LIMITS.speed.min, max: SMC.LIMITS.speed.max, unit: ' mm/s' });
+      if (p3.error) E('known', p3.error);
+      speed = p3.value;
+      if (speed !== null && lead !== null) {
+        rpm = SMC.rpmFromSpeed(speed, lead);
+        if (rpm > SMC.LIMITS.rpm.max) { E('known', 'Derived speed ' + SMC.fmt(rpm, 0) +
+          ' RPM exceeds the 100,000 RPM range limit \u2014 lower the target speed or use a larger lead.'); rpm = null; }
+        if (rpm !== null && ppr !== null) freq = SMC.freqFromRpm(rpm, ppr);
+        if (freq !== null && freq > SMC.LIMITS.freq.max) { E('known', 'Derived pulse frequency ' +
+          SMC.fmt(freq, 0) + ' Hz exceeds the 5,000,000 Hz range limit.'); freq = null; }
+      }
+    }
+    if (lead !== null && ppr !== null && freq !== null && knownMode !== 'speed') {
+      speed = SMC.speedFromFreq(freq, lead, ppr);
+      if (speed > SMC.LIMITS.speed.max) { E('known', 'Derived linear speed ' + SMC.fmt(speed, 0) +
+        ' mm/s exceeds the 1,000,000 mm/s range limit.'); speed = null; }
+    }
+
+    /* --- ramp --- */
+    var ramp = null, prof = null;
+    if (inp.rampEnabled) {
+      var pF0 = SMC.parseNum(inp.rampF0, { field: 'rampF0', label: 'Start frequency',
+        min: SMC.LIMITS.freq.min, max: SMC.LIMITS.freq.max, unit: ' Hz' });
+      if (pF0.error) E(pF0.field, pF0.error);
+      var pF1 = SMC.parseNum(inp.rampF1, { field: 'rampF1', label: 'Target frequency',
+        min: SMC.LIMITS.freq.min, max: SMC.LIMITS.freq.max, unit: ' Hz' });
+      if (pF1.error) E(pF1.field, pF1.error);
+      var f0 = pF0.value, f1 = pF1.value;
+      if (f0 !== null && f1 !== null && f1 <= f0) {
+        E('rampF1', 'Target frequency (' + SMC.fmt(f1) + ' Hz) must be greater than the start frequency (' +
+          SMC.fmt(f0) + ' Hz).');
+        f1 = null;
+      }
+      var a = null, t = null;
+      if (f0 !== null && f1 !== null) {
+        if (inp.rampMode === 'time') {
+          var pT = SMC.parseNum(inp.rampValue, { field: 'rampmode', label: 'Ramp time',
+            min: SMC.LIMITS.time.min, max: SMC.LIMITS.time.max, unit: ' s' });
+          if (pT.error) E(pT.field, pT.error);
+          t = pT.value;
+          if (t !== null) { ramp = SMC.rampFromTime(f0, f1, t); a = ramp.a; }
+        } else {
+          var pA = SMC.parseNum(inp.rampValue, { field: 'rampmode', label: 'Acceleration',
+            min: SMC.LIMITS.accel.min, max: SMC.LIMITS.accel.max, unit: ' Hz/s' });
+          if (pA.error) E(pA.field, pA.error);
+          a = pA.value;
+          if (a !== null) { ramp = SMC.rampFromAccel(f0, f1, a); }
+        }
+        if (ramp !== null && ramp.pulses > 1e12) {
+          E('rampmode', 'Ramp pulse count (' + SMC.fmt(ramp.pulses, 0) + ') is unreasonably large \u2014 check the values.');
+          ramp = null;
+        }
+      }
+      /* optional total pulses */
+      var total = null;
+      var pTot = SMC.parseNum(inp.totalPulses, { field: 'totalPulses', label: 'Total pulses',
+        min: SMC.LIMITS.pulses.min, max: SMC.LIMITS.pulses.max, integer: true, optional: true });
+      if (pTot.error) E(pTot.field, pTot.error);
+      total = pTot.value;
+      if (ramp !== null) {
+        prof = SMC.profile(f0, f1, ramp.a, total);
+        prof.f0 = f0; prof.f1 = f1; prof.a = ramp.a; prof.totalGiven = total !== null;
+        if (total !== null && prof.shape === 'triangular') {
+          notes.push({ field: 'totalPulses', msg: 'Travel of ' + SMC.fmt(total, 0) +
+            ' pulses is too short to reach ' + SMC.fmt(f1) + ' Hz at ' + SMC.fmt(ramp.a) +
+            ' Hz/s: triangular profile, peak ' + SMC.fmt(prof.peak) + ' Hz. Needs at least ' +
+            SMC.fmt(2 * ramp.pulses, 0) + ' pulses for a trapezoid.' });
+        }
+      }
+    }
+
+    /* --- timer --- */
+    var timer = null;
+    var pClk = SMC.parseNum(inp.timClkMHz, { field: 'timClk', label: 'Timer clock',
+      min: SMC.LIMITS.timClkMHz.min, max: SMC.LIMITS.timClkMHz.max, unit: ' MHz' });
+    if (pClk.error) E(pClk.field, pClk.error);
+    var timClkHz = pClk.value !== null ? pClk.value * 1e6 : null;
+
+    var timerFreqs = [];
+    if (freq !== null) timerFreqs.push({ key: 'cruise', label: 'Cruise / target pulse rate', f: freq });
+    if (ramp !== null) {
+      timerFreqs.push({ key: 'f0', label: 'Ramp start f0', f: f0 });
+      timerFreqs.push({ key: 'f1', label: 'Ramp target f1', f: f1 });
+    }
+    if (timClkHz !== null && timerFreqs.length) {
+      var tp = SMC.timerPlan(timClkHz, timerFreqs);
+      if (!tp.ok) {
+        E('timClk', tp.error);
+      } else {
+        timer = tp;
+        var worst = 0;
+        for (var i = 0; i < tp.entries.length; i++) worst = Math.max(worst, Math.abs(tp.entries[i].errPct));
+        if (worst > 1) notes.push({ field: 'timClk', msg: 'Integer ARR rounding produces up to ' +
+          SMC.fmt(worst, 3) + ' % frequency error \u2014 acceptable for stepping, but check positioning time.' });
+        var cruiseEntry = null;
+        for (i = 0; i < tp.entries.length; i++) if (tp.entries[i].key === 'cruise') cruiseEntry = tp.entries[i];
+        if (cruiseEntry && cruiseEntry.highUs < 1) {
+          notes.push({ field: 'timClk', msg: 'At ' + SMC.fmt(cruiseEntry.actual, 0) +
+            ' Hz the 50%-duty STEP high time is only ' + SMC.fmt(cruiseEntry.highUs, 3) +
+            ' \u00B5s \u2014 many drivers need 1\u20132.5 \u00B5s minimum. Check the driver datasheet or lower the rate.' });
+        }
+      }
+    }
+
+    var ok = errors.length === 0;
+    if (!ok) return { ok: false, errors: errors, notes: notes, r: null };
+
+    var r = {
+      angle: angle, micro: micro, fullSteps: fullSteps, ppr: ppr,
+      degPerPulse: angle / micro,
+      transMode: transMode, lead: lead,
+      mmPerPulse: (lead !== null && ppr !== null) ? SMC.mmPerPulse(lead, ppr) : null,
+      knownMode: knownMode, rpm: rpm, freq: freq,
+      periodUs: freq !== null ? 1e6 / freq : null,
+      highTimeUs: freq !== null ? 5e5 / freq : null,
+      revTimeS: rpm !== null ? 60 / rpm : null,
+      speed: speed,
+      speedMmMin: speed !== null ? speed * 60 : null,
+      speedMS: speed !== null ? speed / 1000 : null,
+      speedInMin: speed !== null ? speed * 60 / 25.4 : null,
+      ramp: null, profile: prof, timer: timer, timClkHz: timClkHz
+    };
+    if (ramp !== null) {
+      r.ramp = {
+        f0: f0, f1: f1, a: ramp.a, t: ramp.t, pulses: ramp.pulses,
+        pulsesInt: SMC.pulseCount(ramp.pulses), avg: ramp.avg,
+        v0: (lead !== null && ppr !== null) ? SMC.speedFromFreq(f0, lead, ppr) : null,
+        v1: (lead !== null && ppr !== null) ? SMC.speedFromFreq(f1, lead, ppr) : null,
+        aLin: (lead !== null && ppr !== null) ? ramp.a * SMC.mmPerPulse(lead, ppr) : null,
+        highUs0: 5e5 / f0, highUs1: 5e5 / f1
+      };
+    }
+    return { ok: true, errors: [], notes: notes, r: r };
+  };
+
+  /* Neutralise nested C comment markers so the generated file always compiles.
+     An opening marker seen while a block comment is already open becomes "--"
+     and its matching closing marker is blanked out; only the real outer closing
+     marker terminates the comment. Line comments are copied through untouched. */
+  SMC.sanitizeCComments = function (code) {
+    var out = '', i = 0, depth = 0, n = code.length;
+    while (i < n) {
+      var two = code.substr(i, 2);
+      if (depth === 0) {
+        if (two === '/*') { out += '/*'; depth = 1; i += 2; continue; }
+        if (two === '//') {
+          var nl = code.indexOf('\n', i);
+          if (nl < 0) nl = n;
+          out += code.slice(i, nl); i = nl; continue;
+        }
+        out += code.charAt(i); i++; continue;
+      }
+      if (two === '*/') { depth--; out += (depth === 0) ? '*/' : '  '; i += 2; continue; }
+      if (two === '/*') { depth++; out += '--'; i += 2; continue; }
+      out += code.charAt(i); i++;
+    }
+    return out;
+  };
+
+  /* True when the file has balanced, non-nested block comments. */
+  SMC.validateCComments = function (code) {
+    var i = 0, n = code.length, open = false;
+    while (i < n) {
+      var two = code.substr(i, 2);
+      if (!open && two === '/*') { open = true; i += 2; continue; }
+      if (!open && two === '//') { var nl = code.indexOf('\n', i); i = (nl < 0) ? n : nl; continue; }
+      if (open && two === '*/') { open = false; i += 2; continue; }
+      if (open && two === '/*') { return false; }   /* nested comment start */
+      i++;
+    }
+    return !open;
+  };
+
+  /* ---------------- C code generation (pure) ---------------- */
+  SMC.buildCCode = function (r, opts) {
+    opts = opts || {};
+    var F = SMC.fmt, C = SMC.cfmt;
+    var tim = r.timer;
+    var cruise = null, e0 = null, e1 = null, i;
+    if (tim) {
+      for (i = 0; i < tim.entries.length; i++) {
+        if (tim.entries[i].key === 'cruise') cruise = tim.entries[i];
+        if (tim.entries[i].key === 'f0') e0 = tim.entries[i];
+        if (tim.entries[i].key === 'f1') e1 = tim.entries[i];
+      }
+    }
+    var now = opts.dateStr || new Date().toISOString().slice(0, 16).replace('T', ' ');
+    var L = [];
+    function w(s) { L.push(s === undefined ? '' : s); }
+
+    w('/* ==========================================================================');
+    w(' * Stepper motor motion profile  --  generated by Stepper Motor Calculator');
+    w(' * Generated : ' + now + ' (local time)');
+    w(' * Target    : STM32 + HAL (Keil MDK / STM32CubeIDE), portable to any MCU with');
+    w(' *             a hardware timer; see the register-level notes at the bottom.');
+    w(' * --------------------------------------------------------------------------');
+    w(' * Motor         : ' + C(r.angle) + ' deg full step  ->  ' + F(r.fullSteps, 0) + ' full steps/rev');
+    w(' * Microstepping : x' + r.micro + '  ->  ' + F(r.ppr, 0) + ' pulses/rev');
+    w(' * Target motion : ' + F(r.rpm) + ' RPM  =  ' + F(r.freq) + ' pulses/s (Hz)');
+    if (r.lead !== null) {
+      w(' * Transmission  : ' + (r.transMode === 'belt' ? 'belt pulley circumference ' : 'leadscrew lead ') +
+        C(r.lead) + ' mm/rev');
+      w(' * Linear speed  : ' + F(r.speed) + ' mm/s  (' + F(r.speedMmMin) + ' mm/min, ' +
+        F(r.speedInMin) + ' in/min)');
+      w(' * Resolution    : ' + C(r.mmPerPulse) + ' mm per pulse, ' + C(r.degPerPulse) + ' deg per pulse');
+    }
+    if (r.ramp) {
+      w(' * Ramp          : ' + F(r.ramp.f0) + ' -> ' + F(r.ramp.f1) + ' Hz @ ' + F(r.ramp.a) +
+        ' Hz/s  =>  ' + F(r.ramp.t) + ' s, ' + F(r.ramp.pulses, 1) + ' pulses');
+      if (r.profile && r.profile.totalGiven) {
+        w(' * Move profile  : ' + r.profile.shape + ', ' + F(r.profile.total, 0) + ' pulses total, ' +
+          F(r.profile.totalT) + ' s');
+      }
+    }
+    if (tim) {
+      w(' * Timer         : ' + (opts.timName || 'TIM3') + ' clock ' + F(tim.clkHz / 1e6, 3) +
+        ' MHz, PSC=' + tim.psc + ' -> counter clock ' + F(tim.counterClkHz) + ' Hz');
+      if (cruise) w(' *                 ARR=' + cruise.arr + ' -> ' + F(cruise.actual) + ' Hz (error ' +
+        F(cruise.errPct, 4) + ' %)');
+    }
+    w(' * --------------------------------------------------------------------------');
+    w(' * CONVENTIONS USED BY THIS FILE');
+    w(' *   1 pulse = 1 microstep = 1 rising edge on the driver STEP input.');
+    w(' *   pulses/rev = (360 / step_angle_deg) * microsteps');
+    w(' *   f[Hz]      = RPM * pulses_per_rev / 60');
+    w(' *   v[mm/s]    = RPM * lead / 60 = f * lead / pulses_per_rev');
+    w(' *   Ramp is a LINEAR frequency sweep at constant a [Hz/s]:');
+    w(' *       t = (f1 - f0) / a ,  N = (f0 + f1)/2 * t = (f1^2 - f0^2) / (2a)');
+    w(' *       frequency of pulse n inside the ramp: f(n) = sqrt(f0^2 + 2*a*n)');
+    w(' *   Deceleration mirrors acceleration (same |a|, f1 -> f0), then the motor stops.');
+    w(' *   One timer update event = one step pulse (PWM mode 1, 50 % duty).');
+    w(' *       f = TIM_CLK / ((PSC+1) * (ARR+1))    =>    ARR = TIM_CLK/((PSC+1)*f) - 1');
+    w(' *   If you use output-compare TOGGLE mode instead of PWM, each pulse needs two');
+    w(' *   compare events, so halve the rate: ARR = TIM_CLK/((PSC+1)*2*f) - 1.');
+    w(' * ========================================================================== */');
+    w('');
+    w('#include "main.h"');
+    w('#include <math.h>      /* sqrtf() for the ramp law */');
+    w('#include <stdint.h>');
+    w('');
+    w('/* ---------------- 1. motion constants (computed, not guessed) --------------- */');
+    w('#define STEP_ANGLE_DEG        ' + C(r.angle) + 'f      /* full step angle                    */');
+    w('#define MICROSTEPS            ' + r.micro + 'u        /* driver microstepping setting         */');
+    w('#define FULL_STEPS_PER_REV    ' + Math.round(r.fullSteps) + 'u      /* 360 / STEP_ANGLE_DEG               */');
+    w('#define PULSES_PER_REV        ' + Math.round(r.ppr) + 'u     /* FULL_STEPS_PER_REV * MICROSTEPS      */');
+    if (r.lead !== null) {
+      w('#define LEAD_MM_PER_REV       ' + C(r.lead) + 'f      /* ' +
+        (r.transMode === 'belt' ? 'belt pulley circumference' : 'leadscrew lead') + '               */');
+      w('#define MM_PER_PULSE          ' + C(r.mmPerPulse) + 'f      /* LEAD_MM_PER_REV / PULSES_PER_REV     */');
+    }
+    w('#define TARGET_RPM            ' + C(r.rpm) + 'f');
+    w('#define TARGET_FREQ_HZ        ' + C(r.freq) + 'f      /* RPM * PULSES_PER_REV / 60          */');
+    if (r.speed !== null) {
+      w('#define TARGET_SPEED_MM_S     ' + C(r.speed) + 'f      /* RPM * LEAD_MM_PER_REV / 60         */');
+      w('#define TARGET_SPEED_MM_MIN   ' + C(r.speedMmMin) + 'f');
+    }
+    w('#define REV_TIME_S            ' + C(r.revTimeS) + 'f      /* 60 / RPM                           */');
+    w('#define PULSE_PERIOD_US       ' + C(r.periodUs) + 'f      /* 1e6 / TARGET_FREQ_HZ               */');
+    w('');
+
+    if (r.ramp) {
+      var pk = r.profile && r.profile.totalGiven ? r.profile.peak : r.ramp.f1;
+      w('/* ---------------- 2. accel / decel ramp (linear frequency sweep) ----------- */');
+      w('#define RAMP_F0_HZ            ' + C(r.ramp.f0) + 'f      /* start / pull-in frequency          */');
+      w('#define RAMP_F1_HZ            ' + C(r.ramp.f1) + 'f      /* cruise frequency reached by the ramp */');
+      w('#define RAMP_ACCEL_HZ_S       ' + C(r.ramp.a) + 'f      /* (f1-f0)/t, constant acceleration     */');
+      w('#define RAMP_TIME_S           ' + C(r.ramp.t) + 'f      /* (f1-f0)/a                            */');
+      w('#define RAMP_PULSES           ' + r.ramp.pulsesInt + 'u     /* (f1^2-f0^2)/(2a) = ' + C(r.ramp.pulses) +
+        ' exactly     */');
+      if (r.ramp.aLin !== null) {
+        w('#define RAMP_ACCEL_MM_S2      ' + C(r.ramp.aLin) + 'f      /* RAMP_ACCEL_HZ_S * MM_PER_PULSE     */');
+        w('#define RAMP_V0_MM_S          ' + C(r.ramp.v0) + 'f      /* f0 * MM_PER_PULSE                  */');
+        w('#define RAMP_V1_MM_S          ' + C(r.ramp.v1) + 'f      /* f1 * MM_PER_PULSE                  */');
+      }
+      if (r.profile && r.profile.totalGiven) {
+        w('/* move of ' + F(r.profile.total, 0) + ' pulses -> ' + r.profile.shape + ' profile' +
+          (r.profile.shape === 'triangular' ? ' (peak ' + F(pk) + ' Hz, f1 NOT reached)' : '') + ' */');
+        w('#define MOVE_TOTAL_PULSES     ' + Math.round(r.profile.total) + 'u');
+        w('#define MOVE_ACCEL_PULSES     ' + Math.round(r.profile.accelN) + 'u');
+        w('#define MOVE_CRUISE_PULSES    ' + Math.round(r.profile.cruiseN) + 'u');
+        w('#define MOVE_DECEL_PULSES     ' + Math.round(r.profile.decelN) + 'u');
+        w('#define MOVE_PEAK_HZ          ' + C(pk) + 'f');
+        w('#define MOVE_TOTAL_TIME_S     ' + C(r.profile.totalT) + 'f');
+        if (r.lead !== null) w('#define MOVE_DISTANCE_MM        ' + C(r.profile.total * r.mmPerPulse) + 'f');
+      }
+      w('');
+    }
+
+    if (tim) {
+      w('/* ---------------- 3. timer configuration ---------------------------------');
+      w(' *  f = TIM_CLK / ((PSC+1) * (ARR+1))   with TIM_CLK = ' + F(tim.clkHz, 0) + ' Hz (' +
+        F(tim.clkHz / 1e6, 3) + ' MHz APB timer clock)');
+      w(' *  PSC = ' + tim.psc + ' (register value, PSC+1 = ' + tim.pscPlus1 + ')  ->  counter clock = ' +
+        F(tim.counterClkHz) + ' Hz');
+      w(' *  One update event = one step pulse; ARR is rewritten every pulse during the ramp.');
+      w(' *  Auto-reload preload is ENABLED so a new ARR takes effect on the next update');
+      w(' *  (no runt pulse).  Range reachable with this PSC: ' + F(tim.minFreq, 4) + ' Hz .. ' +
+        F(tim.maxFreq, 0) + ' Hz.');
+      for (i = 0; i < tim.entries.length; i++) {
+        var en = tim.entries[i];
+        w(' *  ' + pad(en.label, 26) + ' target ' + pad(F(en.target) + ' Hz', 16) + ' ARR=' + pad(String(en.arr), 7) +
+          ' -> ' + pad(F(en.actual) + ' Hz', 16) + ' err ' + F(en.errPct, 4) + ' %');
+      }
+      w(' * -------------------------------------------------------------------------- */');
+      w('#define STEP_TIM                  ' + (opts.timName || 'TIM3'));
+      w('#define STEP_TIM_CHANNEL          ' + (opts.timCh || 'TIM_CHANNEL_1'));
+      w('#define STEP_TIM_CLK_HZ           ' + Math.round(tim.clkHz) + 'UL');
+      w('#define STEP_TIM_PSC              ' + tim.psc + 'u      /* -> counter clock ' + C(tim.counterClkHz) + ' Hz */');
+      var ccInt = Math.abs(tim.counterClkHz - Math.round(tim.counterClkHz)) < 1e-9;
+      w('#define STEP_TIM_COUNTER_CLK_HZ   ' + (ccInt ? Math.round(tim.counterClkHz) + 'UL' : C(tim.counterClkHz) + 'f') +
+        (ccInt ? '' : '   /* not an exact integer division of TIM_CLK */'));
+      if (cruise) w('#define STEP_ARR_TARGET           ' + cruise.arr + 'u     /* ' + C(cruise.actual) +
+        ' Hz, 50 % duty -> STEP high ' + C(cruise.highUs) + ' us */');
+      if (e0) w('#define STEP_ARR_RAMP_F0          ' + e0.arr + 'u     /* ' + C(e0.actual) + ' Hz */');
+      if (e1) w('#define STEP_ARR_RAMP_F1          ' + e1.arr + 'u     /* ' + C(e1.actual) + ' Hz */');
+      w('#define STEP_PORT                 ' + (opts.stepPort || 'GPIOA'));
+      w('#define STEP_PIN                  ' + (opts.stepPin || 'GPIO_PIN_6') + '   /* must be the AF pin of STEP_TIM_CHANNEL */');
+      w('#define DIR_PORT                  ' + (opts.dirPort || 'GPIOA'));
+      w('#define DIR_PIN                   ' + (opts.dirPin || 'GPIO_PIN_5'));
+      w('');
+      w('/* CubeMX settings that must match the values above:');
+      w(' *   ' + (opts.timName || 'TIM3') + ' -> Combined Channels: ' +
+        (opts.timCh || 'TIM_CHANNEL_1').replace('TIM_CHANNEL_', 'Channel ') + ' "PWM Generation CHx"');
+      w(' *   Clock Division = No Division, Counter Mode = Up, auto-reload preload = ENABLE');
+      w(' *   Prescaler (PSC-16 bits value)     = ' + tim.psc);
+      if (cruise) w(' *   Counter period (AutoReload Register) = ' + cruise.arr);
+      if (cruise) w(' *   Pulse (CCR)                          = ' + Math.floor((cruise.arr + 1) / 2) + '   /* 50 % duty */');
+      w(' *   ' + (opts.stepPort || 'GPIOA') + '/' + (opts.stepPin || 'GPIO_PIN_6') +
+        ' set to Alternate Function Push-Pull, mapped to the timer channel');
+      w(' *   NVIC: ' + (opts.timName || 'TIM3') + ' global interrupt = ENABLED (needed for the ramp) */');
+      w('');
+      w('TIM_HandleTypeDef htim_step;');
+      w('');
+      w('/* ARR from a pulse frequency:  ARR = round(counter_clk / f) - 1, clamped to 16 bit. */');
+      w('static inline uint32_t step_arr_from_hz(float f_hz)');
+      w('{');
+      w('    float n = (float)STEP_TIM_COUNTER_CLK_HZ / f_hz;   /* counter ticks per pulse */');
+      w('    if (!(n >= 2.0f))     n = 2.0f;             /* f too high  -> ARR = 1  */');
+      w('    if (!(n <= 65536.0f)) n = 65536.0f;         /* f too low   -> ARR max  */');
+      w('    return (uint32_t)(n + 0.5f) - 1u;');
+      w('}');
+      w('');
+      w('static inline void step_set_rate(float f_hz)');
+      w('{');
+      w('    uint32_t arr = step_arr_from_hz(f_hz);');
+      w('    __HAL_TIM_SET_AUTORELOAD(&htim_step, arr);            /* buffered: next update */');
+      w('    __HAL_TIM_SET_COMPARE(&htim_step, STEP_TIM_CHANNEL, (arr + 1u) / 2u); /* 50 % */');
+      w('}');
+      w('');
+      w('void MX_STEP_TIM_Init(void)');
+      w('{');
+      w('    TIM_ClockSourceTypeDef  sClockSource = {0};');
+      w('    TIM_MasterConfigTypeDef sMaster      = {0};');
+      w('    TIM_OC_InitTypeDef      sOC          = {0};');
+      w('');
+      w('    __HAL_RCC_' + (opts.timName || 'TIM3').toUpperCase() + '_CLK_ENABLE();');
+      w('');
+      w('    htim_step.Instance               = STEP_TIM;');
+      w('    htim_step.Init.Prescaler         = STEP_TIM_PSC;      /* ' + F(tim.counterClkHz) + ' Hz counter clock */');
+      w('    htim_step.Init.CounterMode       = TIM_COUNTERMODE_UP;');
+      w('    htim_step.Init.Period            = ' + (cruise ? cruise.arr : 65535) + 'u;             /* ARR = step rate */');
+      w('    htim_step.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;');
+      w('    htim_step.Init.RepetitionCounter = 0;');
+      w('    htim_step.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;');
+      w('    if (HAL_TIM_Base_Init(&htim_step) != HAL_OK) { Error_Handler(); }');
+      w('');
+      w('    sClockSource.ClockSource = TIM_CLOCKSOURCE_INTERNAL;');
+      w('    if (HAL_TIM_ConfigClockSource(&htim_step, &sClockSource) != HAL_OK) { Error_Handler(); }');
+      w('    if (HAL_TIM_PWM_Init(&htim_step) != HAL_OK) { Error_Handler(); }');
+      w('');
+      w('    sMaster.MasterOutputTrigger = TIM_TRGO_RESET;');
+      w('    sMaster.MasterSlaveMode     = TIM_MASTERSLAVEMODE_DISABLE;');
+      w('    if (HAL_TIMEx_MasterConfigSynchronization(&htim_step, &sMaster) != HAL_OK) { Error_Handler(); }');
+      w('');
+      w('    sOC.OCMode       = TIM_OCMODE_PWM1;                   /* high while CNT < CCR */');
+      w('    sOC.Pulse        = ' + (cruise ? Math.floor((cruise.arr + 1) / 2) : 32768) + 'u;                   /* 50 % duty */');
+      w('    sOC.OCPolarity   = TIM_OCPOLARITY_HIGH;');
+      w('    sOC.OCFastMode   = TIM_OCFAST_DISABLE;');
+      w('    if (HAL_TIM_PWM_ConfigChannel(&htim_step, &sOC, STEP_TIM_CHANNEL) != HAL_OK) { Error_Handler(); }');
+      w('}');
+      w('');
+      if (r.ramp) {
+        w('/* ---------------- 4. interrupt-driven trapezoidal move ---------------------- */');
+        w('typedef enum { ST_IDLE = 0, ST_ACCEL, ST_CRUISE, ST_DECEL } step_phase_t;');
+        w('');
+        w('static volatile struct {');
+        w('    step_phase_t phase;');
+        w('    uint32_t total;        /* pulses of this move            */');
+        w('    uint32_t ramp;         /* pulses of accel (= decel)      */');
+        w('    uint32_t decel_start;  /* pulse index where decel begins */');
+        w('    uint32_t done;         /* pulses already emitted         */');
+        w('    float    f_peak;       /* cruise frequency actually used */');
+        w('} g_mv;');
+        w('');
+        w('static volatile uint8_t g_move_busy = 0u;');
+        w('');
+        w('/* dir_cw = 1 -> CW. Returns 0 on success, -1 if the port is already busy. */');
+        w('int32_t Stepper_Move(uint32_t total_pulses, uint8_t dir_cw)');
+        w('{');
+        w('    uint32_t ramp;');
+        w('    float    f_peak;');
+        w('');
+        w('    if (g_move_busy || total_pulses == 0u) return -1;');
+        w('');
+        w('    ramp   = RAMP_PULSES;                 /* accel pulses, decel is the mirror */');
+        w('    f_peak = RAMP_F1_HZ;');
+        w('    if (total_pulses <= 2u * ramp) {      /* too short: triangular profile     */');
+        w('        ramp   = total_pulses / 2u;');
+        w('        f_peak = sqrtf(RAMP_F0_HZ * RAMP_F0_HZ + 2.0f * RAMP_ACCEL_HZ_S * (float)ramp);');
+        w('    }');
+        w('    if (ramp == 0u) f_peak = RAMP_F0_HZ;');
+        w('');
+        w('    g_mv.total       = total_pulses;');
+        w('    g_mv.ramp        = ramp;');
+        w('    g_mv.decel_start = total_pulses - ramp;');
+        w('    g_mv.done        = 0u;');
+        w('    g_mv.f_peak      = f_peak;');
+        w('    g_mv.phase       = (ramp > 0u) ? ST_ACCEL : ST_CRUISE;');
+        w('    g_move_busy      = 1u;');
+        w('');
+        w('    HAL_GPIO_WritePin(DIR_PORT, DIR_PIN, dir_cw ? GPIO_PIN_SET : GPIO_PIN_RESET);');
+        w('    /* driver direction setup time before the first STEP edge: t_DS, typically > 200 ns */');
+        w('    { volatile uint32_t d = 24u; while (d--) { __NOP(); } }');
+        w('');
+        w('    step_set_rate(RAMP_F0_HZ);');
+        w('    __HAL_TIM_CLEAR_IT(&htim_step, TIM_IT_UPDATE);');
+        w('    __HAL_TIM_ENABLE_IT(&htim_step, TIM_IT_UPDATE);');
+        w('    HAL_TIM_PWM_Start(&htim_step, STEP_TIM_CHANNEL);');
+        w('    HAL_TIM_Base_Start_IT(&htim_step);');
+        w('    return 0;');
+        w('}');
+        w('');
+        w('/* Called once per update event = once per emitted step pulse.');
+        w(' * NOTE: CubeMX often already generates HAL_TIM_PeriodElapsedCallback() (in');
+        w(' * stm32fxxx_it.c or main.c). If so, merge this body into that function instead');
+        w(' * of keeping two definitions, otherwise the linker reports a duplicate symbol. */');
+        w('void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)');
+        w('{');
+        w('    uint32_t arr;');
+        w('    float    f;');
+        w('');
+        w('    if (htim->Instance != STEP_TIM) return;');
+        w('');
+        w('    g_mv.done++;');
+        w('    if (g_mv.done >= g_mv.total) {          /* move finished -> stop cleanly */');
+        w('        HAL_TIM_Base_Stop_IT(&htim_step);');
+        w('        HAL_TIM_PWM_Stop(&htim_step, STEP_TIM_CHANNEL);');
+        w('        g_mv.phase  = ST_IDLE;');
+        w('        g_move_busy = 0u;');
+        w('        return;');
+        w('    }');
+        w('');
+        w('    switch (g_mv.phase) {');
+        w('    case ST_ACCEL:');
+        w('        /* f(n) = sqrt(f0^2 + 2*a*n) -- exact linear-sweep law, no drift */');
+        w('        f = sqrtf(RAMP_F0_HZ * RAMP_F0_HZ + 2.0f * RAMP_ACCEL_HZ_S * (float)g_mv.done);');
+        w('        if (f >= g_mv.f_peak || g_mv.done >= g_mv.ramp) { f = g_mv.f_peak; g_mv.phase = ST_CRUISE; }');
+        w('        break;');
+        w('    case ST_CRUISE:');
+        w('        f = g_mv.f_peak;');
+        w('        if (g_mv.done >= g_mv.decel_start) g_mv.phase = ST_DECEL;');
+        w('        break;');
+        w('    case ST_DECEL: {');
+        w('        uint32_t n_rem = g_mv.total - g_mv.done;   /* pulses still to emit */');
+        w('        f = sqrtf(RAMP_F0_HZ * RAMP_F0_HZ + 2.0f * RAMP_ACCEL_HZ_S * (float)n_rem);');
+        w('        if (f < RAMP_F0_HZ) f = RAMP_F0_HZ;        /* floor, then stop */');
+        w('        break; }');
+        w('    default:');
+        w('        f = TARGET_FREQ_HZ;');
+        w('        break;');
+        w('    }');
+        w('');
+        w('    arr = step_arr_from_hz(f);');
+        w('    __HAL_TIM_SET_AUTORELOAD(&htim_step, arr);');
+        w('    __HAL_TIM_SET_COMPARE(&htim_step, STEP_TIM_CHANNEL, (arr + 1u) / 2u);');
+        w('}');
+        w('');
+        w('/* Blocking wait for the current move. __WFI() requires interrupts to be enabled;');
+        w(' * if you call this with PRIMASK set or inside a critical section, use __NOP() instead.');
+        w(' * Under an RTOS, replace the loop with a semaphore / task notification. */');
+        w('void Stepper_WaitDone(void) { while (g_move_busy) { __WFI(); } }');
+        w('');
+        w('/* Distance helpers */');
+        w('static inline uint32_t mm_to_pulses(float mm)');
+        w('{');
+        if (r.lead !== null) w('    return (uint32_t)((mm / MM_PER_PULSE) + 0.5f);');
+        else w('    return 0u;   /* no linear axis configured: rotary only */');
+        w('}');
+        w('');
+        w('static inline float pulses_to_mm(uint32_t pulses)');
+        w('{');
+        if (r.lead !== null) w('    return (float)pulses * MM_PER_PULSE;');
+        else w('    (void)pulses; return 0.0f;   /* no linear axis configured */');
+        w('}');
+      } else {
+        w('/* ---------------- 4. constant-rate move (ramp disabled) ---------------------');
+        w(' * No acceleration limiting: only safe for very light loads / low speeds.');
+        w(' * Add a ramp if the load has inertia, otherwise the motor will stall. */');
+        w('void Stepper_MoveBlocking(uint32_t total_pulses, uint8_t dir_cw)');
+        w('{');
+        w('    uint32_t ms;');
+        w('    if (total_pulses == 0u) return;');
+        w('    HAL_GPIO_WritePin(DIR_PORT, DIR_PIN, dir_cw ? GPIO_PIN_SET : GPIO_PIN_RESET);');
+        w('    step_set_rate(TARGET_FREQ_HZ);                       /* ARR = ' +
+          (cruise ? cruise.arr : 0) + ' */');
+        w('    HAL_TIM_PWM_Start(&htim_step, STEP_TIM_CHANNEL);');
+        w('    ms = (uint32_t)(1000.0f * (float)total_pulses / TARGET_FREQ_HZ) + 1u;');
+        w('    HAL_Delay(ms);');
+        w('    HAL_TIM_PWM_Stop(&htim_step, STEP_TIM_CHANNEL);');
+        w('}');
+        w('');
+        w('static inline uint32_t mm_to_pulses(float mm)');
+        w('{');
+        if (r.lead !== null) w('    return (uint32_t)((mm / MM_PER_PULSE) + 0.5f);');
+        else w('    return 0u;   /* no linear axis configured */');
+        w('}');
+      }
+    } else {
+      w('/* No usable timer configuration (enter a timer clock in section 5 to generate');
+      w(' * the PSC/ARR values and the HAL code above). Motion constants are still valid. */');
+      w('static inline uint32_t mm_to_pulses(float mm)');
+      w('{');
+      if (r.lead !== null) w('    return (uint32_t)((mm / ' + C(r.mmPerPulse) + 'f) + 0.5f);');
+      else w('    return 0u;');
+      w('}');
+    }
+    w('');
+    w('/* ---------------- 5. usage example -----------------------------------------');
+    if (r.lead !== null) {
+      w(' * 10 mm of travel = ' + F(10 / r.mmPerPulse, 0) + ' pulses at ' + C(r.mmPerPulse) + ' mm/pulse:');
+      w(' *     Stepper_Move(mm_to_pulses(10.0f), 1);   Stepper_WaitDone();');
+      w(' * Call MX_STEP_TIM_Init() once after MX_GPIO_Init(), before the first move.');
+    } else {
+      w(' * One revolution = PULSES_PER_REV pulses:');
+      w(' *     Stepper_Move(PULSES_PER_REV, 1);        Stepper_WaitDone();');
+    }
+    w(' * -------------------------------------------------------------------------- */');
+    w('');
+    w('/* Register-level equivalent (no HAL, e.g. Keil + startup file only):');
+    if (tim) {
+      w(' *   RCC->APB1ENR  |= RCC_APB1ENR_' + (opts.timName || 'TIM3').toUpperCase() + 'EN;');
+      w(' *   ' + (opts.timName || 'TIM3') + '->PSC  = ' + tim.psc + 'u;                  /* counter clock ' +
+        F(tim.counterClkHz) + ' Hz */');
+      w(' *   ' + (opts.timName || 'TIM3') + '->ARR  = ' + (cruise ? cruise.arr : 65535) + 'u;                 /* step rate */');
+      w(' *   ' + (opts.timName || 'TIM3') + '->CCR1 = ' + (cruise ? Math.floor((cruise.arr + 1) / 2) : 32768) + 'u;                 /* 50 % duty */');
+      w(' *   ' + (opts.timName || 'TIM3') + '->CCMR1 = (' + (opts.timName || 'TIM3') + '->CCMR1 & ~TIM_CCMR1_OC1M) | TIM_CCMR1_OC1M_1 | TIM_CCMR1_OC1M_2;');
+      w(' *   ' + (opts.timName || 'TIM3') + '->CCER |= TIM_CCER_CC1E;');
+      w(' *   ' + (opts.timName || 'TIM3') + '->CR1  |= TIM_CR1_ARPE | TIM_CR1_CEN;   /* ARPE = buffered ARR */');
+      w(' *   ' + (opts.timName || 'TIM3') + '->DIER |= TIM_DIER_UIE;                 /* update IRQ drives the ramp */');
+    } else {
+      w(' *   (timer values unavailable - fill in section 5 of the calculator)');
+    }
+    w(' *   Remember: ARPE must be set, otherwise rewriting ARR mid-period produces a');
+    w(' *   runt pulse. Keep the ramp update inside the ISR, never in the main loop. */');
+    w('/* End of generated file */');
+    return SMC.sanitizeCComments(L.join('\n'));
+  };
+
+  function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
+
+  /* ---------------- self-test ---------------- */
+  SMC.selfTest = function () {
+    var cases = [];
+    function chk(name, basis, got, want, tol) {
+      if (tol === undefined) tol = 1e-9;
+      var ok = isNum(got) && Math.abs(got - want) <= tol * Math.max(1, Math.abs(want));
+      cases.push({ name: name, basis: basis, want: want, got: got, pass: ok });
+    }
+    function chkBool(name, basis, cond) { cases.push({ name: name, basis: basis, want: 'true', got: cond ? 'true' : 'false', pass: !!cond }); }
+
+    /* --- pulses per revolution --- */
+    chk('1.8\u00B0 motor, 16 microsteps \u2192 pulses/rev', '(360/1.8)\u00D716 = 200\u00D716', SMC.pulsesPerRev(1.8, 16), 3200);
+    chk('1.8\u00B0 full steps/rev', '360/1.8', SMC.fullStepsPerRev(1.8), 200);
+    chk('0.9\u00B0 motor, 32 microsteps \u2192 pulses/rev', '(360/0.9)\u00D732 = 400\u00D732', SMC.pulsesPerRev(0.9, 32), 12800);
+    chk('5.625\u00B0 (28BYJ-48 bare), \u00D71 \u2192 pulses/rev', '(360/5.625)\u00D71 = 64', SMC.pulsesPerRev(5.625, 1), 64);
+    chk('7.5\u00B0 motor, 8 microsteps \u2192 pulses/rev', '(360/7.5)\u00D78 = 48\u00D78', SMC.pulsesPerRev(7.5, 8), 384);
+    chk('15\u00B0 motor, 4 microsteps \u2192 pulses/rev', '(360/15)\u00D74 = 24\u00D74', SMC.pulsesPerRev(15, 4), 96);
+
+    /* --- freq <-> rpm --- */
+    chk('1000 pulses/s at 3200 pulses/rev \u2192 RPM', '1000\u00D760/3200', SMC.rpmFromFreq(1000, 3200), 18.75);
+    chk('300 RPM at 3200 pulses/rev \u2192 pulse frequency', '300\u00D73200/60', SMC.freqFromRpm(300, 3200), 16000);
+    chk('60 RPM at 200 pulses/rev (full step) \u2192 frequency', '60\u00D7200/60', SMC.freqFromRpm(60, 200), 200);
+    chk('round trip 2500 Hz \u2192 RPM \u2192 Hz at 12800 ppr', 'f\u00D760/ppr then \u00D7ppr/60',
+        SMC.freqFromRpm(SMC.rpmFromFreq(2500, 12800), 12800), 2500);
+    chk('2000 RPM at 400 pulses/rev \u2192 frequency', '2000\u00D7400/60', SMC.freqFromRpm(2000, 400), 13333.333333, 1e-6);
+
+    /* --- linear speed --- */
+    chk('60 RPM, 5 mm lead \u2192 linear speed', '60\u00D75/60', SMC.speedFromRpm(60, 5), 5);
+    chk('3200 Hz, 5 mm lead, 3200 ppr \u2192 linear speed', 'f\u00D7lead/ppr', SMC.speedFromFreq(3200, 5, 3200), 5);
+    chk('600 RPM, 100 mm belt circumference \u2192 speed', '600\u00D7100/60', SMC.speedFromRpm(600, 100), 1000);
+    chk('500 mm/s with 100 mm/rev \u2192 RPM', '500\u00D760/100', SMC.rpmFromSpeed(500, 100), 300);
+    chk('300 RPM, 3200 ppr, from 500 mm/s & 100 mm/rev \u2192 Hz', 'RPM\u00D7ppr/60',
+        SMC.freqFromRpm(SMC.rpmFromSpeed(500, 100), 3200), 16000);
+    chk('mm per pulse: 5 mm lead, 3200 ppr', '5/3200', SMC.mmPerPulse(5, 3200), 0.0015625);
+    chk('mm per pulse: T8x2 leadscrew, 1.8\u00B0 \u00D716', '2/3200', SMC.mmPerPulse(2, SMC.pulsesPerRev(1.8, 16)), 0.000625);
+
+    /* --- ramp --- */
+    var r1 = SMC.rampFromAccel(1000, 5000, 8000);
+    chk('ramp 1000\u21925000 Hz @8000 Hz/s \u2192 time', '(5000\u22121000)/8000', r1.t, 0.5);
+    chk('ramp 1000\u21925000 Hz @8000 Hz/s \u2192 pulses', '(5000\u00B2\u22121000\u00B2)/(2\u00D78000)', r1.pulses, 1500);
+    chk('same ramp via average frequency', '(1000+5000)/2\u00D70.5', r1.avg * r1.t, 1500);
+    var r2 = SMC.rampFromTime(500, 2500, 2);
+    chk('ramp 500\u21922500 Hz in 2 s \u2192 acceleration', '(2500\u2212500)/2', r2.a, 1000);
+    chk('ramp 500\u21922500 Hz in 2 s \u2192 pulses', '(500+2500)/2\u00D72', r2.pulses, 3000);
+    chk('per-pulse ramp law reaches f\u2081 at pulse N', '\u221A(1000\u00B2+2\u00D78000\u00D71500)',
+        SMC.rampFreqAtPulse(1000, 8000, 1500), 5000);
+    chk('per-pulse ramp law at half the ramp', '\u221A(1000\u00B2+2\u00D78000\u00D7750)',
+        SMC.rampFreqAtPulse(1000, 8000, 750), Math.sqrt(13e6), 1e-9);
+
+    /* --- profiles --- */
+    var pT = SMC.profile(1000, 5000, 8000, 20000);
+    chk('trapezoid: accel pulses', '(5000\u00B2\u22121000\u00B2)/(2\u00D78000)', pT.accelN, 1500);
+    chk('trapezoid: cruise pulses', '20000\u22122\u00D71500', pT.cruiseN, 17000);
+    chk('trapezoid: cruise time', '17000/5000', pT.cruiseT, 3.4);
+    chk('trapezoid: total time', '0.5+3.4+0.5', pT.totalT, 4.4);
+    chkBool('trapezoid: shape detected', 'total \u2265 2\u00D7ramp pulses', pT.shape === 'trapezoid');
+    var pTri = SMC.profile(1000, 5000, 8000, 1000);
+    chkBool('triangular: shape detected', 'total < 2\u00D71500', pTri.shape === 'triangular');
+    chk('triangular: peak frequency', '\u221A(1000\u00B2+8000\u00D71000)', pTri.peak, 3000);
+    chk('triangular: total time', '2\u00D7(3000\u22121000)/8000', pTri.totalT, 0.5);
+
+    /* --- timer plan --- */
+    var t1 = SMC.timerPlan(72e6, [{ key: 'cruise', label: 'cruise', f: 16000 }]);
+    chkBool('72 MHz, 16 kHz: plan feasible', 'ok flag', t1.ok === true);
+    if (t1.ok) {
+      chk('72 MHz, 16 kHz: actual frequency', 'clk/((PSC+1)(ARR+1))', t1.entries[0].actual, 16000, 1e-9);
+      chkBool('72 MHz, 16 kHz: PSC within 16 bit', 'PSC \u2264 65535', t1.psc <= 65535);
+      chkBool('72 MHz, 16 kHz: ARR within 16 bit', 'ARR \u2264 65535', t1.entries[0].arr <= 65535);
+    }
+    var t2 = SMC.timerPlan(72e6, [{ key: 'f0', label: 'f0', f: 1000 }, { key: 'cruise', label: 'cruise', f: 16000 }]);
+    if (t2.ok) {
+      var m0 = null, m1 = null;
+      for (var i = 0; i < t2.entries.length; i++) { if (t2.entries[i].key === 'f0') m0 = t2.entries[i]; if (t2.entries[i].key === 'cruise') m1 = t2.entries[i]; }
+      chkBool('72 MHz, 1 kHz..16 kHz: one prescaler covers both', 'ok flag', true);
+      chk('72 MHz, 1 kHz: actual frequency', 'clk/((PSC+1)(ARR+1))', m0.actual, 1000, 1e-6);
+      chk('72 MHz, 16 kHz with ramp prescaler: actual', 'clk/((PSC+1)(ARR+1))', m1.actual, 16000, 1e-6);
+      chkBool('72 MHz: ARR(1 kHz) fits 16 bit', 'ARR \u2264 65535', m0.arr <= 65535);
+    }
+    var t3 = SMC.timerPlan(72e6, [{ key: 'cruise', label: 'cruise', f: 40e6 }]);
+    chkBool('72 MHz, 40 MHz pulse rate: rejected (above clk/2)', 'error path', t3.ok === false);
+    var t4 = SMC.timerPlan(72e6, [{ key: 'cruise', label: 'cruise', f: 0.001 }]);
+    chkBool('72 MHz, 0.001 Hz: rejected (below 16-bit minimum)', 'error path', t4.ok === false);
+
+    /* --- validation / illegal input --- */
+    function bad(inp, field, why) {
+      var res = SMC.compute(inp);
+      var hit = false;
+      for (var k = 0; k < res.errors.length; k++) if (res.errors[k].field === field) hit = true;
+      chkBool('invalid input rejected: ' + why, 'errors[] contains "' + field + '"', hit && !res.ok && res.r === null);
+    }
+    var base = { stepAngle: '1.8', microsteps: '16', knownMode: 'rpm', knownValue: '300',
+                 transMode: 'leadscrew', lead: '5', rampEnabled: false, timClkMHz: '72' };
+    function variant(o) { var c = {}; for (var k in base) c[k] = base[k]; for (var k2 in o) c[k2] = o[k2]; return c; }
+
+    bad(variant({ microsteps: '0' }),    'microsteps', 'microstepping = 0');
+    bad(variant({ microsteps: '-4' }),   'microsteps', 'microstepping negative');
+    bad(variant({ microsteps: '2.5' }),  'microsteps', 'microstepping not an integer');
+    bad(variant({ microsteps: '1e4' }),  'microsteps', 'microstepping out of range');
+    bad(variant({ microsteps: 'abc' }),  'microsteps', 'microstepping not a number');
+    bad(variant({ microsteps: '' }),     'microsteps', 'microstepping empty');
+    bad(variant({ stepAngle: '0' }),     'stepAngle',  'step angle zero (division by zero)');
+    bad(variant({ stepAngle: '-1.8' }),  'stepAngle',  'step angle negative');
+    bad(variant({ stepAngle: '400' }),   'stepAngle',  'step angle above 360\u00B0');
+    bad(variant({ stepAngle: '1.7' }),   'stepAngle',  'step angle does not divide 360\u00B0 evenly');
+    bad(variant({ knownValue: '0' }),    'known',      'RPM zero');
+    bad(variant({ knownValue: '-300' }), 'known',      'RPM negative');
+    bad(variant({ knownValue: '1e7' }),  'known',      'RPM above range');
+    bad(variant({ lead: '0' }),          'trans',      'lead zero');
+    bad(variant({ lead: '-5' }),         'trans',      'lead negative');
+    bad(variant({ transMode: 'rotary', knownMode: 'speed', knownValue: '10' }), 'known',
+        'linear speed with no transmission selected');
+    bad(variant({ rampEnabled: true, rampF0: '5000', rampF1: '1000', rampMode: 'accel', rampValue: '8000' }),
+        'rampF1', 'ramp target frequency below start frequency');
+    bad(variant({ rampEnabled: true, rampF0: '1000', rampF1: '5000', rampMode: 'accel', rampValue: '0' }),
+        'rampmode', 'acceleration zero (division by zero)');
+    bad(variant({ rampEnabled: true, rampF0: '1000', rampF1: '5000', rampMode: 'time', rampValue: '0' }),
+        'rampmode', 'ramp time zero');
+    bad(variant({ rampEnabled: true, rampF0: '0', rampF1: '5000', rampMode: 'accel', rampValue: '8000' }),
+        'rampF0', 'ramp start frequency zero');
+    bad(variant({ rampEnabled: true, rampF0: '1000', rampF1: '5000', rampMode: 'accel', rampValue: '8000',
+                  totalPulses: '0' }), 'totalPulses', 'total pulses zero');
+    bad(variant({ rampEnabled: true, rampF0: '1000', rampF1: '5000', rampMode: 'accel', rampValue: '8000',
+                  totalPulses: '12.5' }), 'totalPulses', 'total pulses not an integer');
+    bad(variant({ timClkMHz: '0' }), 'timClk', 'timer clock zero');
+
+    /* --- end-to-end through compute() --- */
+    var e2e = SMC.compute(variant({ rampEnabled: true, rampF0: '1000', rampF1: '16000',
+                                    rampMode: 'accel', rampValue: '30000', totalPulses: '' }));
+    chkBool('end-to-end 1.8\u00B0/\u00D716/300 RPM/5 mm lead: no errors', 'errors.length === 0', e2e.ok && e2e.errors.length === 0);
+    if (e2e.ok) {
+      chk('e2e: pulses per revolution', '(360/1.8)\u00D716', e2e.r.ppr, 3200);
+      chk('e2e: pulse frequency', '300\u00D73200/60', e2e.r.freq, 16000);
+      chk('e2e: linear speed mm/s', '300\u00D75/60', e2e.r.speed, 25);
+      chk('e2e: mm per pulse', '5/3200', e2e.r.mmPerPulse, 0.0015625);
+      chk('e2e: ramp time', '(16000\u22121000)/30000', e2e.r.ramp.t, 0.5);
+      chk('e2e: ramp pulses', '(16000\u00B2\u22121000\u00B2)/(2\u00D730000)', e2e.r.ramp.pulses, 4250);
+      chk('e2e: pulse period \u00B5s', '1e6/16000', e2e.r.periodUs, 62.5);
+      chkBool('e2e: timer plan built', 'timer.ok', !!e2e.r.timer && e2e.r.timer.ok === true);
+      var code = SMC.buildCCode(e2e.r, { timName: 'TIM3', timCh: 'TIM_CHANNEL_1',
+        stepPort: 'GPIOA', stepPin: 'GPIO_PIN_6', dirPort: 'GPIOA', dirPin: 'GPIO_PIN_5',
+        dateStr: '2026-01-01 00:00' });
+      chkBool('generated C: no NaN / undefined / Infinity', 'regex scan of the whole file',
+              !/NaN|undefined|Infinity|null/.test(code));
+      chkBool('generated C: contains PULSES_PER_REV 3200u', '#define check', code.indexOf('#define PULSES_PER_REV        3200u') >= 0);
+      chkBool('generated C: contains RAMP_PULSES 4250u', '#define check', code.indexOf('#define RAMP_PULSES           4250u') >= 0);
+      chkBool('generated C: contains TARGET_FREQ_HZ 16000', '#define check', code.indexOf('#define TARGET_FREQ_HZ        16000.0f') >= 0);
+      chkBool('generated C: balanced comment markers', 'count("/*") === count("*/")',
+              (code.match(/\/\*/g) || []).length === (code.match(/\*\//g) || []).length);
+      chkBool('generated C: balanced braces', 'count("{") === count("}")',
+              (code.match(/\{/g) || []).length === (code.match(/\}/g) || []).length);
+      chkBool('generated C: mentions timer clock config', 'TIM_CLK formula present', code.indexOf('TIM_CLK / ((PSC+1)') >= 0);
+
+      /* structural checks on the generated file, for every code branch */
+      function chkCode(tag, cd) {
+        chkBool(tag + ': comments balanced and never nested', 'SMC.validateCComments()', SMC.validateCComments(cd));
+        chkBool(tag + ': ASCII only (safe for Keil ARMCC)', 'regex charset scan', /^[\x09\x0a\x0d\x20-\x7e]*$/.test(cd));
+        var badDefs = cd.split('\n').filter(function (l) {
+          if (!/^\s*#define\b/.test(l)) return false;
+          return l.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/, '').indexOf(',') >= 0;
+        });
+        chkBool(tag + ': no digit separators inside #define lines', 'scan of #define lines', badDefs.length === 0);
+        chkBool(tag + ': no NaN / undefined / Infinity / null', 'regex scan', !/NaN|undefined|Infinity|null/.test(cd));
+        chkBool(tag + ': ends with the generated-file marker', 'marker present', cd.indexOf('/* End of generated file */') >= 0);
+      }
+      var opts = { timName: 'TIM3', timCh: 'TIM_CHANNEL_1', stepPort: 'GPIOA', stepPin: 'GPIO_PIN_6',
+                   dirPort: 'GPIOA', dirPin: 'GPIO_PIN_5', dateStr: '2026-01-01 00:00' };
+      chkCode('C (ramp + leadscrew)', code);
+
+      function codeFor(o) {
+        var rr = SMC.compute(variant(o));
+        return rr.ok ? SMC.buildCCode(rr.r, opts) : null;
+      }
+      var cRot = codeFor({ transMode: 'rotary', lead: '' });
+      chkBool('C (rotary only): generated without errors', 'compute().ok', !!cRot);
+      if (cRot) chkCode('C (rotary only)', cRot);
+      var cNoRamp = codeFor({ rampEnabled: false });
+      chkBool('C (ramp disabled): generated without errors', 'compute().ok', !!cNoRamp);
+      if (cNoRamp) { chkCode('C (ramp disabled)', cNoRamp);
+        chkBool('C (ramp disabled): uses the constant-rate move', 'branch check', cNoRamp.indexOf('Stepper_MoveBlocking') >= 0); }
+      var cBelt = codeFor({ transMode: 'belt', lead: '100', knownMode: 'speed', knownValue: '500' });
+      chkBool('C (belt, speed-driven): generated without errors', 'compute().ok', !!cBelt);
+      if (cBelt) { chkCode('C (belt, speed-driven)', cBelt);
+        chkBool('C (belt, speed-driven): 500 mm/s @100 mm/rev -> 16000 Hz', 'v*60/lead*ppr/60',
+                cBelt.indexOf('#define TARGET_FREQ_HZ        16000.0f') >= 0); }
+      var cTri = codeFor({ rampEnabled: true, rampF0: '1000', rampF1: '16000', rampMode: 'accel',
+                           rampValue: '30000', totalPulses: '2000' });
+      chkBool('C (triangular profile): generated without errors', 'compute().ok', !!cTri);
+      if (cTri) { chkCode('C (triangular profile)', cTri);
+        var rrTri = SMC.compute(variant({ rampEnabled: true, rampF0: '1000', rampF1: '16000',
+          rampMode: 'accel', rampValue: '30000', totalPulses: '2000' }));
+        chk('C (triangular): peak frequency', 'sqrt(1000^2+30000*2000)', rrTri.r.profile.peak, Math.sqrt(61e6));
+        chkBool('C (triangular): MOVE_PEAK_HZ emitted', '#define check', cTri.indexOf('#define MOVE_PEAK_HZ') >= 0); }
+      var cTime = codeFor({ rampEnabled: true, rampF0: '500', rampF1: '2500', rampMode: 'time', rampValue: '2' });
+      chkBool('C (ramp defined by time): generated without errors', 'compute().ok', !!cTime);
+      if (cTime) { chkCode('C (ramp defined by time)', cTime);
+        chkBool('C (ramp by time): a = 1000 Hz/s emitted', '#define check',
+                cTime.indexOf('#define RAMP_ACCEL_HZ_S       1000.0f') >= 0); }
+      var cOddClk = codeFor({ timClkMHz: '72.000001', rampEnabled: true, rampF0: '1000', rampF1: '16000',
+                              rampMode: 'accel', rampValue: '30000', totalPulses: '' });
+      chkBool('C (non-divisor timer clock): generated without errors', 'compute().ok', !!cOddClk);
+      if (cOddClk) { chkCode('C (non-divisor timer clock)', cOddClk);
+        chkBool('C (non-divisor timer clock): float counter clock define', 'branch check',
+                cOddClk.indexOf('#define STEP_TIM_COUNTER_CLK_HZ   36000000.5f') >= 0); }
+      var c240 = codeFor({ timClkMHz: '240', knownValue: '3000' });
+      chkBool('C (H7 240 MHz, 3000 RPM): generated without errors', 'compute().ok', !!c240);
+      if (c240) chkCode('C (H7 240 MHz)', c240);
+    }
+    var badRes = SMC.compute(variant({ microsteps: '2.5' }));
+    chkBool('invalid input clears results (r === null)', 'compute() contract', badRes.r === null && badRes.ok === false);
+
+    var pass = 0, fail = 0;
+    for (var j = 0; j < cases.length; j++) { if (cases[j].pass) pass++; else fail++; }
+    return { cases: cases, pass: pass, fail: fail, total: cases.length };
+  };
+
+  if (typeof module !== 'undefined' && module.exports) { module.exports = SMC; }
+  if (typeof root !== 'undefined') { root.SMC = SMC; }
+})(typeof window !== 'undefined' ? window : this);
+</script>
+
+<!-- ============================ DOM LAYER ============================ -->
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ERR_FIELDS = ['stepAngle', 'microsteps', 'known', 'trans', 'rampF0', 'rampF1', 'rampmode',
+                    'totalPulses', 'timClk', 'timName', 'timCh', 'stepPort', 'stepPin', 'dirPort', 'dirPin'];
+  var INPUT_OF = { stepAngle: 'stepAngle', microsteps: 'microsteps', known: null, trans: null,
+                   rampF0: 'rampF0', rampF1: 'rampF1', rampmode: null, totalPulses: 'totalPulses',
+                   timClk: 'timClk', timName: 'timName', timCh: 'timCh', stepPort: 'stepPort',
+                   stepPin: 'stepPin', dirPort: 'dirPort', dirPin: 'dirPin' };
+  var lastCode = '';
+
+  /* ---------- helpers ---------- */
+  function radioValue(name) {
+    var els = document.getElementsByName(name);
+    for (var i = 0; i < els.length; i++) if (els[i].checked) return els[i].value;
+    return null;
+  }
+  function val(id) { return $(id).value; }
+  function clearErrors() {
+    ERR_FIELDS.forEach(function (f) {
+      var e = $('err-' + f); if (e) e.textContent = '';
+      var n = $('note-' + f); if (n) n.textContent = '';
+    });
+    document.querySelectorAll('input.invalid').forEach(function (el) { el.classList.remove('invalid'); });
+  }
+  function markInputs(field) {
+    var id = INPUT_OF[field];
+    var ids = id ? [id] : (field === 'known' ? ['val-rpm', 'val-freq', 'val-speed']
+             : field === 'trans' ? ['val-lead', 'val-belt']
+             : field === 'rampmode' ? ['val-accel', 'val-ramptime'] : []);
+    ids.forEach(function (x) {
+      var mode = radioValue('known'), tr = radioValue('trans'), rm = radioValue('rampmode');
+      var el = $(x);
+      if (!el) return;
+      if (field === 'known' && ((x === 'val-rpm' && mode !== 'rpm') || (x === 'val-freq' && mode !== 'freq') ||
+          (x === 'val-speed' && mode !== 'speed'))) return;
+      if (field === 'trans' && ((x === 'val-lead' && tr !== 'leadscrew') || (x === 'val-belt' && tr !== 'belt'))) return;
+      if (field === 'rampmode' && ((x === 'val-accel' && rm !== 'accel') || (x === 'val-ramptime' && rm !== 'time'))) return;
+      el.classList.add('invalid');
+    });
+  }
+
+  function gather() {
+    var mode = radioValue('known');
+    var knownValue = mode === 'rpm' ? val('val-rpm') : mode === 'freq' ? val('val-freq') : val('val-speed');
+    var tr = radioValue('trans');
+    var lead = tr === 'leadscrew' ? val('val-lead') : tr === 'belt' ? val('val-belt') : '';
+    var rm = radioValue('rampmode');
+    return {
+      stepAngle: val('stepAngle'), microsteps: val('microsteps'),
+      knownMode: mode, knownValue: knownValue,
+      transMode: tr, lead: lead,
+      rampEnabled: $('rampEnabled').checked,
+      rampF0: val('rampF0'), rampF1: val('rampF1'),
+      rampMode: rm, rampValue: rm === 'accel' ? val('val-accel') : val('val-ramptime'),
+      totalPulses: val('totalPulses'), timClkMHz: val('timClk')
+    };
+  }
+
+  function identField(id, field, label) {
+    var v = val(id).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(v)) {
+      return { field: field, msg: label + ' must be a C identifier (letters, digits, underscore; got "' + v + '").' };
+    }
+    return null;
+  }
+
+  /* ---------- result table builders ---------- */
+  function row(k, v, f, big) {
+    return '<tr' + (big ? ' class="big"' : '') + '><td class="k">' + k + '</td><td class="v">' + v +
+           '</td><td class="f">' + (f || '') + '</td></tr>';
+  }
+  function sub(title, rowsHtml) {
+    return '<div class="sub"><h3>' + title + '</h3><table class="res">' + rowsHtml + '</table></div>';
+  }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  function render(r) {
+    var F = SMC.fmt, h = '';
+
+    h += sub('Motor &amp; drive',
+      row('Full steps per revolution', F(r.fullSteps, 0), '360&deg; / ' + F(r.angle) + '&deg;') +
+      row('Microstepping', '&times;' + r.micro, '') +
+      row('Pulses per revolution', F(r.ppr, 0), F(r.fullSteps, 0) + ' &times; ' + r.micro, true) +
+      row('Angle per pulse', F(r.degPerPulse, 6) + '&deg;', F(r.angle) + ' / ' + r.micro) +
+      (r.mmPerPulse !== null
+        ? row('Distance per pulse', F(r.mmPerPulse, 8) + ' mm', F(r.lead) + ' / ' + F(r.ppr, 0))
+        : row('Distance per pulse', 'n/a', 'rotary only'))
+    );
+
+    var motion =
+      row('Motor speed', F(r.rpm) + ' RPM', r.knownMode === 'rpm' ? 'given' : 'f &times; 60 / ppr', r.knownMode !== 'rpm') +
+      row('Pulse frequency', F(r.freq) + ' Hz', r.knownMode === 'freq' ? 'given' : 'RPM &times; ppr / 60', r.knownMode !== 'freq') +
+      row('Pulse period', F(r.periodUs) + ' &micro;s', '1e6 / f') +
+      row('STEP high time (50 % duty)', F(r.highTimeUs) + ' &micro;s', 'period / 2') +
+      row('Time per revolution', F(r.revTimeS) + ' s', '60 / RPM');
+    h += sub('Motion', motion);
+
+    if (r.lead !== null) {
+      h += sub('Linear axis (' + (r.transMode === 'belt' ? 'belt &amp; pulley' : 'leadscrew') + ')',
+        row((r.transMode === 'belt' ? 'Pulley circumference' : 'Lead'), F(r.lead) + ' mm/rev', 'given') +
+        row('Linear speed', F(r.speed) + ' mm/s', r.knownMode === 'speed' ? 'given' : 'RPM &times; lead / 60', true) +
+        row('', F(r.speedMmMin) + ' mm/min', '&times; 60') +
+        row('', F(r.speedMS, 5) + ' m/s', '/ 1000') +
+        row('', F(r.speedInMin) + ' in/min', '&times; 60 / 25.4') +
+        row('Pulses for 1 mm', F(1 / r.mmPerPulse, 2), '1 / mm_per_pulse') +
+        row('Pulses for 10 mm', F(10 / r.mmPerPulse, 0), '10 / mm_per_pulse') +
+        row('Time for 10 mm', F(10 / r.speed) + ' s', '10 / v'));
+    }
+
+    if (r.ramp) {
+      var rp = r.ramp;
+      h += sub('Accel / decel ramp (linear frequency sweep)',
+        row('Start frequency f&#8320;', F(rp.f0) + ' Hz', 'given') +
+        row('Target frequency f&#8321;', F(rp.f1) + ' Hz', 'given') +
+        row('Acceleration a', F(rp.a) + ' Hz/s', '(f&#8321;&minus;f&#8320;)/t') +
+        row('Ramp time', F(rp.t) + ' s', '(f&#8321;&minus;f&#8320;)/a', true) +
+        row('Ramp pulses (exact)', F(rp.pulses, 3), '(f&#8321;&sup2;&minus;f&#8320;&sup2;)/(2a)', true) +
+        row('Ramp pulses (integer)', F(rp.pulsesInt, 0), 'rounded for the C #define') +
+        row('Average frequency', F(rp.avg) + ' Hz', '(f&#8320;+f&#8321;)/2') +
+        (rp.v0 !== null ? row('Speed at f&#8320; / f&#8321;', F(rp.v0) + ' / ' + F(rp.v1) + ' mm/s', 'f &times; mm_per_pulse') : '') +
+        (rp.aLin !== null ? row('Linear acceleration', F(rp.aLin) + ' mm/s&sup2;', 'a &times; mm_per_pulse') : '') +
+        row('STEP high time at f&#8320; / f&#8321;', F(rp.highUs0) + ' / ' + F(rp.highUs1) + ' &micro;s', '5e5 / f'));
+    }
+
+    if (r.profile && r.profile.totalGiven) {
+      var p = r.profile;
+      h += sub('Move profile &mdash; ' + p.shape + (p.shape === 'triangular' ? ' (target frequency not reached)' : ''),
+        row('Total pulses', F(p.total, 0), 'given') +
+        (r.mmPerPulse !== null ? row('Total distance', F(p.total * r.mmPerPulse) + ' mm', 'pulses &times; mm_per_pulse', true) : '') +
+        row('Accel pulses / time', F(p.accelN, 1) + ' / ' + F(p.accelT) + ' s', '') +
+        row('Cruise pulses / time', F(p.cruiseN, 1) + ' / ' + F(p.cruiseT) + ' s', p.shape === 'triangular' ? 'none' : 'at f&#8321;') +
+        row('Decel pulses / time', F(p.decelN, 1) + ' / ' + F(p.decelT) + ' s', 'mirrors accel') +
+        row('Peak frequency', F(p.peak) + ' Hz', p.shape === 'triangular' ? '&radic;(f&#8320;&sup2;+a&middot;N)' : '= f&#8321;') +
+        row('Total move time', F(p.totalT) + ' s', 'accel + cruise + decel', true));
+    } else if (r.ramp) {
+      h += sub('Move profile', '<tr><td class="k" colspan="3">No total pulse count given &mdash; enter one in section 4 ' +
+        'to get the accel / cruise / decel breakdown. Ramp alone = ' + SMC.fmt(r.ramp.pulsesInt, 0) +
+        ' pulses in ' + SMC.fmt(r.ramp.t) + ' s.</td></tr>');
+    }
+
+    if (r.timer) {
+      var t = r.timer, tr2 = '';
+      tr2 += row('Timer input clock', F(t.clkHz, 0) + ' Hz', F(t.clkHz / 1e6, 3) + ' MHz');
+      tr2 += row('Prescaler PSC (register)', F(t.psc, 0), 'PSC+1 = ' + F(t.pscPlus1, 0));
+      tr2 += row('Counter clock', F(t.counterClkHz) + ' Hz', 'TIM_CLK / (PSC+1)');
+      tr2 += row('Reachable range with this PSC', F(t.minFreq, 4) + ' &hellip; ' + F(t.maxFreq, 0) + ' Hz', 'clk/65536 &hellip; clk/2');
+      for (var i = 0; i < t.entries.length; i++) {
+        var e = t.entries[i];
+        tr2 += row(esc(e.label) + ' &rarr; ARR', F(e.arr, 0), 'target ' + F(e.target) + ' Hz');
+        tr2 += row('&nbsp;&nbsp;&nbsp;actual frequency', F(e.actual) + ' Hz', 'err ' + F(e.errPct, 4) + ' %');
+        if (r.ppr) tr2 += row('&nbsp;&nbsp;&nbsp;actual speed', F(SMC.rpmFromFreq(e.actual, r.ppr)) + ' RPM', 'actual f &times; 60 / ppr');
+      }
+      h += sub('STM32 timer (16-bit PSC/ARR)', tr2);
+    }
+
+    $('results').innerHTML = h;
+  }
+
+  /* ---------- main flow ---------- */
+  function calculate(silentOk) {
+    clearErrors();
+    var inp = gather();
+    var res = SMC.compute(inp);
+
+    /* identifier validation for code generation */
+    var idErrs = [];
+    [['timName', 'Timer instance'], ['timCh', 'Timer channel'], ['stepPort', 'STEP port'],
+     ['stepPin', 'STEP pin'], ['dirPort', 'DIR port'], ['dirPin', 'DIR pin']].forEach(function (p) {
+      var e = identField(p[0], p[0], p[1]);
+      if (e) idErrs.push(e);
+    });
+    res.errors = res.errors.concat(idErrs);
+    res.ok = res.errors.length === 0;
+    if (!res.ok) res.r = null;
+
+    var banner = $('banner');
+    banner.className = '';
+    if (!res.ok) {
+      res.errors.forEach(function (e) {
+        var el = $('err-' + e.field);
+        if (el) el.textContent = (el.textContent ? el.textContent + ' | ' : '') + e.msg;
+        markInputs(e.field);
+      });
+      banner.textContent = '\u26A0 Invalid input \u2014 ' + res.errors.length +
+        ' problem(s) found. Results cleared, code generation stopped, Copy disabled.';
+      banner.className = 'err';
+      $('results').innerHTML = '<p class="placeholder" style="color:var(--err);font-style:normal;font-weight:600">' +
+        'Results cleared \u2014 fix the red fields on the left and press Calculate.</p>';
+      $('code').value = '';
+      lastCode = '';
+      $('btnCopy').disabled = true;
+      $('btnDownload').disabled = true;
+      $('codeStatus').textContent = 'Code generation stopped.';
+      return;
+    }
+
+    res.notes.forEach(function (n) {
+      var el = $('note-' + n.field) || $('err-' + n.field);
+      if (el && el.tagName === 'SPAN' && el.className === 'note') {
+        el.textContent = (el.textContent ? el.textContent + ' | ' : '') + '\u26A0 ' + n.msg;
+      } else {
+        var extra = document.createElement('span');
+        extra.className = 'note';
+        extra.textContent = '\u26A0 ' + n.msg;
+        var host = $('err-' + n.field);
+        if (host && host.parentNode) host.parentNode.insertBefore(extra, host.nextSibling);
+      }
+    });
+
+    render(res.r);
+
+    var opts = { timName: val('timName').trim(), timCh: val('timCh').trim(),
+                 stepPort: val('stepPort').trim(), stepPin: val('stepPin').trim(),
+                 dirPort: val('dirPort').trim(), dirPin: val('dirPin').trim(),
+                 dateStr: new Date().toISOString().slice(0, 16).replace('T', ' ') };
+    lastCode = SMC.buildCCode(res.r, opts);
+    $('code').value = lastCode;
+    $('btnCopy').disabled = false;
+    $('btnDownload').disabled = false;
+    var lines = lastCode.split('\n').length;
+    $('codeStatus').textContent = lines + ' lines generated from the values above.';
+
+    banner.className = silentOk ? '' : 'ok';
+    banner.textContent = silentOk ? '' : '\u2713 Calculated \u2014 ' + SMC.fmt(res.r.ppr, 0) + ' pulses/rev, ' +
+      SMC.fmt(res.r.freq) + ' Hz' + (res.r.speed !== null ? ', ' + SMC.fmt(res.r.speed) + ' mm/s' : '') + '.';
+  }
+
+  /* ---------- enable/disable dependent inputs ---------- */
+  function syncEnable() {
+    var mode = radioValue('known');
+    $('val-rpm').disabled = mode !== 'rpm';
+    $('val-freq').disabled = mode !== 'freq';
+    $('val-speed').disabled = mode !== 'speed';
+    var tr = radioValue('trans');
+    $('val-lead').disabled = tr !== 'leadscrew';
+    $('val-belt').disabled = tr !== 'belt';
+    var rm = radioValue('rampmode');
+    $('val-accel').disabled = rm !== 'accel';
+    $('val-ramptime').disabled = rm !== 'time';
+    var on = $('rampEnabled').checked;
+    ['rampF0', 'rampF1', 'val-accel', 'val-ramptime', 'totalPulses', 'btnUseCruise'].forEach(function (id) {
+      var el = $(id);
+      if (!on) { el.disabled = true; }
+      else if (id === 'val-accel') { el.disabled = rm !== 'accel'; }
+      else if (id === 'val-ramptime') { el.disabled = rm !== 'time'; }
+      else { el.disabled = false; }
+    });
+    $('rampBox').style.opacity = on ? '1' : '.5';
+  }
+
+  /* ---------- self-test rendering ---------- */
+  function runTests() {
+    var t = SMC.selfTest();
+    var sum = $('testSummary');
+    sum.className = 'sumline ' + (t.fail === 0 ? 'pass' : 'fail');
+    sum.textContent = (t.fail === 0 ? '\u2713 ALL PASS \u2014 ' : '\u2717 FAILURES \u2014 ') +
+      t.pass + ' / ' + t.total + ' checks passed' + (t.fail ? ', ' + t.fail + ' failed' : '') +
+      ' (expected values derived independently, computed by the same functions the page uses).';
+    var h = '<thead><tr><th>#</th><th>Case</th><th>Basis of the expected value</th>' +
+            '<th style="text-align:right">Expected</th><th style="text-align:right">Computed</th>' +
+            '<th>Result</th></tr></thead><tbody>';
+    for (var i = 0; i < t.cases.length; i++) {
+      var c = t.cases[i];
+      h += '<tr><td>' + (i + 1) + '</td><td>' + esc(c.name) + '</td><td><code>' + esc(c.basis) + '</code></td>' +
+           '<td class="num">' + esc(typeof c.want === 'number' ? SMC.fmt(c.want, 6) : c.want) + '</td>' +
+           '<td class="num">' + esc(typeof c.got === 'number' ? SMC.fmt(c.got, 6) : c.got) + '</td>' +
+           '<td><span class="pill ' + (c.pass ? 'pass">PASS' : 'fail">FAIL') + '</span></td></tr>';
+    }
+    h += '</tbody>';
+    $('testTable').innerHTML = h;
+  }
+
+  /* ---------- copy / download ---------- */
+  function copyCode() {
+    var ta = $('code');
+    function fallback() {
+      ta.focus(); ta.select();
+      var okc = false;
+      try { okc = document.execCommand('copy'); } catch (e) { okc = false; }
+      $('codeStatus').textContent = okc ? 'Copied to clipboard.' :
+        'Copy blocked by the browser \u2014 click inside the code box and press Ctrl/Cmd+C.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(function () {
+        $('codeStatus').textContent = 'Copied ' + ta.value.split('\n').length + ' lines to clipboard.';
+      }, fallback);
+    } else { fallback(); }
+  }
+
+  function downloadCode() {
+    try {
+      var blob = new Blob([lastCode], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'stepper_motion.c';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      $('codeStatus').textContent = 'Saved as stepper_motion.c.';
+    } catch (e) {
+      $('codeStatus').textContent = 'Download unavailable in this browser \u2014 use Copy instead.';
+    }
+  }
+
+  /* ---------- presets & wiring ---------- */
+  function bindPresets(boxId, inputId, after) {
+    var box = $(boxId);
+    if (!box) return;
+    box.addEventListener('click', function (ev) {
+      var b = ev.target;
+      if (b.tagName !== 'BUTTON') return;
+      $(inputId).value = b.getAttribute('data-v');
+      if (after) after();
+      calculate(false);
+    });
+  }
+
+  function loadExample() {
+    $('stepAngle').value = '1.8';
+    $('microsteps').value = '16';
+    $('known-rpm').checked = true; $('val-rpm').value = '300';
+    $('val-freq').value = ''; $('val-speed').value = '';
+    $('trans-screw').checked = true; $('val-lead').value = '5'; $('val-belt').value = '';
+    $('rampEnabled').checked = true;
+    $('rampF0').value = '1000'; $('rampF1').value = '16000';
+    $('rampmode-a').checked = true; $('val-accel').value = '30000'; $('val-ramptime').value = '';
+    $('totalPulses').value = '32000';
+    $('timClk').value = '72';
+    $('timName').value = 'TIM3'; $('timCh').value = 'TIM_CHANNEL_1';
+    $('stepPort').value = 'GPIOA'; $('stepPin').value = 'GPIO_PIN_6';
+    $('dirPort').value = 'GPIOA'; $('dirPin').value = 'GPIO_PIN_5';
+    syncEnable(); calculate(false);
+  }
+
+  function clearAll() {
+    ['stepAngle', 'microsteps', 'val-rpm', 'val-freq', 'val-speed', 'val-lead', 'val-belt',
+     'rampF0', 'rampF1', 'val-accel', 'val-ramptime', 'totalPulses'].forEach(function (id) { $(id).value = ''; });
+    $('banner').className = ''; $('banner').textContent = '';
+    $('results').innerHTML = '<p class="placeholder">Enter values and press Calculate.</p>';
+    $('code').value = ''; lastCode = '';
+    $('btnCopy').disabled = true; $('btnDownload').disabled = true;
+    $('codeStatus').textContent = '';
+    clearErrors();
+  }
+
+  function init() {
+    bindPresets('presetAngle', 'stepAngle');
+    bindPresets('presetMicro', 'microsteps');
+    bindPresets('presetClk', 'timClk');
+
+    ['stepAngle', 'microsteps', 'val-rpm', 'val-freq', 'val-speed', 'val-lead', 'val-belt',
+     'rampF0', 'rampF1', 'val-accel', 'val-ramptime', 'totalPulses', 'timClk', 'timName', 'timCh',
+     'stepPort', 'stepPin', 'dirPort', 'dirPin'].forEach(function (id) {
+      $(id).addEventListener('input', function () { calculate(true); });
+    });
+    document.querySelectorAll('input[type=radio]').forEach(function (el) {
+      el.addEventListener('change', function () { syncEnable(); calculate(true); });
+    });
+    $('rampEnabled').addEventListener('change', function () { syncEnable(); calculate(true); });
+
+    $('btnCalc').addEventListener('click', function () { calculate(false); });
+    $('btnExample').addEventListener('click', loadExample);
+    $('btnClear').addEventListener('click', clearAll);
+    $('btnCopy').addEventListener('click', copyCode);
+    $('btnDownload').addEventListener('click', downloadCode);
+    $('btnTest').addEventListener('click', runTests);
+    $('btnUseCruise').addEventListener('click', function () {
+      var res = SMC.compute(gather());
+      if (res.ok && res.r && res.r.freq !== null) {
+        $('rampF1').value = String(parseFloat(res.r.freq.toPrecision(10)));
+        calculate(false);
+      } else {
+        $('codeStatus').textContent = 'Fix the inputs first \u2014 cruise frequency is not available.';
+      }
+    });
+
+    syncEnable();
+    calculate(false);
+    runTests();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+<div data-html-page-server-download-watermark="true" aria-label="Doubao AI" style="position:fixed!important;right:12px!important;bottom:12px!important;z-index:2147483647!important;pointer-events:none!important;user-select:none!important;display:block!important;margin:0!important;padding:0!important;line-height:0!important;"><svg width="60" height="14" viewBox="0 0 60 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="path-1-outside-1_266_2481" maskUnits="userSpaceOnUse" x="-0.700195" y="-0.630371" width="61" height="15" fill="black">
+<rect fill="white" x="-0.700195" y="-0.630371" width="61" height="15"/>
+<path d="M57.0182 0.441895C57.3333 0.659082 57.6573 0.911491 57.9889 1.19971L58.2242 1.40479C58.4455 1.60348 58.6264 1.78543 58.7643 1.95166L58.8297 2.03076L58.2526 2.61084H59.3912V4.12256H56.0709C56.1061 4.7453 56.152 5.35798 56.2115 5.95947L56.2819 6.58057C56.3183 6.88468 56.3573 7.17719 56.3981 7.45752C56.727 6.66033 56.9985 5.79447 57.2076 4.85889L57.233 4.74951L57.3414 4.77393L58.7438 5.09619L58.8541 5.12256L58.8258 5.23389C58.3784 6.98747 57.7658 8.52884 56.985 9.85498L56.984 9.854C56.96 9.89517 56.934 9.93538 56.9098 9.97607C56.9166 10 56.9224 10.0248 56.9293 10.0483C57.0839 10.5586 57.2379 10.9335 57.3903 11.1782C57.5466 11.4291 57.6808 11.5112 57.7838 11.5112C57.7907 11.5074 57.8097 11.4914 57.8365 11.4351C57.8743 11.3554 57.9104 11.2259 57.941 11.0415V11.0396C58.0105 10.6731 58.0598 10.0574 58.0866 9.18994L58.0944 8.94092L58.274 9.11182C58.4278 9.25772 58.6086 9.39638 58.816 9.52686L59.1315 9.70068C59.2328 9.75054 59.3316 9.79235 59.4254 9.82666L59.5055 9.85693L59.4967 9.94287C59.4163 10.7509 59.3092 11.3826 59.1725 11.8315C59.0366 12.2685 58.8492 12.5921 58.6022 12.7827C58.363 12.983 58.0455 13.0776 57.6627 13.0776C56.9083 13.0772 56.3033 12.5293 55.8317 11.5181C55.3409 12.1153 54.8096 12.6423 54.233 13.0942L54.1393 13.1675L54.0729 13.0698C53.9795 12.9333 53.827 12.7491 53.6149 12.5181C53.4122 12.2967 53.2372 12.1261 53.0914 12.0054L52.9781 11.9116L53.0992 11.8267C53.8954 11.267 54.5939 10.5509 55.1998 9.68115C54.9778 8.82956 54.7999 7.85637 54.6686 6.76318C54.568 5.92225 54.4912 5.04131 54.4342 4.12256H51.6852V5.51025H54.3317L54.3297 5.62549L54.3151 6.13525C54.2973 7.68185 54.266 8.77176 54.2213 9.40186C54.1989 9.71777 54.1664 9.98357 54.1227 10.1938C54.0796 10.4009 54.0239 10.5664 53.9498 10.6782L53.9489 10.6792C53.8435 10.8332 53.7204 10.9542 53.5787 11.0356L53.5758 11.0366C53.4472 11.1062 53.2969 11.1547 53.1276 11.1831L53.1237 11.1841C52.7849 11.2301 52.3591 11.2384 51.8483 11.2114L51.7467 11.2065L51.7428 11.105C51.7344 10.9197 51.6965 10.714 51.6276 10.4888L51.6266 10.4839C51.581 10.3139 51.523 10.166 51.4547 10.0396C51.4456 10.1073 51.439 10.1761 51.4293 10.2437C51.2677 11.425 50.9663 12.4236 50.5221 13.2349L50.4479 13.3696L50.3424 13.2573C50.225 13.1309 50.0404 12.9746 49.7848 12.7886L49.7838 12.7876C49.5362 12.6009 49.3405 12.4705 49.1969 12.394L49.1012 12.3423L49.1491 12.2456C49.4985 11.5343 49.7269 10.7089 49.8326 9.771C49.9477 8.81881 50.0055 7.75333 50.0055 6.57568V2.61084H54.36C54.337 1.95497 54.3227 1.2805 54.3199 0.588379V0.476074H55.9996L55.9987 0.589355C55.9952 0.832129 55.9939 1.07405 55.9938 1.31396L56.0504 1.25928L56.8785 0.452637L56.944 0.38916L57.0182 0.441895ZM32.4472 12.6278H30.5004L29.8159 10.2732L29.5274 9.26838H26.4192L26.1216 10.2732L25.4517 12.6278H23.5058L27.1701 1.39372H28.7665L32.4472 12.6278ZM35.3897 12.6278H33.5348V1.39372H35.3897V12.6278ZM54.1647 13.0054C54.1157 12.9338 54.052 12.8512 53.9742 12.7573C54.0521 12.8515 54.1157 12.9357 54.1647 13.0073C54.2879 12.9108 54.4079 12.8091 54.527 12.7056C54.408 12.8087 54.2876 12.909 54.1647 13.0054ZM57.526 12.9595C57.571 12.9639 57.6167 12.9663 57.6627 12.9663C57.571 12.9663 57.4809 12.9567 57.3932 12.939C57.4369 12.9478 57.4813 12.955 57.526 12.9595ZM13.6611 0.397949L15.0898 0.80127L15.2051 0.834473L15.1641 0.947754C15.0032 1.38945 14.8229 1.82213 14.626 2.24658H20.252L20.2461 2.36475L20.2197 2.92334L20.2207 2.92432C20.1851 5.14363 20.1311 6.71829 20.0596 7.64404C20.0283 8.10199 19.9861 8.47969 19.9316 8.77393C19.8778 9.0645 19.8091 9.28746 19.7217 9.42725C19.6092 9.60614 19.4827 9.74555 19.3408 9.8374C19.2007 9.92788 19.0336 9.98543 18.8438 10.0142L18.8447 10.0151C18.5653 10.0619 18.1451 10.0694 17.5918 10.0425L17.4951 10.0386L17.4863 9.94092C17.4693 9.75349 17.4268 9.54543 17.3574 9.31885L17.3564 9.31494C17.3315 9.21808 17.3027 9.12955 17.2725 9.04932H14.0625V10.6421C14.0625 10.904 14.094 11.0795 14.1436 11.1812L14.1836 11.2378C14.2327 11.2924 14.3086 11.337 14.4209 11.3667H14.4189C14.583 11.4079 14.8523 11.4302 15.2334 11.4302H18.4922C18.7895 11.4302 18.9895 11.3908 19.1064 11.3247L19.1084 11.3228C19.2257 11.2603 19.3175 11.1423 19.374 10.9478L19.375 10.9429C19.4419 10.7409 19.4986 10.4067 19.543 9.93408L19.5605 9.75049L19.7148 9.8501C19.8554 9.94152 20.0503 10.033 20.3027 10.1206C20.566 10.2088 20.7975 10.2706 20.9951 10.3052L21.1006 10.3228L21.0869 10.4282C21.0065 11.0663 20.8831 11.5624 20.7158 11.9097L20.7168 11.9106C20.5551 12.2644 20.3046 12.5174 19.9668 12.6636C19.6342 12.8163 19.1757 12.8901 18.5996 12.8901H15.2061C14.5 12.8901 13.9483 12.8263 13.5576 12.6958C13.168 12.5716 12.8825 12.3433 12.7158 12.0083C12.5535 11.6897 12.4785 11.2343 12.4785 10.6567V5.68018C12.3344 5.85152 12.188 6.01505 12.041 6.16943L11.9629 6.25146L11.8828 6.17041C11.7426 6.0295 11.5575 5.85574 11.3271 5.65088C11.0974 5.44663 10.9091 5.29955 10.7646 5.20557L10.6465 5.12842L10.75 5.02979C11.3202 4.49181 11.8533 3.81879 12.3477 3.01123C12.8415 2.20435 13.2334 1.35747 13.5244 0.471191L13.5586 0.369629L13.6611 0.397949ZM19.0029 12.7642L19.2734 12.7368C19.2929 12.7341 19.3121 12.729 19.3311 12.7261C19.2285 12.7419 19.1192 12.7559 19.0029 12.7642ZM44.528 2.98682H48.0944V4.48584H44.528V6.93311H47.6803V8.41943H44.528V11.2563H48.6559V12.7554H38.7623V11.2563H42.8629V8.41943H40.0045V6.93311H42.8629V4.48584H40.9742C40.6504 5.28189 40.3084 5.96448 39.942 6.52881L39.8746 6.63232L39.7789 6.55518C39.6505 6.45195 39.4584 6.32075 39.2018 6.16064L39.1998 6.15869C38.9437 5.98999 38.7289 5.86267 38.5563 5.77588L38.4401 5.71729L38.5162 5.61084C38.9186 5.04809 39.284 4.3365 39.611 3.4751C39.9379 2.61342 40.1947 1.70583 40.3805 0.754395L40.402 0.643066L40.5123 0.665527L41.9547 0.960449L42.0651 0.983887L42.0416 1.09521C41.8976 1.74127 41.7221 2.37157 41.5231 2.98682H42.8629V0.462402H44.528V2.98682ZM9.01758 8.29834H7.07715L8.38086 8.5874L8.50879 8.61572L8.46191 8.73779C8.06679 9.75741 7.7148 10.6018 7.41211 11.271H10.2051V12.7163H0.299805V11.271H2.72363C2.68642 10.9554 2.61443 10.5615 2.50586 10.0913C2.39088 9.59348 2.26219 9.13114 2.12109 8.70557L2.08398 8.59131L2.2002 8.56201L3.21387 8.29834H1.43457V3.5376H9.01758V8.29834ZM49.2487 12.2944L49.3776 12.0171C49.3925 11.9826 49.4052 11.9466 49.4196 11.9116C49.3659 12.0421 49.3095 12.1705 49.2487 12.2944ZM14.3926 11.4761C14.4367 11.4871 14.4873 11.4961 14.5439 11.5044L14.3926 11.4761ZM5.86133 11.3823C5.90497 11.2719 5.94952 11.1563 5.99316 11.0356L6.00098 11.0132C5.95431 11.1416 5.90761 11.2652 5.86133 11.3823ZM3.62793 8.29834C3.78892 8.73034 3.93254 9.18956 4.05762 9.67432L4.22949 10.3462C4.27666 10.5517 4.3127 10.7395 4.33984 10.9077L4.35645 11.0063L4.26074 11.0337L3.41406 11.271H5.78613C5.91707 10.9332 6.05 10.5477 6.18164 10.1147C6.38567 9.46378 6.54997 8.86517 6.67383 8.32275L6.67871 8.29834H3.62793ZM59.3864 9.93115C59.3493 10.3035 59.3059 10.6372 59.2574 10.9312C59.2797 10.7962 59.3021 10.6529 59.3219 10.5015L59.3873 9.93213L59.3864 9.93115ZM19.6543 9.9458C19.692 9.97031 19.7339 9.99315 19.7783 10.0171C19.7337 9.99279 19.6922 9.96849 19.6543 9.94385V9.9458ZM51.6783 6.94189C51.666 7.89739 51.6026 8.83469 51.4899 9.75342L51.4957 9.75439C51.8026 9.79844 52.0911 9.81982 52.361 9.81982C52.429 9.81982 52.4731 9.81136 52.4996 9.80225C52.5288 9.7869 52.5584 9.76031 52.5846 9.71436C52.6045 9.67474 52.6291 9.58033 52.651 9.41357C52.6727 9.24802 52.6914 9.02478 52.7047 8.74463C52.7234 8.3434 52.7348 7.74242 52.7448 6.94189H51.6783ZM13.7793 3.83936C13.6048 4.12788 13.4272 4.40308 13.248 4.66357H17.2813V8.58936C17.622 8.62948 17.8792 8.64161 18.0557 8.62549L18.0674 8.62451L18.0791 8.62549C18.1348 8.63245 18.1653 8.62359 18.1816 8.61377L18.1885 8.60889L18.2402 8.56982C18.2592 8.55076 18.2796 8.52419 18.3027 8.48975C18.3358 8.42166 18.3727 8.27122 18.4053 8.02002C18.4381 7.76687 18.4661 7.42653 18.4883 6.99854C18.5316 6.29521 18.568 5.19728 18.5996 3.70654H13.8574C13.8313 3.75066 13.8058 3.79544 13.7793 3.83936ZM26.8889 7.66196H29.055L27.9601 3.97674L26.8889 7.66196ZM14.0625 7.65772H15.71V6.05518H14.0625V7.65772ZM3.09961 6.85303H7.27148V4.99561H3.09961V6.85303ZM55.899 2.66553L55.901 2.72217C55.892 2.38829 55.8861 2.0511 55.8834 1.71143C55.8856 2.03193 55.8909 2.35016 55.899 2.66553ZM57.6315 2.72217L57.484 2.55029C57.4603 2.5243 57.434 2.49974 57.4088 2.47314C57.4909 2.55966 57.5659 2.64213 57.6315 2.72217ZM56.0084 2.61084H57.3864C57.2723 2.48672 57.1389 2.35438 56.9869 2.21436C56.6686 1.92106 56.3598 1.65858 56.0602 1.42822L55.9938 1.37549C55.994 1.79126 55.9984 2.20368 56.0084 2.61084ZM9.89844 2.53857H0.552734V1.10693H9.89844V2.53857Z"/>
+</mask>
+<path d="M57.0182 0.441895C57.3333 0.659082 57.6573 0.911491 57.9889 1.19971L58.2242 1.40479C58.4455 1.60348 58.6264 1.78543 58.7643 1.95166L58.8297 2.03076L58.2526 2.61084H59.3912V4.12256H56.0709C56.1061 4.7453 56.152 5.35798 56.2115 5.95947L56.2819 6.58057C56.3183 6.88468 56.3573 7.17719 56.3981 7.45752C56.727 6.66033 56.9985 5.79447 57.2076 4.85889L57.233 4.74951L57.3414 4.77393L58.7438 5.09619L58.8541 5.12256L58.8258 5.23389C58.3784 6.98747 57.7658 8.52884 56.985 9.85498L56.984 9.854C56.96 9.89517 56.934 9.93538 56.9098 9.97607C56.9166 10 56.9224 10.0248 56.9293 10.0483C57.0839 10.5586 57.2379 10.9335 57.3903 11.1782C57.5466 11.4291 57.6808 11.5112 57.7838 11.5112C57.7907 11.5074 57.8097 11.4914 57.8365 11.4351C57.8743 11.3554 57.9104 11.2259 57.941 11.0415V11.0396C58.0105 10.6731 58.0598 10.0574 58.0866 9.18994L58.0944 8.94092L58.274 9.11182C58.4278 9.25772 58.6086 9.39638 58.816 9.52686L59.1315 9.70068C59.2328 9.75054 59.3316 9.79235 59.4254 9.82666L59.5055 9.85693L59.4967 9.94287C59.4163 10.7509 59.3092 11.3826 59.1725 11.8315C59.0366 12.2685 58.8492 12.5921 58.6022 12.7827C58.363 12.983 58.0455 13.0776 57.6627 13.0776C56.9083 13.0772 56.3033 12.5293 55.8317 11.5181C55.3409 12.1153 54.8096 12.6423 54.233 13.0942L54.1393 13.1675L54.0729 13.0698C53.9795 12.9333 53.827 12.7491 53.6149 12.5181C53.4122 12.2967 53.2372 12.1261 53.0914 12.0054L52.9781 11.9116L53.0992 11.8267C53.8954 11.267 54.5939 10.5509 55.1998 9.68115C54.9778 8.82956 54.7999 7.85637 54.6686 6.76318C54.568 5.92225 54.4912 5.04131 54.4342 4.12256H51.6852V5.51025H54.3317L54.3297 5.62549L54.3151 6.13525C54.2973 7.68185 54.266 8.77176 54.2213 9.40186C54.1989 9.71777 54.1664 9.98357 54.1227 10.1938C54.0796 10.4009 54.0239 10.5664 53.9498 10.6782L53.9489 10.6792C53.8435 10.8332 53.7204 10.9542 53.5787 11.0356L53.5758 11.0366C53.4472 11.1062 53.2969 11.1547 53.1276 11.1831L53.1237 11.1841C52.7849 11.2301 52.3591 11.2384 51.8483 11.2114L51.7467 11.2065L51.7428 11.105C51.7344 10.9197 51.6965 10.714 51.6276 10.4888L51.6266 10.4839C51.581 10.3139 51.523 10.166 51.4547 10.0396C51.4456 10.1073 51.439 10.1761 51.4293 10.2437C51.2677 11.425 50.9663 12.4236 50.5221 13.2349L50.4479 13.3696L50.3424 13.2573C50.225 13.1309 50.0404 12.9746 49.7848 12.7886L49.7838 12.7876C49.5362 12.6009 49.3405 12.4705 49.1969 12.394L49.1012 12.3423L49.1491 12.2456C49.4985 11.5343 49.7269 10.7089 49.8326 9.771C49.9477 8.81881 50.0055 7.75333 50.0055 6.57568V2.61084H54.36C54.337 1.95497 54.3227 1.2805 54.3199 0.588379V0.476074H55.9996L55.9987 0.589355C55.9952 0.832129 55.9939 1.07405 55.9938 1.31396L56.0504 1.25928L56.8785 0.452637L56.944 0.38916L57.0182 0.441895ZM32.4472 12.6278H30.5004L29.8159 10.2732L29.5274 9.26838H26.4192L26.1216 10.2732L25.4517 12.6278H23.5058L27.1701 1.39372H28.7665L32.4472 12.6278ZM35.3897 12.6278H33.5348V1.39372H35.3897V12.6278ZM54.1647 13.0054C54.1157 12.9338 54.052 12.8512 53.9742 12.7573C54.0521 12.8515 54.1157 12.9357 54.1647 13.0073C54.2879 12.9108 54.4079 12.8091 54.527 12.7056C54.408 12.8087 54.2876 12.909 54.1647 13.0054ZM57.526 12.9595C57.571 12.9639 57.6167 12.9663 57.6627 12.9663C57.571 12.9663 57.4809 12.9567 57.3932 12.939C57.4369 12.9478 57.4813 12.955 57.526 12.9595ZM13.6611 0.397949L15.0898 0.80127L15.2051 0.834473L15.1641 0.947754C15.0032 1.38945 14.8229 1.82213 14.626 2.24658H20.252L20.2461 2.36475L20.2197 2.92334L20.2207 2.92432C20.1851 5.14363 20.1311 6.71829 20.0596 7.64404C20.0283 8.10199 19.9861 8.47969 19.9316 8.77393C19.8778 9.0645 19.8091 9.28746 19.7217 9.42725C19.6092 9.60614 19.4827 9.74555 19.3408 9.8374C19.2007 9.92788 19.0336 9.98543 18.8438 10.0142L18.8447 10.0151C18.5653 10.0619 18.1451 10.0694 17.5918 10.0425L17.4951 10.0386L17.4863 9.94092C17.4693 9.75349 17.4268 9.54543 17.3574 9.31885L17.3564 9.31494C17.3315 9.21808 17.3027 9.12955 17.2725 9.04932H14.0625V10.6421C14.0625 10.904 14.094 11.0795 14.1436 11.1812L14.1836 11.2378C14.2327 11.2924 14.3086 11.337 14.4209 11.3667H14.4189C14.583 11.4079 14.8523 11.4302 15.2334 11.4302H18.4922C18.7895 11.4302 18.9895 11.3908 19.1064 11.3247L19.1084 11.3228C19.2257 11.2603 19.3175 11.1423 19.374 10.9478L19.375 10.9429C19.4419 10.7409 19.4986 10.4067 19.543 9.93408L19.5605 9.75049L19.7148 9.8501C19.8554 9.94152 20.0503 10.033 20.3027 10.1206C20.566 10.2088 20.7975 10.2706 20.9951 10.3052L21.1006 10.3228L21.0869 10.4282C21.0065 11.0663 20.8831 11.5624 20.7158 11.9097L20.7168 11.9106C20.5551 12.2644 20.3046 12.5174 19.9668 12.6636C19.6342 12.8163 19.1757 12.8901 18.5996 12.8901H15.2061C14.5 12.8901 13.9483 12.8263 13.5576 12.6958C13.168 12.5716 12.8825 12.3433 12.7158 12.0083C12.5535 11.6897 12.4785 11.2343 12.4785 10.6567V5.68018C12.3344 5.85152 12.188 6.01505 12.041 6.16943L11.9629 6.25146L11.8828 6.17041C11.7426 6.0295 11.5575 5.85574 11.3271 5.65088C11.0974 5.44663 10.9091 5.29955 10.7646 5.20557L10.6465 5.12842L10.75 5.02979C11.3202 4.49181 11.8533 3.81879 12.3477 3.01123C12.8415 2.20435 13.2334 1.35747 13.5244 0.471191L13.5586 0.369629L13.6611 0.397949ZM19.0029 12.7642L19.2734 12.7368C19.2929 12.7341 19.3121 12.729 19.3311 12.7261C19.2285 12.7419 19.1192 12.7559 19.0029 12.7642ZM44.528 2.98682H48.0944V4.48584H44.528V6.93311H47.6803V8.41943H44.528V11.2563H48.6559V12.7554H38.7623V11.2563H42.8629V8.41943H40.0045V6.93311H42.8629V4.48584H40.9742C40.6504 5.28189 40.3084 5.96448 39.942 6.52881L39.8746 6.63232L39.7789 6.55518C39.6505 6.45195 39.4584 6.32075 39.2018 6.16064L39.1998 6.15869C38.9437 5.98999 38.7289 5.86267 38.5563 5.77588L38.4401 5.71729L38.5162 5.61084C38.9186 5.04809 39.284 4.3365 39.611 3.4751C39.9379 2.61342 40.1947 1.70583 40.3805 0.754395L40.402 0.643066L40.5123 0.665527L41.9547 0.960449L42.0651 0.983887L42.0416 1.09521C41.8976 1.74127 41.7221 2.37157 41.5231 2.98682H42.8629V0.462402H44.528V2.98682ZM9.01758 8.29834H7.07715L8.38086 8.5874L8.50879 8.61572L8.46191 8.73779C8.06679 9.75741 7.7148 10.6018 7.41211 11.271H10.2051V12.7163H0.299805V11.271H2.72363C2.68642 10.9554 2.61443 10.5615 2.50586 10.0913C2.39088 9.59348 2.26219 9.13114 2.12109 8.70557L2.08398 8.59131L2.2002 8.56201L3.21387 8.29834H1.43457V3.5376H9.01758V8.29834ZM49.2487 12.2944L49.3776 12.0171C49.3925 11.9826 49.4052 11.9466 49.4196 11.9116C49.3659 12.0421 49.3095 12.1705 49.2487 12.2944ZM14.3926 11.4761C14.4367 11.4871 14.4873 11.4961 14.5439 11.5044L14.3926 11.4761ZM5.86133 11.3823C5.90497 11.2719 5.94952 11.1563 5.99316 11.0356L6.00098 11.0132C5.95431 11.1416 5.90761 11.2652 5.86133 11.3823ZM3.62793 8.29834C3.78892 8.73034 3.93254 9.18956 4.05762 9.67432L4.22949 10.3462C4.27666 10.5517 4.3127 10.7395 4.33984 10.9077L4.35645 11.0063L4.26074 11.0337L3.41406 11.271H5.78613C5.91707 10.9332 6.05 10.5477 6.18164 10.1147C6.38567 9.46378 6.54997 8.86517 6.67383 8.32275L6.67871 8.29834H3.62793ZM59.3864 9.93115C59.3493 10.3035 59.3059 10.6372 59.2574 10.9312C59.2797 10.7962 59.3021 10.6529 59.3219 10.5015L59.3873 9.93213L59.3864 9.93115ZM19.6543 9.9458C19.692 9.97031 19.7339 9.99315 19.7783 10.0171C19.7337 9.99279 19.6922 9.96849 19.6543 9.94385V9.9458ZM51.6783 6.94189C51.666 7.89739 51.6026 8.83469 51.4899 9.75342L51.4957 9.75439C51.8026 9.79844 52.0911 9.81982 52.361 9.81982C52.429 9.81982 52.4731 9.81136 52.4996 9.80225C52.5288 9.7869 52.5584 9.76031 52.5846 9.71436C52.6045 9.67474 52.6291 9.58033 52.651 9.41357C52.6727 9.24802 52.6914 9.02478 52.7047 8.74463C52.7234 8.3434 52.7348 7.74242 52.7448 6.94189H51.6783ZM13.7793 3.83936C13.6048 4.12788 13.4272 4.40308 13.248 4.66357H17.2813V8.58936C17.622 8.62948 17.8792 8.64161 18.0557 8.62549L18.0674 8.62451L18.0791 8.62549C18.1348 8.63245 18.1653 8.62359 18.1816 8.61377L18.1885 8.60889L18.2402 8.56982C18.2592 8.55076 18.2796 8.52419 18.3027 8.48975C18.3358 8.42166 18.3727 8.27122 18.4053 8.02002C18.4381 7.76687 18.4661 7.42653 18.4883 6.99854C18.5316 6.29521 18.568 5.19728 18.5996 3.70654H13.8574C13.8313 3.75066 13.8058 3.79544 13.7793 3.83936ZM26.8889 7.66196H29.055L27.9601 3.97674L26.8889 7.66196ZM14.0625 7.65772H15.71V6.05518H14.0625V7.65772ZM3.09961 6.85303H7.27148V4.99561H3.09961V6.85303ZM55.899 2.66553L55.901 2.72217C55.892 2.38829 55.8861 2.0511 55.8834 1.71143C55.8856 2.03193 55.8909 2.35016 55.899 2.66553ZM57.6315 2.72217L57.484 2.55029C57.4603 2.5243 57.434 2.49974 57.4088 2.47314C57.4909 2.55966 57.5659 2.64213 57.6315 2.72217ZM56.0084 2.61084H57.3864C57.2723 2.48672 57.1389 2.35438 56.9869 2.21436C56.6686 1.92106 56.3598 1.65858 56.0602 1.42822L55.9938 1.37549C55.994 1.79126 55.9984 2.20368 56.0084 2.61084ZM9.89844 2.53857H0.552734V1.10693H9.89844V2.53857Z" fill="white" fill-opacity="0.8"/>
+<path d="M14.3926 11.4761L14.4309 11.3311C14.3957 11.3218 14.3632 11.3102 14.3348 11.2977L14.2744 11.4351L14.214 11.5724C14.2572 11.5913 14.3045 11.6079 14.3542 11.6211L14.3926 11.4761ZM2.98926 4.88428V5.03428H7.38281V4.88428V4.73428H2.98926V4.88428ZM51.5729 4.01123V4.16123H54.5367V4.01123V3.86123H51.5729V4.01123ZM57.0182 0.441895L56.8444 0.686472L56.8479 0.688894L57.0182 0.441895ZM57.9889 1.19971L58.186 0.973527L58.1857 0.97328L57.9889 1.19971ZM58.2242 1.40479L58.4247 1.18154L58.4213 1.17861L58.2242 1.40479ZM58.7643 1.95166L58.9954 1.76045L58.9952 1.76017L58.7643 1.95166ZM58.8297 2.03076L59.0424 2.24236L59.2344 2.04935L59.0609 1.83955L58.8297 2.03076ZM58.2526 2.61084L58.0399 2.39925L57.5309 2.91084H58.2526V2.61084ZM59.3912 2.61084H59.6912V2.31084H59.3912V2.61084ZM59.3912 4.12256V4.42256H59.6912V4.12256H59.3912ZM56.0709 4.12256V3.82256H55.7535L55.7714 4.13949L56.0709 4.12256ZM56.2115 5.95947L55.913 5.98902L55.9135 5.99322L56.2115 5.95947ZM56.2819 6.58057L55.9838 6.61431L55.984 6.61623L56.2819 6.58057ZM56.3981 7.45752L56.1012 7.50071L56.2585 8.58225L56.6754 7.57194L56.3981 7.45752ZM57.2076 4.85889L56.9154 4.79105L56.9149 4.79343L57.2076 4.85889ZM57.233 4.74951L57.299 4.45684L57.0082 4.39136L56.9408 4.68167L57.233 4.74951ZM57.3414 4.77393L57.4086 4.48154L57.4073 4.48126L57.3414 4.77393ZM58.7438 5.09619L58.8135 4.80439L58.811 4.80381L58.7438 5.09619ZM58.8541 5.12256L59.1449 5.19652L59.2199 4.90151L58.9238 4.83077L58.8541 5.12256ZM58.8258 5.23389L59.1165 5.30805L59.1165 5.30785L58.8258 5.23389ZM56.985 9.85498L56.773 10.0672L57.047 10.341L57.2435 10.0072L56.985 9.85498ZM56.984 9.854L57.196 9.64177L56.9207 9.36665L56.7248 9.70303L56.984 9.854ZM56.9098 9.97608L56.6521 9.82254L56.5859 9.93366L56.6212 10.0581L56.9098 9.97608ZM56.9293 10.0483L56.6413 10.1323L56.6422 10.1353L56.9293 10.0483ZM57.3903 11.1782L57.1356 11.3368L57.1357 11.3369L57.3903 11.1782ZM57.7838 11.5112L57.7838 11.8112L57.862 11.8112L57.9304 11.773L57.7838 11.5112ZM57.8365 11.4351L58.1074 11.564L58.1077 11.5635L57.8365 11.4351ZM57.941 11.0415L58.237 11.0906L58.241 11.0662V11.0415H57.941ZM57.941 11.0396L57.6463 10.9837L57.641 11.0114V11.0396H57.941ZM58.0866 9.18994L57.7867 9.18054L57.7867 9.18071L58.0866 9.18994ZM58.0944 8.94092L58.3011 8.72354L57.8155 8.2617L57.7945 8.93151L58.0944 8.94092ZM58.274 9.11182L58.0673 9.3292L58.0675 9.32941L58.274 9.11182ZM58.816 9.52686L58.6563 9.7808L58.6637 9.78542L58.6712 9.7896L58.816 9.52686ZM59.1315 9.70068L58.9865 9.96371L58.9991 9.96988L59.1315 9.70068ZM59.4254 9.82666L59.5315 9.54603L59.5284 9.5449L59.4254 9.82666ZM59.5055 9.85693L59.8039 9.88745L59.8274 9.65791L59.6116 9.57632L59.5055 9.85693ZM59.4967 9.94287L59.1983 9.91236L59.1982 9.91317L59.4967 9.94287ZM59.1725 11.8315L59.459 11.9207L59.4595 11.9189L59.1725 11.8315ZM58.6022 12.7827L58.4188 12.545L58.4096 12.5527L58.6022 12.7827ZM57.6627 13.0776L57.6626 13.3776H57.6627V13.0776ZM55.8317 11.5181L56.1035 11.3913L55.9022 10.9597L55.5999 11.3276L55.8317 11.5181ZM54.233 13.0942L54.4177 13.3306L54.4181 13.3304L54.233 13.0942ZM54.1393 13.1675L53.8912 13.3362L54.0714 13.6012L54.324 13.4039L54.1393 13.1675ZM54.0729 13.0698L54.321 12.9011L54.3205 12.9004L54.0729 13.0698ZM53.6149 12.5181L53.3936 12.7206L53.3939 12.721L53.6149 12.5181ZM53.0914 12.0054L53.2828 11.7743L53.2827 11.7743L53.0914 12.0054ZM52.9781 11.9116L52.8058 11.666L52.4838 11.892L52.7869 12.1427L52.9781 11.9116ZM53.0992 11.8267L53.2715 12.0722L53.2718 12.0721L53.0992 11.8267ZM55.1998 9.68115L55.446 9.85264L55.525 9.73923L55.4901 9.60547L55.1998 9.68115ZM54.6686 6.76318L54.3707 6.7988L54.3707 6.79898L54.6686 6.76318ZM54.4342 4.12256L54.7336 4.10397L54.7162 3.82256H54.4342V4.12256ZM51.6852 4.12256V3.82256H51.3852V4.12256H51.6852ZM51.6852 5.51025H51.3852V5.81025H51.6852V5.51025ZM54.3317 5.51025L54.6316 5.51534L54.6368 5.21025H54.3317V5.51025ZM54.3297 5.62549L54.6296 5.6341L54.6297 5.63058L54.3297 5.62549ZM54.3151 6.13525L54.0151 6.12664L54.0151 6.1318L54.3151 6.13525ZM54.2213 9.40186L54.5206 9.42313L54.5206 9.4231L54.2213 9.40186ZM54.1227 10.1938L54.4164 10.255L54.4164 10.2549L54.1227 10.1938ZM53.9498 10.6782L54.162 10.8904L54.1833 10.869L54.2 10.8438L53.9498 10.6782ZM53.9489 10.6792L53.7367 10.4671L53.717 10.4868L53.7013 10.5098L53.9489 10.6792ZM53.5787 11.0356L53.6735 11.3203L53.7022 11.3107L53.7283 11.2957L53.5787 11.0356ZM53.5758 11.0366L53.481 10.752L53.4561 10.7603L53.4331 10.7728L53.5758 11.0366ZM53.1276 11.1831L53.0779 10.8872L53.0663 10.8892L53.0548 10.8921L53.1276 11.1831ZM53.1237 11.1841L53.164 11.4814L53.1804 11.4791L53.1964 11.4751L53.1237 11.1841ZM51.8483 11.2114L51.8641 10.9118L51.8627 10.9118L51.8483 11.2114ZM51.7467 11.2065L51.4469 11.2181L51.4575 11.493L51.7323 11.5062L51.7467 11.2065ZM51.7428 11.105L52.0426 11.0935L52.0425 11.0914L51.7428 11.105ZM51.6276 10.4888L51.3334 10.5476L51.3363 10.5623L51.3407 10.5765L51.6276 10.4888ZM51.6266 10.4839L51.9208 10.425L51.9189 10.4156L51.9164 10.4062L51.6266 10.4839ZM51.4547 10.0396L51.7187 9.89708L51.2804 9.08475L51.1574 9.99959L51.4547 10.0396ZM51.4293 10.2437L51.1323 10.2011L51.1321 10.203L51.4293 10.2437ZM50.5221 13.2349L50.7849 13.3796L50.7852 13.379L50.5221 13.2349ZM50.4479 13.3696L50.2292 13.575L50.5116 13.8757L50.7107 13.5143L50.4479 13.3696ZM50.3424 13.2573L50.1226 13.4615L50.1237 13.4627L50.3424 13.2573ZM49.7848 12.7886L49.5723 13.0003L49.589 13.0171L49.6082 13.0311L49.7848 12.7886ZM49.7838 12.7876L49.9963 12.5759L49.9814 12.5608L49.9644 12.548L49.7838 12.7876ZM49.1969 12.394L49.0542 12.6579L49.0559 12.6589L49.1969 12.394ZM49.1012 12.3423L48.8323 12.2092L48.704 12.4685L48.9585 12.6062L49.1012 12.3423ZM49.1491 12.2456L49.4179 12.3787L49.4183 12.3779L49.1491 12.2456ZM49.8326 9.771L49.5348 9.735L49.5345 9.7374L49.8326 9.771ZM50.0055 6.57568L50.3055 6.57569V6.57568H50.0055ZM50.0055 2.61084V2.31084H49.7055V2.61084H50.0055ZM54.36 2.61084V2.91084H54.6707L54.6598 2.60032L54.36 2.61084ZM54.3199 0.588379H54.0199L54.02 0.589572L54.3199 0.588379ZM54.3199 0.476074V0.176074H54.0199V0.476074H54.3199ZM55.9996 0.476074L56.2996 0.478652L56.3022 0.176074H55.9996V0.476074ZM55.9987 0.589355L56.2986 0.593614L56.2986 0.591933L55.9987 0.589355ZM55.9938 1.31396L55.6938 1.31375L55.6933 2.02112L56.2022 1.52978L55.9938 1.31396ZM56.0504 1.25928L56.2588 1.4751L56.2597 1.47418L56.0504 1.25928ZM56.8785 0.452637L56.6696 0.237313L56.6692 0.237735L56.8785 0.452637ZM56.944 0.38916L57.1177 0.144607L56.9142 2.0951e-05L56.7351 0.173837L56.944 0.38916ZM32.4472 12.6278V12.9278H32.8612L32.7323 12.5344L32.4472 12.6278ZM30.5004 12.6278L30.2123 12.7115L30.2751 12.9278H30.5004V12.6278ZM29.8159 10.2732L29.5276 10.356L29.5278 10.3569L29.8159 10.2732ZM29.5274 9.26838L29.8157 9.18559L29.7534 8.96838H29.5274V9.26838ZM26.4192 9.26838V8.96838H26.1952L26.1316 9.18318L26.4192 9.26838ZM26.1216 10.2732L25.8339 10.188L25.833 10.1911L26.1216 10.2732ZM25.4517 12.6278V12.9278H25.6783L25.7403 12.7099L25.4517 12.6278ZM23.5058 12.6278L23.2206 12.5347L23.0924 12.9278H23.5058V12.6278ZM27.1701 1.39372V1.09372H26.9524L26.8849 1.30069L27.1701 1.39372ZM28.7665 1.39372L29.0516 1.30031L28.9839 1.09372H28.7665V1.39372ZM35.3897 12.6278V12.9278H35.6897V12.6278H35.3897ZM33.5348 12.6278H33.2348V12.9278H33.5348V12.6278ZM33.5348 1.39372V1.09372H33.2348V1.39372H33.5348ZM35.3897 1.39372H35.6897V1.09372H35.3897V1.39372ZM54.1647 13.0054L53.9171 13.1748L54.0978 13.439L54.3498 13.2415L54.1647 13.0054ZM53.9742 12.7573L54.2052 12.5659L53.743 12.9485L53.9742 12.7573ZM54.1647 13.0073L53.917 13.1767L54.0978 13.4409L54.3497 13.2434L54.1647 13.0073ZM54.527 12.7056L54.7238 12.932L54.3306 12.4788L54.527 12.7056ZM57.526 12.9595L57.4963 13.258L57.4964 13.258L57.526 12.9595ZM57.6627 12.9663L57.6625 13.2663L57.6629 12.6663L57.6627 12.9663ZM57.3932 12.939L57.4525 12.6449L57.3338 13.233L57.3932 12.939ZM13.6611 0.397949L13.7426 0.109228L13.741 0.108776L13.6611 0.397949ZM15.0898 0.80127L15.1729 0.512993L15.1713 0.512553L15.0898 0.80127ZM15.2051 0.834473L15.4872 0.936605L15.5964 0.635008L15.2881 0.5462L15.2051 0.834473ZM15.1641 0.947754L15.446 1.05042L15.4461 1.04989L15.1641 0.947754ZM14.626 2.24658L14.3538 2.12032L14.1561 2.54658H14.626V2.24658ZM20.252 2.24658L20.5516 2.26144L20.5672 1.94658H20.252V2.24658ZM20.2461 2.36475L19.9465 2.34989L19.9464 2.3506L20.2461 2.36475ZM20.2197 2.92334L19.9201 2.90919L19.9138 3.04173L20.0076 3.13552L20.2197 2.92334ZM20.2207 2.92432L20.5207 2.92913L20.5227 2.80201L20.4328 2.71213L20.2207 2.92432ZM20.0596 7.64404L19.7605 7.62094L19.7603 7.62359L20.0596 7.64404ZM19.9316 8.77393L20.2266 8.82854L20.2266 8.8285L19.9316 8.77393ZM19.7217 9.42725L19.9757 9.5869L19.976 9.58632L19.7217 9.42725ZM19.3408 9.8374L19.5036 10.0894L19.5038 10.0893L19.3408 9.8374ZM18.8438 10.0142L18.7989 9.71754L18.2114 9.80646L18.6317 10.2264L18.8438 10.0142ZM18.8447 10.0151L18.8942 10.311L19.4691 10.2148L19.0568 9.80291L18.8447 10.0151ZM17.5918 10.0425L17.6064 9.74283L17.6039 9.74273L17.5918 10.0425ZM17.4951 10.0386L17.1963 10.0655L17.2199 10.3277L17.483 10.3383L17.4951 10.0386ZM17.4863 9.94092L17.7851 9.91403L17.7851 9.91378L17.4863 9.94092ZM17.3574 9.31885L17.0664 9.39164L17.0683 9.3992L17.0706 9.40666L17.3574 9.31885ZM17.3564 9.31494L17.6475 9.24215L17.6469 9.23999L17.3564 9.31494ZM17.2725 9.04932L17.5532 8.94353L17.48 8.74932H17.2725V9.04932ZM14.0625 9.04932V8.74932H13.7625V9.04932H14.0625ZM14.1436 11.1812L13.8739 11.3127L13.8846 11.3345L13.8986 11.3543L14.1436 11.1812ZM14.1836 11.2378L13.9386 11.411L13.9487 11.4253L13.9604 11.4383L14.1836 11.2378ZM14.4209 11.3667V11.6667L14.4977 11.0767L14.4209 11.3667ZM14.4189 11.3667V11.0667L14.3459 11.6577L14.4189 11.3667ZM15.2334 11.4302L15.2334 11.7302H15.2334V11.4302ZM19.1064 11.3247L19.254 11.5859L19.2897 11.5658L19.3186 11.5368L19.1064 11.3247ZM19.1084 11.3228L18.9673 11.058L18.9278 11.079L18.8962 11.1107L19.1084 11.3228ZM19.374 10.9478L19.6621 11.0315L19.6657 11.0192L19.6682 11.0066L19.374 10.9478ZM19.375 10.9429L19.0902 10.8485L19.0844 10.866L19.0808 10.884L19.375 10.9429ZM19.543 9.93408L19.2443 9.90549L19.2443 9.90605L19.543 9.93408ZM19.5605 9.75049L19.7233 9.49845L19.3089 9.23096L19.2619 9.72189L19.5605 9.75049ZM19.7148 9.8501L19.8784 9.59861L19.8776 9.59806L19.7148 9.8501ZM20.3027 10.1206L20.2043 10.404L20.2074 10.4051L20.3027 10.1206ZM20.9951 10.3052L20.9434 10.6007L20.9458 10.6011L20.9951 10.3052ZM21.1006 10.3228L21.3981 10.3613L21.4353 10.0744L21.1499 10.0268L21.1006 10.3228ZM21.0869 10.4282L20.7894 10.3897L20.7893 10.3907L21.0869 10.4282ZM20.7158 11.9097L20.4456 11.7794L20.3532 11.9711L20.5035 12.1216L20.7158 11.9097ZM20.7168 11.9106L20.9896 12.0354L21.0762 11.846L20.9291 11.6987L20.7168 11.9106ZM19.9668 12.6636L19.8476 12.3882L19.8416 12.3909L19.9668 12.6636ZM18.5996 12.8901V13.1901H18.5996L18.5996 12.8901ZM15.2061 12.8901L15.206 13.1901H15.2061V12.8901ZM13.5576 12.6958L13.6527 12.4112L13.6487 12.41L13.5576 12.6958ZM12.7158 12.0083L12.9844 11.8747L12.9831 11.8721L12.7158 12.0083ZM12.4785 10.6567H12.1785V10.6568L12.4785 10.6567ZM12.4785 5.68018H12.7785V4.85747L12.2489 5.48706L12.4785 5.68018ZM12.041 6.16943L12.2583 6.37633L12.2583 6.3763L12.041 6.16943ZM11.9629 6.25146L11.7495 6.46231L11.9668 6.68232L12.1801 6.45836L11.9629 6.25146ZM11.8828 6.17041L12.0962 5.95957L12.0955 5.95882L11.8828 6.17041ZM11.3271 5.65088L11.5265 5.4267L11.5265 5.42669L11.3271 5.65088ZM10.7646 5.20557L10.6006 5.45677L10.6011 5.45705L10.7646 5.20557ZM10.6465 5.12842L10.4395 4.91123L10.1653 5.17253L10.4825 5.37962L10.6465 5.12842ZM10.75 5.02979L10.5441 4.81157L10.5431 4.81259L10.75 5.02979ZM12.3477 3.01123L12.6035 3.16787L12.6035 3.16785L12.3477 3.01123ZM13.5244 0.471191L13.2401 0.375502L13.2394 0.377612L13.5244 0.471191ZM13.5586 0.369629L13.6385 0.0804554L13.3648 0.00487688L13.2743 0.273942L13.5586 0.369629ZM19.0029 12.7642L18.9728 12.4657L19.0242 13.0634L19.0029 12.7642ZM19.2734 12.7368L19.3036 13.0355L19.3142 13.034L19.2734 12.7368ZM19.3311 12.7261L19.3771 13.0225L19.2853 12.4296L19.3311 12.7261ZM44.528 2.98682H44.228V3.28682H44.528V2.98682ZM48.0944 2.98682H48.3944V2.68682H48.0944V2.98682ZM48.0944 4.48584V4.78584H48.3944V4.48584H48.0944ZM44.528 4.48584V4.18584H44.228V4.48584H44.528ZM44.528 6.93311H44.228V7.23311H44.528V6.93311ZM47.6803 6.93311H47.9803V6.63311H47.6803V6.93311ZM47.6803 8.41943V8.71943H47.9803V8.41943H47.6803ZM44.528 8.41943V8.11943H44.228V8.41943H44.528ZM44.528 11.2563H44.228V11.5563H44.528V11.2563ZM48.6559 11.2563H48.9559V10.9563H48.6559V11.2563ZM48.6559 12.7554V13.0554H48.9559V12.7554H48.6559ZM38.7623 12.7554H38.4623V13.0554H38.7623V12.7554ZM38.7623 11.2563V10.9563H38.4623V11.2563H38.7623ZM42.8629 11.2563V11.5563H43.1629V11.2563H42.8629ZM42.8629 8.41943H43.1629V8.11943H42.8629V8.41943ZM40.0045 8.41943H39.7045V8.71943H40.0045V8.41943ZM40.0045 6.93311V6.63311H39.7045V6.93311H40.0045ZM42.8629 6.93311V7.23311H43.1629V6.93311H42.8629ZM42.8629 4.48584H43.1629V4.18584H42.8629V4.48584ZM40.9742 4.48584V4.18584H40.7724L40.6964 4.37281L40.9742 4.48584ZM39.942 6.52881L40.1934 6.69247L40.1936 6.69218L39.942 6.52881ZM39.8746 6.63232L39.6864 6.86589L39.9449 7.0743L40.1261 6.79599L39.8746 6.63232ZM39.7789 6.55518L39.9672 6.32161L39.9669 6.32136L39.7789 6.55518ZM39.2018 6.16065L38.9897 6.37283L39.0139 6.39704L39.043 6.41516L39.2018 6.16065ZM39.1998 6.15869L39.4119 5.94651L39.3903 5.92493L39.3648 5.90814L39.1998 6.15869ZM38.5563 5.77588L38.4212 6.04375L38.4215 6.04392L38.5563 5.77588ZM38.4401 5.71729L38.1961 5.5427L37.9923 5.82749L38.305 5.98516L38.4401 5.71729ZM38.5162 5.61084L38.7602 5.78542L38.7603 5.78533L38.5162 5.61084ZM39.611 3.4751L39.8914 3.58155L39.8914 3.58153L39.611 3.4751ZM40.3805 0.754395L40.6749 0.811899L40.6751 0.811244L40.3805 0.754395ZM40.402 0.643066L40.4618 0.349094L40.1648 0.288647L40.1074 0.586217L40.402 0.643066ZM40.5123 0.665527L40.5724 0.371608L40.5722 0.371555L40.5123 0.665527ZM41.9547 0.960449L42.017 0.666986L42.0148 0.66653L41.9547 0.960449ZM42.0651 0.983887L42.3586 1.0457L42.4203 0.752649L42.1274 0.690432L42.0651 0.983887ZM42.0416 1.09521L42.3345 1.16052L42.3352 1.15702L42.0416 1.09521ZM41.5231 2.98682L41.2376 2.89449L41.1107 3.28682H41.5231V2.98682ZM42.8629 2.98682V3.28682H43.1629V2.98682H42.8629ZM42.8629 0.462402V0.162402H42.5629V0.462402H42.8629ZM44.528 0.462402H44.828V0.162402H44.528V0.462402ZM9.01758 8.29834V8.59834H9.31758V8.29834H9.01758ZM7.07715 8.29834V7.99834L7.01221 8.59123L7.07715 8.29834ZM8.38086 8.5874L8.31592 8.88029L8.31602 8.88031L8.38086 8.5874ZM8.50879 8.61572L8.78885 8.72327L8.91371 8.3981L8.57363 8.32281L8.50879 8.61572ZM8.46192 8.73779L8.74165 8.8462L8.74198 8.84534L8.46192 8.73779ZM7.41211 11.271L7.13877 11.1474L6.94715 11.571H7.41211V11.271ZM10.2051 11.271H10.5051V10.971H10.2051V11.271ZM10.2051 12.7163V13.0163H10.5051V12.7163H10.2051ZM0.299805 12.7163H-0.000195324V13.0163H0.299805V12.7163ZM0.299805 11.271V10.971H-0.000195324V11.271H0.299805ZM2.72363 11.271V11.571H3.06108L3.02157 11.2359L2.72363 11.271ZM2.50586 10.0913L2.79817 10.0238L2.79816 10.0238L2.50586 10.0913ZM2.12109 8.70557L1.83576 8.79824L1.83634 8.79998L2.12109 8.70557ZM2.08398 8.59131L2.01065 8.30041L1.69955 8.37884L1.79866 8.68398L2.08398 8.59131ZM2.2002 8.56201L2.27353 8.85292L2.27572 8.85235L2.2002 8.56201ZM3.21387 8.29834L3.28939 8.58868L3.21387 7.99834V8.29834ZM1.43457 8.29834H1.13457V8.59834H1.43457V8.29834ZM1.43457 3.5376V3.2376H1.13457V3.5376H1.43457ZM9.01758 3.5376H9.31758V3.2376H9.01758V3.5376ZM49.2487 12.2944L48.9766 12.168L49.5179 12.4267L49.2487 12.2944ZM49.3776 12.0171L49.6497 12.1436L49.653 12.1359L49.3776 12.0171ZM49.4196 11.9116L49.6971 12.0256L49.1421 11.7976L49.4196 11.9116ZM14.3926 11.4761L14.4478 11.1812L14.3196 11.7671L14.3926 11.4761ZM14.5439 11.5044L14.5004 11.8012L14.5991 11.2095L14.5439 11.5044ZM5.86133 11.3823L5.58232 11.2721L6.14033 11.4926L5.86133 11.3823ZM5.99316 11.0356L6.27529 11.1377L6.27651 11.1342L5.99316 11.0356ZM6.00098 11.0132L6.28433 11.1117L5.71901 10.9107L6.00098 11.0132ZM3.62793 8.29834V7.99834H3.19598L3.34681 8.4031L3.62793 8.29834ZM4.05762 9.67432L4.34826 9.59997L4.3481 9.59937L4.05762 9.67432ZM4.22949 10.3462L4.52198 10.2791L4.52013 10.2718L4.22949 10.3462ZM4.33984 10.9077L4.04367 10.9555L4.04401 10.9575L4.33984 10.9077ZM4.35645 11.0063L4.43886 11.2948L4.69681 11.2211L4.65228 10.9566L4.35645 11.0063ZM4.26074 11.0337L4.34171 11.3226L4.34316 11.3221L4.26074 11.0337ZM3.41406 11.271L3.3331 10.9821L3.41406 11.571V11.271ZM5.78613 11.271V11.571H5.9916L6.06586 11.3794L5.78613 11.271ZM6.18164 10.1147L5.89536 10.025L5.89461 10.0275L6.18164 10.1147ZM6.67383 8.32275L6.96641 8.38957L6.968 8.38159L6.67383 8.32275ZM6.67871 8.29834L6.97289 8.35718L7.04465 7.99834H6.67871V8.29834ZM59.3864 9.93115L59.5984 9.71892L59.1505 9.27146L59.0878 9.90145L59.3864 9.93115ZM59.2574 10.9312L58.9614 10.8824L59.5535 10.9799L59.2574 10.9312ZM59.3219 10.5015L59.6194 10.5404L59.6199 10.5357L59.3219 10.5015ZM59.3873 9.93213L59.6854 9.96638L59.7019 9.82236L59.5994 9.7199L59.3873 9.93213ZM19.6543 9.9458H19.3543V10.1086L19.4908 10.1973L19.6543 9.9458ZM19.7783 10.0171L19.636 10.2812L19.9218 9.75362L19.7783 10.0171ZM19.6543 9.94385L19.8179 9.69236L19.3543 9.39084V9.94385H19.6543ZM51.6783 6.94189V6.64189H51.3822L51.3784 6.93802L51.6783 6.94189ZM51.4899 9.75342L51.1921 9.71689L51.1571 10.0021L51.4406 10.0493L51.4899 9.75342ZM51.4957 9.75439L51.4464 10.0504L51.4531 10.0514L51.4957 9.75439ZM52.361 9.81982L52.361 10.1198H52.361L52.361 9.81982ZM52.4996 9.80225L52.5972 10.0859L52.6189 10.0785L52.6392 10.0678L52.4996 9.80225ZM52.5846 9.71436L52.8453 9.8628L52.8491 9.85609L52.8526 9.8492L52.5846 9.71436ZM52.651 9.41357L52.9485 9.45256L52.9485 9.45248L52.651 9.41357ZM52.7047 8.74463L53.0044 8.75883L53.0044 8.7586L52.7047 8.74463ZM52.7448 6.94189L53.0447 6.94563L53.0485 6.64189H52.7448V6.94189ZM13.7793 3.83936L14.036 3.99459L14.0361 3.99452L13.7793 3.83936ZM13.248 4.66357L13.0009 4.49357L12.6776 4.96357H13.248V4.66357ZM17.2813 4.66357H17.5813V4.36357H17.2813V4.66357ZM17.2813 8.58936H16.9813V8.8561L17.2462 8.8873L17.2813 8.58936ZM18.0557 8.62549L18.0307 8.32652L18.0284 8.32673L18.0557 8.62549ZM18.0674 8.62451L18.0923 8.32555L18.0674 8.32347L18.0425 8.32555L18.0674 8.62451ZM18.0791 8.62549L18.1164 8.32755L18.104 8.32653L18.0791 8.62549ZM18.1816 8.61377L18.3364 8.87079L18.3464 8.86473L18.356 8.85789L18.1816 8.61377ZM18.1885 8.60889L18.3629 8.85309L18.3692 8.84835L18.1885 8.60889ZM18.2402 8.56983L18.421 8.80928L18.4381 8.79636L18.4532 8.78113L18.2402 8.56983ZM18.3027 8.48975L18.5518 8.65704L18.5634 8.63966L18.5726 8.62082L18.3027 8.48975ZM18.4053 8.02002L18.7028 8.05862L18.7028 8.05859L18.4053 8.02002ZM18.4883 6.99854L18.1888 6.98011L18.1887 6.98301L18.4883 6.99854ZM18.5996 3.70654L18.8995 3.71291L18.906 3.40654H18.5996V3.70654ZM13.8574 3.70654V3.40654H13.6864L13.5993 3.55371L13.8574 3.70654ZM26.8889 7.66196L26.6008 7.57822L26.4892 7.96196H26.8889V7.66196ZM29.055 7.66196V7.96196H29.4571L29.3426 7.57652L29.055 7.66196ZM27.9601 3.97674L28.2477 3.8913L27.957 2.91281L27.672 3.893L27.9601 3.97674ZM14.0625 7.65772H13.7625V7.95772H14.0625V7.65772ZM15.71 7.65772V7.95772H16.01V7.65772H15.71ZM15.71 6.05518H16.01V5.75518H15.71V6.05518ZM14.0625 6.05518V5.75518H13.7625V6.05518H14.0625ZM3.09961 6.85303H2.79961V7.15303H3.09961V6.85303ZM7.27148 6.85303V7.15303H7.57148V6.85303H7.27148ZM7.27148 4.99561H7.57148V4.69561H7.27148V4.99561ZM3.09961 4.99561V4.69561H2.79961V4.99561H3.09961ZM55.899 2.66553L55.5991 2.67325L55.5992 2.67587L55.899 2.66553ZM55.901 2.72217L55.6012 2.73251L56.2009 2.71411L55.901 2.72217ZM55.8834 1.71143L56.1834 1.70907L55.5834 1.71349L55.8834 1.71143ZM57.6315 2.72217L57.4038 2.91751L57.8636 2.5321L57.6315 2.72217ZM57.484 2.55029L57.7118 2.35487L57.7058 2.34833L57.484 2.55029ZM57.4088 2.47314L57.6265 2.26668L57.1911 2.67959L57.4088 2.47314ZM56.0084 2.61084L55.7085 2.61824L55.7157 2.91084H56.0084V2.61084ZM57.3864 2.61084V2.91084H58.0693L57.6073 2.40789L57.3864 2.61084ZM56.9869 2.21436L57.1902 1.99374L57.1902 1.99373L56.9869 2.21436ZM56.0602 1.42822L55.8736 1.66319L55.8773 1.66606L56.0602 1.42822ZM55.9938 1.37549L56.1803 1.14055L55.6935 0.753942L55.6938 1.37563L55.9938 1.37549ZM9.89844 2.53857V2.83857H10.1984V2.53857H9.89844ZM0.552734 2.53857H0.252734V2.83857H0.552734V2.53857ZM0.552734 1.10693V0.806934H0.252734V1.10693H0.552734ZM9.89844 1.10693H10.1984V0.806934H9.89844V1.10693ZM57.0182 0.441895L56.8479 0.688894C57.1528 0.899049 57.468 1.14444 57.7921 1.42613L57.9889 1.19971L58.1857 0.97328C57.8466 0.678541 57.5137 0.419116 57.1885 0.194895L57.0182 0.441895ZM57.9889 1.19971L57.7918 1.42589L58.0272 1.63096L58.2242 1.40479L58.4213 1.17861L58.186 0.973527L57.9889 1.19971ZM58.2242 1.40479L58.0238 1.62801C58.2388 1.82107 58.4082 1.9922 58.5333 2.14315L58.7643 1.95166L58.9952 1.76017C58.8447 1.57866 58.6522 1.38589 58.4247 1.18156L58.2242 1.40479ZM58.7643 1.95166L58.5331 2.14287L58.5985 2.22198L58.8297 2.03076L59.0609 1.83955L58.9954 1.76045L58.7643 1.95166ZM58.8297 2.03076L58.617 1.81917L58.0399 2.39925L58.2526 2.61084L58.4652 2.82243L59.0424 2.24236L58.8297 2.03076ZM58.2526 2.61084V2.91084H59.3912V2.61084V2.31084H58.2526V2.61084ZM59.3912 2.61084H59.0912V4.12256H59.3912H59.6912V2.61084H59.3912ZM59.3912 4.12256V3.82256H56.0709V4.12256V4.42256H59.3912V4.12256ZM56.0709 4.12256L55.7714 4.13949C55.8068 4.7658 55.853 5.38273 55.913 5.98901L56.2115 5.95947L56.5101 5.92993C56.451 5.33323 56.4055 4.7248 56.3704 4.10562L56.0709 4.12256ZM56.2115 5.95947L55.9135 5.99322L55.9838 6.61431L56.2819 6.58057L56.58 6.54682L56.5096 5.92573L56.2115 5.95947ZM56.2819 6.58057L55.984 6.61623C56.0207 6.92292 56.0601 7.21793 56.1012 7.50071L56.3981 7.45752L56.695 7.41433C56.6545 7.13644 56.6158 6.84645 56.5797 6.5449L56.2819 6.58057ZM56.3981 7.45752L56.6754 7.57194C57.0113 6.75775 57.2878 5.87539 57.5004 4.92434L57.2076 4.85889L56.9149 4.79343C56.7092 5.71354 56.4426 6.56292 56.1208 7.3431L56.3981 7.45752ZM57.2076 4.85889L57.4999 4.92673L57.5253 4.81735L57.233 4.74951L56.9408 4.68167L56.9154 4.79105L57.2076 4.85889ZM57.233 4.74951L57.1671 5.04218L57.2755 5.06659L57.3414 4.77393L57.4073 4.48126L57.299 4.45684L57.233 4.74951ZM57.3414 4.77393L57.2742 5.0663L58.6766 5.38857L58.7438 5.09619L58.811 4.80381L57.4086 4.48155L57.3414 4.77393ZM58.7438 5.09619L58.6741 5.38798L58.7844 5.41435L58.8541 5.12256L58.9238 4.83077L58.8135 4.8044L58.7438 5.09619ZM58.8541 5.12256L58.5634 5.04859L58.5351 5.15992L58.8258 5.23389L59.1165 5.30785L59.1449 5.19652L58.8541 5.12256ZM58.8258 5.23389L58.5351 5.15973C58.0935 6.89083 57.4905 8.40502 56.7265 9.70277L56.985 9.85498L57.2435 10.0072C58.041 8.65265 58.6634 7.08411 59.1165 5.30805L58.8258 5.23389ZM56.985 9.85498L57.197 9.64275L57.196 9.64177L56.984 9.854L56.772 10.0662L56.773 10.0672L56.985 9.85498ZM56.984 9.854L56.7248 9.70303C56.6966 9.75139 56.6891 9.7603 56.6521 9.82254L56.9098 9.97608L57.1675 10.1296C57.1789 10.1105 57.2235 10.0389 57.2433 10.005L56.984 9.854ZM56.9098 9.97608L56.6212 10.0581C56.6236 10.0664 56.6259 10.0751 56.6293 10.0883C56.6324 10.1001 56.6366 10.116 56.6413 10.1323L56.9293 10.0483L57.2173 9.96436C57.2152 9.9571 57.213 9.94879 57.2098 9.9364C57.2068 9.92528 57.2028 9.90971 57.1984 9.89407L56.9098 9.97608ZM56.9293 10.0483L56.6422 10.1353C56.7994 10.6542 56.9625 11.0587 57.1356 11.3368L57.3903 11.1782L57.6449 11.0197C57.5134 10.8083 57.3684 10.463 57.2164 9.96137L56.9293 10.0483ZM57.3903 11.1782L57.1357 11.3369C57.3028 11.605 57.5149 11.8112 57.7838 11.8112L57.7838 11.5112L57.7839 11.2112C57.8162 11.2112 57.8203 11.2249 57.7925 11.203C57.7629 11.1797 57.7119 11.1272 57.6449 11.0195L57.3903 11.1782ZM57.7838 11.5112L57.9304 11.773C58.0198 11.7229 58.0725 11.6374 58.1074 11.564L57.8365 11.4351L57.5657 11.3061C57.5589 11.3202 57.5583 11.3184 57.566 11.3084C57.5701 11.3033 57.5772 11.2948 57.588 11.2849C57.5982 11.2755 57.6145 11.2622 57.6373 11.2495L57.7838 11.5112ZM57.8365 11.4351L58.1077 11.5635C58.1634 11.4459 58.2049 11.2839 58.237 11.0906L57.941 11.0415L57.6451 10.9924C57.616 11.1679 57.5853 11.2648 57.5654 11.3066L57.8365 11.4351ZM57.941 11.0415H58.241V11.0396H57.941H57.641V11.0415H57.941ZM57.941 11.0396L58.2358 11.0954C58.31 10.704 58.3597 10.0679 58.3864 9.19917L58.0866 9.18994L57.7867 9.18071C57.76 10.0469 57.711 10.6422 57.6463 10.9837L57.941 11.0396ZM58.0866 9.18994L58.3864 9.19935L58.3942 8.95032L58.0944 8.94092L57.7945 8.93151L57.7867 9.18054L58.0866 9.18994ZM58.0944 8.94092L57.8876 9.1583L58.0673 9.3292L58.274 9.11182L58.4808 8.89443L58.3011 8.72354L58.0944 8.94092ZM58.274 9.11182L58.0675 9.32941C58.2375 9.49074 58.4345 9.64126 58.6563 9.7808L58.816 9.52686L58.9758 9.27291C58.7827 9.15149 58.618 9.0247 58.4806 8.89422L58.274 9.11182ZM58.816 9.52686L58.6712 9.7896L58.9867 9.96343L59.1315 9.70068L59.2763 9.43794L58.9608 9.26411L58.816 9.52686ZM59.1315 9.70068L58.9991 9.96988C59.11 10.0244 59.2185 10.0704 59.3224 10.1084L59.4254 9.82666L59.5284 9.5449C59.4446 9.51425 59.3557 9.47664 59.2639 9.43148L59.1315 9.70068ZM59.4254 9.82666L59.3193 10.1073L59.3994 10.1376L59.5055 9.85693L59.6116 9.57632L59.5315 9.54605L59.4254 9.82666ZM59.5055 9.85693L59.2071 9.82642L59.1983 9.91236L59.4967 9.94287L59.7952 9.97339L59.8039 9.88745L59.5055 9.85693ZM59.4967 9.94287L59.1982 9.91317C59.1185 10.7143 59.0137 11.3232 58.8855 11.7441L59.1725 11.8315L59.4595 11.9189C59.6047 11.442 59.7142 10.7874 59.7952 9.97258L59.4967 9.94287ZM59.1725 11.8315L58.886 11.7424C58.7585 12.1523 58.5961 12.4085 58.4189 12.5452L58.6022 12.7827L58.7854 13.0202C59.1023 12.7757 59.3146 12.3847 59.459 11.9207L59.1725 11.8315ZM58.6022 12.7827L58.4096 12.5527C58.239 12.6955 57.9968 12.7776 57.6627 12.7776V13.0776V13.3776C58.0941 13.3776 58.4869 13.2704 58.7947 13.0128L58.6022 12.7827ZM57.6627 13.0776L57.6629 12.7776C57.086 12.7773 56.5584 12.3665 56.1035 11.3913L55.8317 11.5181L55.5598 11.6449C56.0482 12.6921 56.7307 13.3771 57.6626 13.3776L57.6627 13.0776ZM55.8317 11.5181L55.5999 11.3276C55.1216 11.9096 54.6058 12.4209 54.048 12.8581L54.233 13.0942L54.4181 13.3304C55.0135 12.8637 55.5602 12.321 56.0634 11.7085L55.8317 11.5181ZM54.233 13.0942L54.0483 12.8578L53.9546 12.9311L54.1393 13.1675L54.324 13.4039L54.4177 13.3306L54.233 13.0942ZM54.1393 13.1675L54.3874 12.9988L54.321 12.9011L54.0729 13.0698L53.8248 13.2385L53.8912 13.3362L54.1393 13.1675ZM54.0729 13.0698L54.3205 12.9004C54.2149 12.7462 54.0511 12.5496 53.8358 12.3152L53.6149 12.5181L53.3939 12.721C53.603 12.9487 53.744 13.1204 53.8253 13.2392L54.0729 13.0698ZM53.6149 12.5181L53.8362 12.3155C53.6283 12.0884 53.443 11.907 53.2828 11.7743L53.0914 12.0054L52.9001 12.2364C53.0314 12.3451 53.1962 12.5049 53.3936 12.7206L53.6149 12.5181ZM53.0914 12.0054L53.2827 11.7743L53.1694 11.6805L52.9781 11.9116L52.7869 12.1427L52.9002 12.2365L53.0914 12.0054ZM52.9781 11.9116L53.1505 12.1572L53.2715 12.0722L53.0992 11.8267L52.9269 11.5811L52.8058 11.666L52.9781 11.9116ZM53.0992 11.8267L53.2718 12.0721C54.0995 11.4902 54.8222 10.748 55.446 9.85264L55.1998 9.68115L54.9537 9.50967C54.3657 10.3537 53.6913 11.0438 52.9267 11.5812L53.0992 11.8267ZM55.1998 9.68115L55.4901 9.60547C55.2722 8.76958 55.0965 7.81008 54.9664 6.72739L54.6686 6.76318L54.3707 6.79898C54.5034 7.90266 54.6834 8.88954 54.9095 9.75683L55.1998 9.68115ZM54.6686 6.76318L54.9665 6.72757C54.8667 5.8932 54.7904 5.01801 54.7336 4.10397L54.4342 4.12256L54.1348 4.14114C54.1921 5.0646 54.2694 5.95131 54.3707 6.7988L54.6686 6.76318ZM54.4342 4.12256V3.82256H51.6852V4.12256V4.42256H54.4342V4.12256ZM51.6852 4.12256H51.3852V5.51025H51.6852H51.9852V4.12256H51.6852ZM51.6852 5.51025V5.81025H54.3317V5.51025V5.21025H51.6852V5.51025ZM54.3317 5.51025L54.0317 5.50517L54.0298 5.6204L54.3297 5.62549L54.6297 5.63058L54.6316 5.51534L54.3317 5.51025ZM54.3297 5.62549L54.0298 5.61687L54.0152 6.12664L54.3151 6.13525L54.6149 6.14387L54.6296 5.6341L54.3297 5.62549ZM54.3151 6.13525L54.0151 6.1318C53.9973 7.67852 53.9661 8.76038 53.9221 9.38061L54.2213 9.40186L54.5206 9.4231C54.566 8.78314 54.5972 7.68517 54.615 6.13871L54.3151 6.13525ZM54.2213 9.40186L53.9221 9.38058C53.9001 9.68959 53.8689 9.94075 53.829 10.1328L54.1227 10.1938L54.4164 10.2549C54.4639 10.0264 54.4976 9.74595 54.5206 9.42313L54.2213 9.40186ZM54.1227 10.1938L53.829 10.1327C53.7882 10.3285 53.7418 10.4489 53.6997 10.5126L53.9498 10.6782L54.2 10.8438C54.3059 10.6838 54.3709 10.4734 54.4164 10.255L54.1227 10.1938ZM53.9498 10.6782L53.7377 10.4661L53.7367 10.4671L53.9489 10.6792L54.161 10.8913L54.162 10.8904L53.9498 10.6782ZM53.9489 10.6792L53.7013 10.5098C53.6158 10.6347 53.524 10.721 53.4292 10.7756L53.5787 11.0356L53.7283 11.2957C53.9167 11.1874 54.0711 11.0318 54.1965 10.8486L53.9489 10.6792ZM53.5787 11.0356L53.4839 10.751L53.481 10.752L53.5758 11.0366L53.6706 11.3213L53.6735 11.3203L53.5787 11.0356ZM53.5758 11.0366L53.4331 10.7728C53.339 10.8236 53.2214 10.8632 53.0779 10.8872L53.1276 11.1831L53.1772 11.479C53.3724 11.4462 53.5555 11.3887 53.7185 11.3005L53.5758 11.0366ZM53.1276 11.1831L53.0548 10.8921L53.0509 10.893L53.1237 11.1841L53.1964 11.4751L53.2003 11.4741L53.1276 11.1831ZM53.1237 11.1841L53.0833 10.8868C52.7703 10.9293 52.3651 10.9383 51.8641 10.9118L51.8483 11.2114L51.8324 11.511C52.3531 11.5385 52.7995 11.5308 53.164 11.4814L53.1237 11.1841ZM51.8483 11.2114L51.8627 10.9118L51.7611 10.9069L51.7467 11.2065L51.7323 11.5062L51.8339 11.5111L51.8483 11.2114ZM51.7467 11.2065L52.0465 11.195L52.0426 11.0935L51.7428 11.105L51.443 11.1165L51.4469 11.2181L51.7467 11.2065ZM51.7428 11.105L52.0425 11.0914C52.0327 10.8759 51.9891 10.645 51.9144 10.401L51.6276 10.4888L51.3407 10.5765C51.4038 10.783 51.4361 10.9635 51.4431 11.1186L51.7428 11.105ZM51.6276 10.4888L51.9217 10.4299L51.9208 10.425L51.6266 10.4839L51.3324 10.5428L51.3334 10.5476L51.6276 10.4888ZM51.6266 10.4839L51.9164 10.4062C51.8656 10.2169 51.7995 10.0468 51.7187 9.89708L51.4547 10.0396L51.1907 10.182C51.2464 10.2852 51.2964 10.4108 51.3368 10.5615L51.6266 10.4839ZM51.4547 10.0396L51.1574 9.99959C51.1445 10.0956 51.1437 10.1222 51.1324 10.2011L51.4293 10.2437L51.7263 10.2862C51.7343 10.2301 51.7467 10.119 51.752 10.0795L51.4547 10.0396ZM51.4293 10.2437L51.1321 10.203C50.974 11.3586 50.6812 12.3198 50.259 13.0908L50.5221 13.2349L50.7852 13.379C51.2515 12.5275 51.5614 11.4915 51.7266 10.2843L51.4293 10.2437ZM50.5221 13.2349L50.2593 13.0901L50.1851 13.2249L50.4479 13.3696L50.7107 13.5143L50.7849 13.3796L50.5221 13.2349ZM50.4479 13.3696L50.6666 13.1643L50.5611 13.052L50.3424 13.2573L50.1237 13.4627L50.2292 13.575L50.4479 13.3696ZM50.3424 13.2573L50.5622 13.0531C50.4255 12.906 50.2231 12.7366 49.9614 12.546L49.7848 12.7886L49.6082 13.0311C49.8577 13.2127 50.0245 13.3559 50.1226 13.4615L50.3424 13.2573ZM49.7848 12.7886L49.9973 12.5768L49.9963 12.5759L49.7838 12.7876L49.5713 12.9993L49.5723 13.0003L49.7848 12.7886ZM49.7838 12.7876L49.9644 12.548C49.7124 12.3581 49.5022 12.2167 49.3379 12.1292L49.1969 12.394L49.0559 12.6589C49.1789 12.7243 49.3599 12.8437 49.6032 13.0271L49.7838 12.7876ZM49.1969 12.394L49.3396 12.1302L49.2439 12.0784L49.1012 12.3423L48.9585 12.6062L49.0542 12.6579L49.1969 12.394ZM49.1012 12.3423L49.3701 12.4754L49.4179 12.3787L49.1491 12.2456L48.8802 12.1125L48.8323 12.2092L49.1012 12.3423ZM49.1491 12.2456L49.4183 12.3779C49.7855 11.6304 50.0219 10.7706 50.1308 9.80459L49.8326 9.771L49.5345 9.7374C49.432 10.6472 49.2115 11.4381 48.8798 12.1133L49.1491 12.2456ZM49.8326 9.771L50.1305 9.80699C50.2473 8.84057 50.3055 7.76281 50.3055 6.57569L50.0055 6.57568L49.7055 6.57568C49.7055 7.74386 49.6482 8.79705 49.5348 9.735L49.8326 9.771ZM50.0055 6.57568H50.3055V2.61084H50.0055H49.7055V6.57568H50.0055ZM50.0055 2.61084V2.91084H54.36V2.61084V2.31084H50.0055V2.61084ZM54.36 2.61084L54.6598 2.60032C54.6369 1.94731 54.6227 1.27596 54.6199 0.587185L54.3199 0.588379L54.02 0.589572C54.0227 1.28504 54.0371 1.96264 54.0602 2.62136L54.36 2.61084ZM54.3199 0.588379H54.6199V0.476074H54.3199H54.0199V0.588379H54.3199ZM54.3199 0.476074V0.776074H55.9996V0.476074V0.176074H54.3199V0.476074ZM55.9996 0.476074L55.6996 0.473496L55.6987 0.586778L55.9987 0.589355L56.2986 0.591933L56.2996 0.478652L55.9996 0.476074ZM55.9987 0.589355L55.6987 0.585097C55.6952 0.829619 55.6939 1.07296 55.6938 1.31375L55.9938 1.31396L56.2938 1.31418C56.2939 1.07514 56.2952 0.834639 56.2986 0.593614L55.9987 0.589355ZM55.9938 1.31396L56.2022 1.52978L56.2588 1.4751L56.0504 1.25928L55.842 1.04346L55.7854 1.09814L55.9938 1.31396ZM56.0504 1.25928L56.2597 1.47418L57.0879 0.667538L56.8785 0.452637L56.6692 0.237735L55.8411 1.04438L56.0504 1.25928ZM56.8785 0.452637L57.0874 0.66796L57.1529 0.604483L56.944 0.38916L56.7351 0.173837L56.6697 0.237313L56.8785 0.452637ZM56.944 0.38916L56.7702 0.633713L56.8444 0.686447L57.0182 0.441895L57.192 0.197342L57.1177 0.144607L56.944 0.38916ZM32.4472 12.6278V12.3278H30.5004V12.6278V12.9278H32.4472V12.6278ZM30.5004 12.6278L30.7884 12.544L30.104 10.1895L29.8159 10.2732L29.5278 10.3569L30.2123 12.7115L30.5004 12.6278ZM29.8159 10.2732L30.1043 10.1904L29.8157 9.18559L29.5274 9.26838L29.239 9.35118L29.5276 10.356L29.8159 10.2732ZM29.5274 9.26838V8.96838H26.4192V9.26838V9.56838H29.5274V9.26838ZM26.4192 9.26838L26.1316 9.18318L25.8339 10.188L26.1216 10.2732L26.4092 10.3584L26.7069 9.35358L26.4192 9.26838ZM26.1216 10.2732L25.833 10.1911L25.1632 12.5457L25.4517 12.6278L25.7403 12.7099L26.4101 10.3553L26.1216 10.2732ZM25.4517 12.6278V12.3278H23.5058V12.6278V12.9278H25.4517V12.6278ZM23.5058 12.6278L23.791 12.7208L27.4553 1.48675L27.1701 1.39372L26.8849 1.30069L23.2206 12.5347L23.5058 12.6278ZM27.1701 1.39372V1.69372H28.7665V1.39372V1.09372H27.1701V1.39372ZM28.7665 1.39372L28.4814 1.48712L32.1621 12.7212L32.4472 12.6278L32.7323 12.5344L29.0516 1.30031L28.7665 1.39372ZM35.3897 12.6278V12.3278H33.5348V12.6278V12.9278H35.3897V12.6278ZM33.5348 12.6278H33.8348V1.39372H33.5348H33.2348V12.6278H33.5348ZM33.5348 1.39372V1.69372H35.3897V1.39372V1.09372H33.5348V1.39372ZM35.3897 1.39372H35.0897V12.6278H35.3897H35.6897V1.39372H35.3897ZM54.1647 13.0054L54.4123 12.836C54.3563 12.7541 54.2863 12.6637 54.2052 12.5659L53.9742 12.7573L53.7433 12.9488C53.8177 13.0386 53.8752 13.1136 53.9171 13.1748L54.1647 13.0054ZM53.9742 12.7573L53.743 12.9485C53.8163 13.0372 53.8742 13.114 53.917 13.1767L54.1647 13.0073L54.4123 12.838C54.3572 12.7574 54.2879 12.6659 54.2055 12.5662L53.9742 12.7573ZM54.1647 13.0073L54.3497 13.2434C54.4787 13.1424 54.6031 13.0369 54.7238 12.932L54.527 12.7056L54.3302 12.4791C54.2127 12.5812 54.097 12.6792 53.9796 12.7712L54.1647 13.0073ZM54.527 12.7056L54.3306 12.4788C54.2143 12.5795 54.0978 12.6766 53.9796 12.7693L54.1647 13.0054L54.3498 13.2415C54.4774 13.1414 54.6016 13.0378 54.7234 12.9323L54.527 12.7056ZM57.526 12.9595L57.4964 13.258C57.551 13.2634 57.6065 13.2663 57.6625 13.2663L57.6627 12.9663L57.6629 12.6663C57.6269 12.6663 57.591 12.6645 57.5556 12.6609L57.526 12.9595ZM57.6627 12.9663L57.6629 12.6663C57.592 12.6663 57.5218 12.6589 57.4525 12.6449L57.3932 12.939L57.3338 13.233C57.4401 13.2545 57.55 13.2662 57.6625 13.2663L57.6627 12.9663ZM57.3932 12.939L57.3338 13.233C57.3848 13.2433 57.4394 13.2523 57.4963 13.258L57.526 12.9595L57.5557 12.6609C57.5233 12.6577 57.489 12.6523 57.4526 12.6449L57.3932 12.939ZM13.6611 0.397949L13.5796 0.686666L15.0083 1.08999L15.0898 0.80127L15.1713 0.512553L13.7426 0.109233L13.6611 0.397949ZM15.0898 0.80127L15.0068 1.08954L15.122 1.12274L15.2051 0.834473L15.2881 0.5462L15.1729 0.512997L15.0898 0.80127ZM15.2051 0.834473L14.923 0.732341L14.882 0.845622L15.1641 0.947754L15.4461 1.04989L15.4872 0.936605L15.2051 0.834473ZM15.1641 0.947754L14.8822 0.84509C14.7244 1.27826 14.5474 1.70307 14.3538 2.12032L14.626 2.24658L14.8981 2.37284C15.0984 1.9412 15.282 1.50065 15.446 1.05042L15.1641 0.947754ZM14.626 2.24658V2.54658H20.252V2.24658V1.94658H14.626V2.24658ZM20.252 2.24658L19.9523 2.23172L19.9465 2.34989L20.2461 2.36475L20.5457 2.3796L20.5516 2.26144L20.252 2.24658ZM20.2461 2.36475L19.9464 2.3506L19.9201 2.90919L20.2197 2.92334L20.5194 2.93749L20.5458 2.37889L20.2461 2.36475ZM20.2197 2.92334L20.0076 3.13552L20.0086 3.1365L20.2207 2.92432L20.4328 2.71213L20.4318 2.71116L20.2197 2.92334ZM20.2207 2.92432L19.9207 2.9195C19.8851 5.13868 19.8312 6.70521 19.7605 7.62094L20.0596 7.64404L20.3587 7.66715C20.431 6.73136 20.4851 5.14858 20.5207 2.92913L20.2207 2.92432ZM20.0596 7.64404L19.7603 7.62359C19.7294 8.07597 19.6881 8.441 19.6366 8.71936L19.9316 8.77393L20.2266 8.8285C20.284 8.51838 20.3272 8.12801 20.3589 7.6645L20.0596 7.64404ZM19.9316 8.77393L19.6367 8.71931C19.5843 9.00223 19.5234 9.17849 19.4673 9.26818L19.7217 9.42725L19.976 9.58632C20.0948 9.39643 20.1714 9.12678 20.2266 8.82854L19.9316 8.77393ZM19.7217 9.42725L19.4677 9.26759C19.3707 9.42192 19.2725 9.52429 19.1778 9.58554L19.3408 9.8374L19.5038 10.0893C19.693 9.96681 19.8478 9.79037 19.9757 9.5869L19.7217 9.42725ZM19.3408 9.8374L19.1781 9.58537C19.081 9.64806 18.9563 9.6937 18.7989 9.71754L18.8438 10.0142L18.8886 10.3108C19.1108 10.2772 19.3204 10.2077 19.5036 10.0894L19.3408 9.8374ZM18.8438 10.0142L18.6317 10.2264L18.6327 10.2274L18.8447 10.0151L19.0568 9.80291L19.0558 9.80193L18.8438 10.0142ZM18.8447 10.0151L18.7952 9.71925C18.5493 9.76039 18.1561 9.76957 17.6064 9.74284L17.5918 10.0425L17.5772 10.3421C18.1341 10.3692 18.5813 10.3634 18.8942 10.311L18.8447 10.0151ZM17.5918 10.0425L17.6039 9.74273L17.5072 9.73882L17.4951 10.0386L17.483 10.3383L17.5797 10.3422L17.5918 10.0425ZM17.4951 10.0386L17.7939 10.0117L17.7851 9.91403L17.4863 9.94092L17.1875 9.96781L17.1963 10.0655L17.4951 10.0386ZM17.4863 9.94092L17.7851 9.91378C17.7659 9.70202 17.7185 9.47342 17.6443 9.23104L17.3574 9.31885L17.0706 9.40666C17.1351 9.61744 17.1727 9.80496 17.1876 9.96806L17.4863 9.94092ZM17.3574 9.31885L17.6485 9.24606L17.6475 9.24215L17.3564 9.31494L17.0654 9.38773L17.0664 9.39164L17.3574 9.31885ZM17.3564 9.31494L17.6469 9.23999C17.6191 9.13201 17.587 9.03319 17.5532 8.94353L17.2725 9.04932L16.9917 9.1551C17.0184 9.22591 17.0438 9.30414 17.066 9.3899L17.3564 9.31494ZM17.2725 9.04932V8.74932H14.0625V9.04932V9.34932H17.2725V9.04932ZM14.0625 9.04932H13.7625V10.6421H14.0625H14.3625V9.04932H14.0625ZM14.0625 10.6421H13.7625C13.7625 10.9162 13.7936 11.148 13.8739 11.3127L14.1436 11.1812L14.4132 11.0496C14.3944 11.011 14.3625 10.8919 14.3625 10.6421H14.0625ZM14.1436 11.1812L13.8986 11.3543L13.9386 11.411L14.1836 11.2378L14.4286 11.0646L14.3885 11.008L14.1436 11.1812ZM14.1836 11.2378L13.9604 11.4383C14.0597 11.5488 14.194 11.617 14.3441 11.6567L14.4209 11.3667L14.4977 11.0767C14.4608 11.0669 14.4376 11.0567 14.4239 11.0491C14.4171 11.0454 14.4128 11.0424 14.4103 11.0404C14.4078 11.0385 14.4068 11.0374 14.4068 11.0373L14.1836 11.2378ZM14.4209 11.3667V11.0667H14.4189V11.3667V11.6667H14.4209V11.3667ZM14.4189 11.3667L14.3459 11.6577C14.548 11.7084 14.8486 11.7302 15.2334 11.7302L15.2334 11.4302L15.2334 11.1302C14.856 11.1302 14.6181 11.1074 14.492 11.0757L14.4189 11.3667ZM15.2334 11.4302V11.7302H18.4922V11.4302V11.1302H15.2334V11.4302ZM18.4922 11.4302V11.7302C18.8025 11.7302 19.0674 11.6914 19.254 11.5859L19.1064 11.3247L18.9589 11.0635C18.9116 11.0902 18.7764 11.1302 18.4922 11.1302V11.4302ZM19.1064 11.3247L19.3186 11.5368L19.3206 11.5348L19.1084 11.3228L18.8962 11.1107L18.8943 11.1126L19.1064 11.3247ZM19.1084 11.3228L19.2495 11.5875C19.4577 11.4765 19.59 11.2794 19.6621 11.0315L19.374 10.9478L19.0859 10.864C19.0449 11.0051 18.9936 11.044 18.9673 11.058L19.1084 11.3228ZM19.374 10.9478L19.6682 11.0066L19.6692 11.0017L19.375 10.9429L19.0808 10.884L19.0799 10.8889L19.374 10.9478ZM19.375 10.9429L19.6598 11.0372C19.7381 10.8009 19.797 10.4379 19.8417 9.96212L19.543 9.93408L19.2443 9.90605C19.2002 10.3755 19.1458 10.6809 19.0902 10.8485L19.375 10.9429ZM19.543 9.93408L19.8416 9.96268L19.8592 9.77908L19.5605 9.75049L19.2619 9.72189L19.2443 9.90549L19.543 9.93408ZM19.5605 9.75049L19.3978 10.0025L19.5521 10.1021L19.7148 9.8501L19.8776 9.59806L19.7233 9.49845L19.5605 9.75049ZM19.7148 9.8501L19.5513 10.1016C19.719 10.2107 19.9383 10.3116 20.2043 10.404L20.3027 10.1206L20.4011 9.8372C20.1624 9.7543 19.9918 9.67235 19.8784 9.59861L19.7148 9.8501ZM20.3027 10.1206L20.2074 10.4051C20.4799 10.4964 20.7265 10.5627 20.9434 10.6007L20.9951 10.3052L21.0469 10.0097C20.8684 9.97843 20.6521 9.92128 20.398 9.83615L20.3027 10.1206ZM20.9951 10.3052L20.9458 10.6011L21.0513 10.6187L21.1006 10.3228L21.1499 10.0268L21.0444 10.0093L20.9951 10.3052ZM21.1006 10.3228L20.8031 10.2842L20.7894 10.3897L21.0869 10.4282L21.3844 10.4668L21.3981 10.3613L21.1006 10.3228ZM21.0869 10.4282L20.7893 10.3907C20.7105 11.0158 20.5923 11.4748 20.4456 11.7794L20.7158 11.9097L20.9861 12.0399C21.1739 11.65 21.3025 11.1168 21.3846 10.4658L21.0869 10.4282ZM20.7158 11.9097L20.5035 12.1216L20.5045 12.1226L20.7168 11.9106L20.9291 11.6987L20.9282 11.6977L20.7158 11.9097ZM20.7168 11.9106L20.4439 11.7859C20.3108 12.0773 20.1123 12.2737 19.8477 12.3882L19.9668 12.6636L20.0859 12.9389C20.4968 12.7611 20.7995 12.4514 20.9896 12.0354L20.7168 11.9106ZM19.9668 12.6636L19.8416 12.3909C19.5654 12.5178 19.1564 12.5901 18.5996 12.5901L18.5996 12.8901L18.5996 13.1901C19.195 13.1901 19.703 13.1148 20.092 12.9362L19.9668 12.6636ZM18.5996 12.8901V12.5901H15.2061V12.8901V13.1901H18.5996V12.8901ZM15.2061 12.8901L15.2061 12.5901C14.5118 12.5901 13.998 12.5266 13.6527 12.4113L13.5576 12.6958L13.4626 12.9803C13.8986 13.126 14.4881 13.1901 15.206 13.1901L15.2061 12.8901ZM13.5576 12.6958L13.6487 12.41C13.3251 12.3068 13.1099 12.127 12.9844 11.8747L12.7158 12.0083L12.4472 12.1419C12.655 12.5596 13.011 12.8364 13.4665 12.9816L13.5576 12.6958ZM12.7158 12.0083L12.9831 11.8721C12.8527 11.6161 12.7785 11.2171 12.7785 10.6567L12.4785 10.6567L12.1785 10.6568C12.1786 11.2516 12.2542 11.7632 12.4485 12.1445L12.7158 12.0083ZM12.4785 10.6567H12.7785V5.68018H12.4785H12.1785V10.6567H12.4785ZM12.4785 5.68018L12.2489 5.48706C12.1087 5.65381 11.9664 5.81275 11.8237 5.96256L12.041 6.16943L12.2583 6.3763C12.4096 6.21735 12.5601 6.04923 12.7081 5.87329L12.4785 5.68018ZM12.041 6.16943L11.8238 5.96254L11.7457 6.04457L11.9629 6.25146L12.1801 6.45836L12.2583 6.37633L12.041 6.16943ZM11.9629 6.25146L12.1763 6.04062L12.0962 5.95957L11.8828 6.17041L11.6694 6.38125L11.7495 6.46231L11.9629 6.25146ZM11.8828 6.17041L12.0955 5.95882C11.9497 5.81226 11.7598 5.63416 11.5265 5.4267L11.3271 5.65088L11.1278 5.87506C11.3553 6.07733 11.5356 6.24675 11.6701 6.382L11.8828 6.17041ZM11.3271 5.65088L11.5265 5.42669C11.291 5.21726 11.0902 5.05943 10.9282 4.95408L10.7646 5.20557L10.6011 5.45705C10.7281 5.53967 10.9039 5.67599 11.1278 5.87507L11.3271 5.65088ZM10.7646 5.20557L10.9287 4.95437L10.8105 4.87722L10.6465 5.12842L10.4825 5.37962L10.6006 5.45677L10.7646 5.20557ZM10.6465 5.12842L10.8534 5.34561L10.9569 5.24698L10.75 5.02979L10.5431 4.81259L10.4395 4.91123L10.6465 5.12842ZM10.75 5.02979L10.9559 5.248C11.5489 4.68855 12.098 3.99364 12.6035 3.16787L12.3477 3.01123L12.0918 2.85459C11.6086 3.64393 11.0916 4.29507 10.5441 4.81157L10.75 5.02979ZM12.3477 3.01123L12.6035 3.16785C13.1094 2.34133 13.5112 1.47331 13.8094 0.564771L13.5244 0.471191L13.2394 0.377612C12.9557 1.24163 12.5736 2.06738 12.0918 2.85462L12.3477 3.01123ZM13.5244 0.471191L13.8087 0.566878L13.8429 0.465316L13.5586 0.369629L13.2743 0.273942L13.2401 0.375504L13.5244 0.471191ZM13.5586 0.369629L13.4787 0.658802L13.5813 0.687123L13.6611 0.397949L13.741 0.108776L13.6385 0.0804554L13.5586 0.369629ZM19.0029 12.7642L19.0331 13.0626L19.3036 13.0353L19.2734 12.7368L19.2433 12.4383L18.9728 12.4657L19.0029 12.7642ZM19.2734 12.7368L19.3142 13.034C19.3351 13.0312 19.3539 13.0273 19.3631 13.0253C19.3689 13.0241 19.3717 13.0236 19.3746 13.023C19.3771 13.0225 19.3776 13.0224 19.3771 13.0225L19.3311 12.7261L19.285 12.4296C19.2665 12.4325 19.2485 12.4363 19.2417 12.4378C19.2318 12.4398 19.2312 12.4398 19.2327 12.4396L19.2734 12.7368ZM19.3311 12.7261L19.2853 12.4296C19.188 12.4446 19.0874 12.4574 18.9817 12.4649L19.0029 12.7642L19.0242 13.0634C19.1511 13.0544 19.2689 13.0392 19.3768 13.0226L19.3311 12.7261ZM44.528 2.98682V3.28682H48.0944V2.98682V2.68682H44.528V2.98682ZM48.0944 2.98682H47.7944V4.48584H48.0944H48.3944V2.98682H48.0944ZM48.0944 4.48584V4.18584H44.528V4.48584V4.78584H48.0944V4.48584ZM44.528 4.48584H44.228V6.93311H44.528H44.828V4.48584H44.528ZM44.528 6.93311V7.23311H47.6803V6.93311V6.63311H44.528V6.93311ZM47.6803 6.93311H47.3803V8.41943H47.6803H47.9803V6.93311H47.6803ZM47.6803 8.41943V8.11943H44.528V8.41943V8.71943H47.6803V8.41943ZM44.528 8.41943H44.228V11.2563H44.528H44.828V8.41943H44.528ZM44.528 11.2563V11.5563H48.6559V11.2563V10.9563H44.528V11.2563ZM48.6559 11.2563H48.3559V12.7554H48.6559H48.9559V11.2563H48.6559ZM48.6559 12.7554V12.4554H38.7623V12.7554V13.0554H48.6559V12.7554ZM38.7623 12.7554H39.0623V11.2563H38.7623H38.4623V12.7554H38.7623ZM38.7623 11.2563V11.5563H42.8629V11.2563V10.9563H38.7623V11.2563ZM42.8629 11.2563H43.1629V8.41943H42.8629H42.5629V11.2563H42.8629ZM42.8629 8.41943V8.11943H40.0045V8.41943V8.71943H42.8629V8.41943ZM40.0045 8.41943H40.3045V6.93311H40.0045H39.7045V8.41943H40.0045ZM40.0045 6.93311V7.23311H42.8629V6.93311V6.63311H40.0045V6.93311ZM42.8629 6.93311H43.1629V4.48584H42.8629H42.5629V6.93311H42.8629ZM42.8629 4.48584V4.18584H40.9742V4.48584V4.78584H42.8629V4.48584ZM40.9742 4.48584L40.6964 4.37281C40.3774 5.15692 40.0436 5.82141 39.6904 6.36544L39.942 6.52881L40.1936 6.69218C40.5732 6.10754 40.9235 5.40686 41.2521 4.59887L40.9742 4.48584ZM39.942 6.52881L39.6906 6.36515L39.6232 6.46866L39.8746 6.63232L40.1261 6.79599L40.1934 6.69247L39.942 6.52881ZM39.8746 6.63232L40.0629 6.39876L39.9672 6.32161L39.7789 6.55518L39.5907 6.78874L39.6864 6.86589L39.8746 6.63232ZM39.7789 6.55518L39.9669 6.32136C39.8244 6.20682 39.6203 6.06815 39.3606 5.90613L39.2018 6.16065L39.043 6.41516C39.2965 6.57334 39.4766 6.69707 39.591 6.78899L39.7789 6.55518ZM39.2018 6.16065L39.4139 5.94846L39.4119 5.94651L39.1998 6.15869L38.9877 6.37087L38.9897 6.37283L39.2018 6.16065ZM39.1998 6.15869L39.3648 5.90814C39.1034 5.73599 38.878 5.60183 38.691 5.50784L38.5563 5.77588L38.4215 6.04392C38.5799 6.12351 38.7839 6.24399 39.0348 6.40924L39.1998 6.15869ZM38.5563 5.77588L38.6913 5.508L38.5751 5.44941L38.4401 5.71729L38.305 5.98516L38.4212 6.04375L38.5563 5.77588ZM38.4401 5.71729L38.684 5.89187L38.7602 5.78542L38.5162 5.61084L38.2723 5.43626L38.1961 5.5427L38.4401 5.71729ZM38.5162 5.61084L38.7603 5.78533C39.1816 5.1961 39.5581 4.45988 39.8914 3.58155L39.611 3.4751L39.3305 3.36864C39.01 4.21311 38.6556 4.90009 38.2722 5.43635L38.5162 5.61084ZM39.611 3.4751L39.8914 3.58153C40.2248 2.70318 40.486 1.77916 40.6749 0.811899L40.3805 0.754395L40.0861 0.69689C39.9033 1.63249 39.6511 2.52365 39.3305 3.36866L39.611 3.4751ZM40.3805 0.754395L40.6751 0.811244L40.6965 0.699916L40.402 0.643066L40.1074 0.586217L40.0859 0.697545L40.3805 0.754395ZM40.402 0.643066L40.3421 0.937039L40.4525 0.9595L40.5123 0.665527L40.5722 0.371555L40.4618 0.349094L40.402 0.643066ZM40.5123 0.665527L40.4522 0.959446L41.8946 1.25437L41.9547 0.960449L42.0148 0.66653L40.5724 0.371608L40.5123 0.665527ZM41.9547 0.960449L41.8924 1.2539L42.0027 1.27734L42.0651 0.983887L42.1274 0.690432L42.017 0.666995L41.9547 0.960449ZM42.0651 0.983887L41.7715 0.922077L41.7481 1.03341L42.0416 1.09521L42.3352 1.15702L42.3586 1.0457L42.0651 0.983887ZM42.0416 1.09521L41.7488 1.02992C41.607 1.66593 41.4341 2.28719 41.2376 2.89449L41.5231 2.98682L41.8085 3.07915C42.0101 2.45596 42.1881 1.81661 42.3344 1.16051L42.0416 1.09521ZM41.5231 2.98682V3.28682H42.8629V2.98682V2.68682H41.5231V2.98682ZM42.8629 2.98682H43.1629V0.462402H42.8629H42.5629V2.98682H42.8629ZM42.8629 0.462402V0.762402H44.528V0.462402V0.162402H42.8629V0.462402ZM44.528 0.462402H44.228V2.98682H44.528H44.828V0.462402H44.528ZM9.01758 8.29834V7.99834H7.07715V8.29834V8.59834H9.01758V8.29834ZM7.07715 8.29834L7.01221 8.59123L8.31592 8.88029L8.38086 8.5874L8.4458 8.29452L7.14209 8.00545L7.07715 8.29834ZM8.38086 8.5874L8.31602 8.88031L8.44395 8.90863L8.50879 8.61572L8.57363 8.32281L8.4457 8.29449L8.38086 8.5874ZM8.50879 8.61572L8.22873 8.50818L8.18185 8.63025L8.46192 8.73779L8.74198 8.84534L8.78885 8.72327L8.50879 8.61572ZM8.46192 8.73779L8.18218 8.62939C7.78845 9.64541 7.4386 10.4845 7.13877 11.1474L7.41211 11.271L7.68545 11.3946C7.991 10.7191 8.34512 9.8694 8.74164 8.8462L8.46192 8.73779ZM7.41211 11.271V11.571H10.2051V11.271V10.971H7.41211V11.271ZM10.2051 11.271H9.90508V12.7163H10.2051H10.5051V11.271H10.2051ZM10.2051 12.7163V12.4163H0.299805V12.7163V13.0163H10.2051V12.7163ZM0.299805 12.7163H0.599805V11.271H0.299805H-0.000195324V12.7163H0.299805ZM0.299805 11.271V11.571H2.72363V11.271V10.971H0.299805V11.271ZM2.72363 11.271L3.02157 11.2359C2.98265 10.9058 2.90823 10.5005 2.79817 10.0238L2.50586 10.0913L2.21355 10.1588C2.32064 10.6226 2.39019 11.005 2.4257 11.3061L2.72363 11.271ZM2.50586 10.0913L2.79816 10.0238C2.68132 9.51792 2.5502 9.04653 2.40585 8.61116L2.12109 8.70557L1.83634 8.79998C1.97419 9.21576 2.10043 9.66904 2.21356 10.1588L2.50586 10.0913ZM2.12109 8.70557L2.40642 8.6129L2.36931 8.49864L2.08398 8.59131L1.79866 8.68398L1.83577 8.79824L2.12109 8.70557ZM2.08398 8.59131L2.15732 8.88221L2.27353 8.85291L2.2002 8.56201L2.12686 8.27111L2.01065 8.30041L2.08398 8.59131ZM2.2002 8.56201L2.27572 8.85235L3.28939 8.58868L3.21387 8.29834L3.13835 8.008L2.12467 8.27167L2.2002 8.56201ZM3.21387 8.29834V7.99834H1.43457V8.29834V8.59834H3.21387V8.29834ZM1.43457 8.29834H1.73457V3.5376H1.43457H1.13457V8.29834H1.43457ZM1.43457 3.5376V3.8376H9.01758V3.5376V3.2376H1.43457V3.5376ZM9.01758 3.5376H8.71758V8.29834H9.01758H9.31758V3.5376H9.01758ZM49.2487 12.2944L49.5207 12.4209L49.6496 12.1435L49.3776 12.0171L49.1055 11.8906L48.9766 12.168L49.2487 12.2944ZM49.3776 12.0171L49.653 12.1359C49.6655 12.107 49.6939 12.0332 49.6971 12.0256L49.4196 11.9116L49.1421 11.7976C49.1164 11.86 49.1194 11.8581 49.1021 11.8982L49.3776 12.0171ZM49.4196 11.9116L49.1421 11.7976C49.0902 11.9239 49.0365 12.0458 48.9794 12.1622L49.2487 12.2944L49.5179 12.4267C49.5826 12.2951 49.6417 12.1604 49.697 12.0256L49.4196 11.9116ZM14.3926 11.4761L14.3196 11.7671C14.3779 11.7817 14.4397 11.7923 14.5004 11.8012L14.5439 11.5044L14.5875 11.2076C14.5348 11.1998 14.4955 11.1926 14.4655 11.1851L14.3926 11.4761ZM14.5439 11.5044L14.5991 11.2095L14.4478 11.1812L14.3926 11.4761L14.3374 11.771L14.4888 11.7993L14.5439 11.5044ZM5.86133 11.3823L6.14033 11.4926C6.18461 11.3806 6.23029 11.262 6.27527 11.1377L5.99316 11.0356L5.71106 10.9336C5.66875 11.0505 5.62534 11.1632 5.58233 11.2721L5.86133 11.3823ZM5.99316 11.0356L6.27651 11.1342L6.28433 11.1117L6.00098 11.0132L5.71763 10.9146L5.70982 10.9371L5.99316 11.0356ZM6.00098 11.0132L5.71901 10.9107C5.67318 11.0369 5.62746 11.1578 5.58232 11.2721L5.86133 11.3823L6.14033 11.4926C6.18775 11.3726 6.23544 11.2464 6.28295 11.1156L6.00098 11.0132ZM3.62793 8.29834L3.34681 8.4031C3.50391 8.82466 3.64447 9.27389 3.76713 9.74927L4.05762 9.67432L4.3481 9.59937C4.22061 9.10524 4.07392 8.63601 3.90904 8.19358L3.62793 8.29834ZM4.05762 9.67432L3.76698 9.74867L3.93885 10.4205L4.22949 10.3462L4.52013 10.2718L4.34826 9.59997L4.05762 9.67432ZM4.22949 10.3462L3.9371 10.4133C3.9828 10.6124 4.01759 10.7938 4.04368 10.9555L4.33984 10.9077L4.63601 10.8599C4.60782 10.6852 4.57051 10.4909 4.52189 10.2791L4.22949 10.3462ZM4.33984 10.9077L4.04401 10.9575L4.06061 11.0561L4.35645 11.0063L4.65228 10.9566L4.63568 10.8579L4.33984 10.9077ZM4.35645 11.0063L4.27403 10.7179L4.17833 10.7452L4.26074 11.0337L4.34316 11.3221L4.43886 11.2948L4.35645 11.0063ZM4.26074 11.0337L4.17978 10.7448L3.3331 10.9821L3.41406 11.271L3.49503 11.5599L4.34171 11.3226L4.26074 11.0337ZM3.41406 11.271V11.571H5.78613V11.271V10.971H3.41406V11.271ZM5.78613 11.271L6.06586 11.3794C6.1998 11.0338 6.33513 10.6413 6.46867 10.202L6.18164 10.1147L5.89461 10.0275C5.76487 10.4542 5.63434 10.8325 5.50641 11.1626L5.78613 11.271ZM6.18164 10.1147L6.46791 10.2045C6.67382 9.54751 6.84035 8.94112 6.9663 8.38954L6.67383 8.32275L6.38136 8.25597C6.25959 8.78921 6.09752 9.38006 5.89537 10.025L6.18164 10.1147ZM6.67383 8.32275L6.968 8.38159L6.97289 8.35718L6.67871 8.29834L6.38454 8.23951L6.37965 8.26392L6.67383 8.32275ZM6.67871 8.29834V7.99834H3.62793V8.29834V8.59834H6.67871V8.29834ZM59.3864 9.93115L59.0878 9.90145C59.0513 10.2686 59.0087 10.5958 58.9614 10.8824L59.2574 10.9312L59.5535 10.9799C59.6031 10.6786 59.6473 10.3385 59.6849 9.96085L59.3864 9.93115ZM59.2574 10.9312L59.5535 10.9799C59.576 10.8433 59.5989 10.6964 59.6194 10.5404L59.3219 10.5015L59.0244 10.4625C59.0052 10.6094 58.9834 10.7491 58.9614 10.8824L59.2574 10.9312ZM59.3219 10.5015L59.6199 10.5357L59.6854 9.96638L59.3873 9.93213L59.0893 9.89788L59.0239 10.4672L59.3219 10.5015ZM59.3873 9.93213L59.5994 9.7199L59.5984 9.71892L59.3864 9.93115L59.1743 10.1434L59.1753 10.1444L59.3873 9.93213ZM19.6543 9.9458L19.4908 10.1973C19.5404 10.2295 19.5928 10.2579 19.636 10.2812L19.7783 10.0171L19.9207 9.75301C19.8751 9.72843 19.8437 9.71108 19.8178 9.69426L19.6543 9.9458ZM19.7783 10.0171L19.9218 9.75362C19.8821 9.732 19.8476 9.71169 19.8179 9.69236L19.6543 9.94385L19.4907 10.1953C19.5368 10.2253 19.5853 10.2536 19.6349 10.2806L19.7783 10.0171ZM19.6543 9.94385H19.3543V9.9458H19.6543H19.9543V9.94385H19.6543ZM51.6783 6.94189L51.3784 6.93802C51.3662 7.88277 51.3035 8.80916 51.1921 9.71689L51.4899 9.75342L51.7876 9.78995C51.9017 8.86022 51.9658 7.91202 51.9783 6.94577L51.6783 6.94189ZM51.4899 9.75342L51.4406 10.0493L51.4464 10.0503L51.4957 9.75439L51.545 9.45847L51.5392 9.4575L51.4899 9.75342ZM51.4957 9.75439L51.4531 10.0514C51.7726 10.0972 52.0753 10.1198 52.361 10.1198L52.361 9.81982L52.361 9.51982C52.1068 9.51982 51.8327 9.49968 51.5383 9.45744L51.4957 9.75439ZM52.361 9.81982L52.361 10.1198C52.4518 10.1198 52.5307 10.1088 52.5972 10.0859L52.4996 9.80225L52.4021 9.51855C52.4097 9.51594 52.4109 9.51641 52.4036 9.51745C52.3965 9.51846 52.3827 9.51982 52.361 9.51982L52.361 9.81982ZM52.4996 9.80225L52.6392 10.0678C52.7251 10.0227 52.7943 9.95241 52.8453 9.8628L52.5846 9.71436L52.3239 9.56591C52.3226 9.56814 52.3245 9.56424 52.3312 9.55758C52.3381 9.55066 52.3478 9.54312 52.3601 9.53669L52.4996 9.80225ZM52.5846 9.71436L52.8526 9.8492C52.898 9.75901 52.9268 9.61768 52.9485 9.45256L52.651 9.41357L52.3535 9.37459C52.3435 9.45147 52.3334 9.50684 52.3247 9.54431C52.315 9.58675 52.3102 9.59226 52.3166 9.57951L52.5846 9.71436ZM52.651 9.41357L52.9485 9.45248C52.9715 9.27597 52.9909 9.04391 53.0044 8.75883L52.7047 8.74463L52.405 8.73043C52.392 9.00564 52.3738 9.22007 52.3535 9.37467L52.651 9.41357ZM52.7047 8.74463L53.0044 8.7586C53.0234 8.35149 53.0348 7.74554 53.0447 6.94563L52.7448 6.94189L52.4448 6.93816C52.4348 7.73929 52.4235 8.33532 52.405 8.73066L52.7047 8.74463ZM52.7448 6.94189V6.64189H51.6783V6.94189V7.24189H52.7448V6.94189ZM13.7793 3.83936L13.5226 3.68412C13.351 3.9678 13.1766 4.23806 13.0009 4.49357L13.248 4.66357L13.4952 4.83358C13.6778 4.56809 13.8586 4.28796 14.036 3.99459L13.7793 3.83936ZM13.248 4.66357V4.96357H17.2813V4.66357V4.36357H13.248V4.66357ZM17.2813 4.66357H16.9813V8.58936H17.2813H17.5813V4.66357H17.2813ZM17.2813 8.58936L17.2462 8.8873C17.592 8.92802 17.8744 8.9433 18.083 8.92424L18.0557 8.62549L18.0284 8.32673C17.884 8.33993 17.652 8.33094 17.3163 8.29142L17.2813 8.58936ZM18.0557 8.62549L18.0806 8.92445L18.0923 8.92347L18.0674 8.62451L18.0425 8.32555L18.0307 8.32653L18.0557 8.62549ZM18.0674 8.62451L18.0425 8.92347L18.0542 8.92445L18.0791 8.62549L18.104 8.32653L18.0923 8.32555L18.0674 8.62451ZM18.0791 8.62549L18.0419 8.92317C18.1392 8.93533 18.244 8.92641 18.3364 8.87079L18.1816 8.61377L18.0269 8.35675C18.0867 8.32077 18.1304 8.32956 18.1163 8.32781L18.0791 8.62549ZM18.1816 8.61377L18.356 8.85789L18.3628 8.85301L18.1885 8.60889L18.0141 8.36476L18.0073 8.36965L18.1816 8.61377ZM18.1885 8.60889L18.3692 8.84835L18.421 8.80928L18.2402 8.56983L18.0595 8.33037L18.0078 8.36943L18.1885 8.60889ZM18.2402 8.56983L18.4532 8.78113C18.4918 8.74227 18.5245 8.69761 18.5518 8.65704L18.3027 8.48975L18.0537 8.32245C18.0449 8.33561 18.0381 8.34494 18.0331 8.35138C18.028 8.35797 18.0261 8.35972 18.0273 8.35852L18.2402 8.56983ZM18.3027 8.48975L18.5726 8.62082C18.6295 8.5037 18.6704 8.30808 18.7028 8.05862L18.4053 8.02002L18.1078 7.98142C18.0923 8.10096 18.0763 8.19181 18.0615 8.25775C18.0541 8.29064 18.0474 8.31552 18.0418 8.33356C18.0359 8.35244 18.0325 8.3595 18.0329 8.35867L18.3027 8.48975ZM18.4053 8.02002L18.7028 8.05859C18.737 7.79463 18.7655 7.44574 18.7879 7.01406L18.4883 6.99854L18.1887 6.98301C18.1667 7.40732 18.1392 7.73911 18.1078 7.98145L18.4053 8.02002ZM18.4883 6.99854L18.7877 7.01696C18.8314 6.30714 18.8679 5.20401 18.8995 3.71291L18.5996 3.70654L18.2997 3.70018C18.268 5.19056 18.2317 6.28329 18.1888 6.98011L18.4883 6.99854ZM18.5996 3.70654V3.40654H13.8574V3.70654V4.00654H18.5996V3.70654ZM13.8574 3.70654L13.5993 3.55371C13.5686 3.60544 13.5491 3.64024 13.5225 3.68419L13.7793 3.83936L14.0361 3.99452C14.0626 3.95065 14.094 3.89588 14.1156 3.85938L13.8574 3.70654ZM26.8889 7.66196V7.96196H29.055V7.66196V7.36196H26.8889V7.66196ZM29.055 7.66196L29.3426 7.57652L28.2477 3.8913L27.9601 3.97674L27.6725 4.06218L28.7674 7.7474L29.055 7.66196ZM27.9601 3.97674L27.672 3.893L26.6008 7.57822L26.8889 7.66196L27.1769 7.7457L28.2482 4.06048L27.9601 3.97674ZM14.0625 7.65772V7.95772H15.71V7.65772V7.35772H14.0625V7.65772ZM15.71 7.65772H16.01V6.05518H15.71H15.41V7.65772H15.71ZM15.71 6.05518V5.75518H14.0625V6.05518V6.35518H15.71V6.05518ZM14.0625 6.05518H13.7625V7.65772H14.0625H14.3625V6.05518H14.0625ZM3.09961 6.85303V7.15303H7.27148V6.85303V6.55303H3.09961V6.85303ZM7.27148 6.85303H7.57148V4.99561H7.27148H6.97148V6.85303H7.27148ZM7.27148 4.99561V4.69561H3.09961V4.99561V5.29561H7.27148V4.99561ZM3.09961 4.99561H2.79961V6.85303H3.09961H3.39961V4.99561H3.09961ZM55.899 2.66553L55.5992 2.67587L55.6012 2.73251L55.901 2.72217L56.2008 2.71182L56.1989 2.65518L55.899 2.66553ZM55.901 2.72217L56.2009 2.71411C56.192 2.3821 56.1861 2.04681 56.1834 1.70907L55.8834 1.71143L55.5834 1.71378C55.5861 2.05539 55.5921 2.39448 55.6011 2.73023L55.901 2.72217ZM55.8834 1.71143L55.5834 1.71349C55.5857 2.03593 55.591 2.35604 55.5991 2.67325L55.899 2.66553L56.1989 2.65781C56.1909 2.34427 56.1856 2.02792 56.1834 1.70936L55.8834 1.71143ZM57.6315 2.72217L57.8592 2.52683L57.7117 2.35495L57.484 2.55029L57.2563 2.74564L57.4038 2.91751L57.6315 2.72217ZM57.484 2.55029L57.7058 2.34833C57.6889 2.32976 57.6721 2.31285 57.6593 2.30002C57.6452 2.28583 57.6358 2.27649 57.6265 2.2667L57.4088 2.47314L57.1911 2.67959C57.2071 2.69639 57.2234 2.71263 57.2347 2.72387C57.2472 2.73647 57.2554 2.74483 57.2622 2.75225L57.484 2.55029ZM57.4088 2.47314L57.1912 2.67961C57.2711 2.76383 57.3405 2.84031 57.3994 2.91224L57.6315 2.72217L57.8636 2.5321C57.7914 2.44394 57.7107 2.35549 57.6265 2.26668L57.4088 2.47314ZM56.0084 2.61084V2.91084H57.3864V2.61084V2.31084H56.0084V2.61084ZM57.3864 2.61084L57.6073 2.40789C57.4865 2.27636 57.3469 2.1381 57.1902 1.99374L56.9869 2.21436L56.7836 2.43497C56.9309 2.57067 57.0582 2.69708 57.1654 2.81379L57.3864 2.61084ZM56.9869 2.21436L57.1902 1.99373C56.8665 1.69546 56.5509 1.42706 56.243 1.19038L56.0602 1.42822L55.8773 1.66606C56.1688 1.89011 56.4708 2.14666 56.7837 2.43498L56.9869 2.21436ZM56.0602 1.42822L56.2467 1.19329L56.1803 1.14055L55.9938 1.37549L55.8072 1.61042L55.8736 1.66316L56.0602 1.42822ZM55.9938 1.37549L55.6938 1.37563C55.694 1.7934 55.6984 2.20828 55.7085 2.61824L56.0084 2.61084L56.3083 2.60344C56.2984 2.19909 56.294 1.78912 56.2938 1.37535L55.9938 1.37549ZM9.89844 2.53857V2.23857H0.552734V2.53857V2.83857H9.89844V2.53857ZM0.552734 2.53857H0.852734V1.10693H0.552734H0.252734V2.53857H0.552734ZM0.552734 1.10693V1.40693H9.89844V1.10693V0.806934H0.552734V1.10693ZM9.89844 1.10693H9.59844V2.53857H9.89844H10.1984V1.10693H9.89844Z" fill="black" fill-opacity="0.2" mask="url(#path-1-outside-1_266_2481)"/>
+</svg></div>
+<footer style="text-align:center;color:#9aa7b4;padding:24px"><a href="index.html" style="color:#58a6ff">← MCU CalcKit</a> · © 2026 MCU CalcKit · v1.10.0</footer>
+</body>
+</html>

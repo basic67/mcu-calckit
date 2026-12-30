@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0 — unreleased
+
+### Added
+- Stepper motor calculator (12th free calculator): pulses/rev, RPM,
+  linear speed, acceleration ramp and STM32 timer planning with
+  generated C code and a built-in self-test (136/136).
+
 ## 1.9.0 — unreleased
 
 ### Added
